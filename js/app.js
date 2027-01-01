@@ -10,11 +10,27 @@ $('subjects').innerHTML=NOTES.map(n=>{
   const d=document.createElement('div');d.innerHTML=CH[n.id].html;
   return`<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...d.querySelectorAll('section[id]:not([id$=refs])')].map(s=>`<li><a href="#${s.id}">${s.querySelector('h2').innerHTML}</a></li>`).join('')}</ul></section>`}).join('');
 tex($('subjects'));
+$('nav').innerHTML=NOTES.map(n=>`<a href="#${n.id}">${n.name}</a>`).join('');
+// 頁尾的「互相引用」：掃描所有筆記的站內連結，自動列出引用本頁與本頁引用的其他筆記。
+const DOC=Object.fromEntries(NOTES.map(n=>{const d=document.createElement('div');d.innerHTML=CH[n.id].html;return[n.id,d]}));
+function related(id){
+  const row=(title,groups)=>{const g=Object.values(groups);return g.length?`<h3>${title}</h3><ul>${g.map(x=>`<li><a href="#${x.to}">${x.label}</a>：${[...x.terms].map(([h,t])=>`<a href="${h}">${t}</a>`).join('、')}</li>`).join('')}</ul>`:''};
+  const inn={},out={};
+  for(const n of NOTES)for(const a of DOC[n.id].querySelectorAll('a[href^="#"]')){
+    const h=a.getAttribute('href'),t=NOTES.find(x=>h.startsWith('#'+x.id+'-'));if(!t||t.id===n.id)continue;
+    const src=a.closest('section'),dst=DOC[t.id].querySelector(h)?.closest('section');if(!dst)continue;
+    const add=(o,note,sec)=>{const k=sec.id,x=o[k]??={to:k,label:note.name+' '+sec.querySelector('h2').innerHTML,terms:new Map()};if(!x.terms.has(h))x.terms.set(h,a.innerHTML)};
+    if(t.id===id)add(inn,n,src);if(n.id===id)add(out,t,dst);
+  }
+  const s=row('引用本筆記的段落',inn)+row('本筆記引用的段落',out);
+  return s&&`<section id="${id}-related"><h2>與其他筆記的關聯</h2>${s}</section>`;
+}
 let open=null;
 function route(){
   const h=decodeURIComponent(location.hash.slice(1)),id=Object.keys(CH).find(k=>h===k||h.startsWith(k+'-'));
   $('home').hidden=!!id;$('chapter').hidden=!id;
-  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html;tex($('chapter'));CH[id].init?.($('chapter'))}
+  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);tex($('chapter'));CH[id].init?.($('chapter'))}
+  for(const a of $('nav').children)a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const t=h&&h!=='home'&&h!==id&&$(h);t?t.scrollIntoView():scrollTo(0,0);
 }
 addEventListener('hashchange',()=>{hide();route()});
@@ -26,7 +42,7 @@ const target=a=>{const id=a.getAttribute('href').slice(1),n=Object.keys(CH).find
 function hide(){clearTimeout(timer);pop.hidden=true;cur?.removeAttribute('aria-describedby');cur=null}
 function preview(a){
   const t=target(a);if(!t)return;hide();cur=a;a.setAttribute('aria-describedby','pop');
-  t.removeAttribute('id');t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  t.removeAttribute('id');t.querySelectorAll('svg,label,input,table').forEach(e=>e.remove());t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
   const box=document.createElement(t.tagName==='LI'?'div':t.tagName);box.className=t.className;box.innerHTML=t.innerHTML;
   pop.replaceChildren(box);if(touch){const g=document.createElement('a');g.className='go';g.href=a.getAttribute('href');g.textContent='前往';pop.append(g)}
   tex(pop);pop.hidden=false;pop.scrollTop=0;

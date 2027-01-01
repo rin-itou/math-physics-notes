@@ -10,21 +10,21 @@ html:String.raw`
 <li><b>理想時鐘</b>沿<a href="#gr-causal">類時</a>曲線 \(\gamma\) 量得其固有時間（proper time）\(\tau=\frac1c\int\sqrt{-g(\dot{\boldsymbol\gamma},\dot{\boldsymbol\gamma})}\,d\lambda\)。</li>
 <li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12Rg+\Lambda g=\frac{8\pi G}{c^4}\,T \]</li>
 </ol></div>
-<p>因此重力不是力，而是 \(g\) 的曲率。這組公理並非獨立：在適當條件下，<a href="#gr-axiom-2">公理 2</a> 的質點部分可由<a href="#gr-axiom-4">公理 4</a> 推出［<a href="#gr-ref-2">2</a>］。</p>
+<p>這組公理並非獨立：在適當條件下，<a href="#gr-axiom-2">公理 2</a> 的質點部分可由<a href="#gr-axiom-4">公理 4</a> 推出［<a href="#gr-ref-2">2</a>］。</p>
 <div class="ex" id="gr-ex-minkowski"><p><b>例 1.1（閔考斯基時空）</b>　\((\mathbb R^4,\eta)\)、\(\eta=\mathrm{diag}(-1,1,1,1)\) 是 \(T=0,\Lambda=0\) 的平坦解，即狹義相對論的時空（Minkowski spacetime）。</p></div></section>
 
 <section id="gr-lorentz"><h2>2　切空間上的勞侖茲內積</h2>
 <p id="gr-causal">\(g\) 在每個切空間 \(V=T_pM\) 上給出號差 \((-,+,+,+)\) 的非退化對稱雙線性形式，故存在標準正交基底使 \(g({\mathbf e}_\mu,{\mathbf e}_\nu)=\eta_{\mu\nu}\)。非零向量 \({\mathbf v}\) 依 \(g({\mathbf v},{\mathbf v})\) 為負、零、正，分別稱為<b>類時</b>（timelike）、<b>類光</b>（null）、<b>類空</b>（spacelike），類光向量全體構成<b>光錐</b>（light cone）。</p>
 <div class="thm" id="gr-prop-perp"><p><b>命題 2.1</b>　若 \({\mathbf u}\) 類時，則 \(V=\langle {\mathbf u}\rangle\oplus {\mathbf u}^\perp\)，且 \(g|_{{\mathbf u}^\perp}\) 正定［<a href="#gr-ref-1">1</a>，Cor. 1.7、Thm. 1.9］。</p></div>
-<p>所以四維速度為 \({\mathbf u}\) 的觀察者把切空間分解成時間方向 \(\langle {\mathbf u}\rangle\) 與三維歐氏空間 \({\mathbf u}^\perp\)；分解隨 \({\mathbf u}\) 而變，這就是同時的相對性（relativity of simultaneity）。</p></section>
+<p>四維速度為 \({\mathbf u}\) 的觀察者把切空間分解成時間方向 \(\langle {\mathbf u}\rangle\) 與三維歐氏空間 \({\mathbf u}^\perp\)；分解隨 \({\mathbf u}\) 而變，即同時的相對性（relativity of simultaneity）。</p></section>
 
 <section id="gr-lab"><h2>3　\({\mathbf u}^\perp\) 隨 \({\mathbf u}\) 的變化</h2>
 <div class="ex"><p><b>例 3.1</b>　在 \(\langle {\mathbf e}_0,{\mathbf e}_1\rangle\) 中拖曳 \({\mathbf u}\)：藍線是 <a href="#gr-prop-perp">\({\mathbf u}^\perp\)</a>，與 \({\mathbf u}\) 對稱於黃色的光錐，兩者在 \({\mathbf u}\) 類光時重合。</p>
-<svg id="l0" role="img" aria-label="平面上的向量 u、光錐，以及與 u 正交的直線"></svg>
+<div class="fig"><svg id="l0" role="img" aria-label="平面上的向量 u、光錐，以及與 u 正交的直線"></svg><div>
 <label for="u0"><span>\(u^0\)</span><output id="o0"></output></label><input type="range" id="u0" min="-4" max="4" step="0.1">
 <label for="u1"><span>\(u^1\)</span><output id="o1"></output></label><input type="range" id="u1" min="-4" max="4" step="0.1">
 <table><tbody><tr><th>\(g({\mathbf u},{\mathbf u})\)</th><td id="uu"></td></tr><tr><th>\(g({\mathbf w},{\mathbf w})\)，\({\mathbf w}=u^1{\mathbf e}_0+u^0{\mathbf e}_1\in {\mathbf u}^\perp\)</th><td id="ww"></td></tr></tbody></table>
-<p id="l0s" aria-live="polite"></p></div></section>
+<p id="l0s" aria-live="polite"></p></div></div></div></section>
 
 <section id="gr-refs"><h2>參考文獻</h2><ol>
 <li id="gr-ref-1">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>.</li>
