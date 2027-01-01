@@ -10,10 +10,8 @@ html:String.raw`
 <li>向量與向量場用粗體，純量與分量用一般字體。</li></ul></section>
 
 <section id="dg-tensor"><h2>1　張量</h2>
-<div class="def" id="dg-def-tensor"><p><b>定義 1.1</b>　令 \(V\) 為 \(n\) 維實向量空間，\(r,s\ge0\) 為整數，\(A:(V^*)^r\times V^s\to\mathbb R\) 為映射。以下性質等價：</p><ol>
-<li>\(A\) 是多重線性的。</li>
-<li>對 \(V\) 的每組基底 \(\{{\mathbf b}_1,\dots,{\mathbf b}_n\}\) 與其對偶基底 \(\{{\mathbf b}^1,\dots,{\mathbf b}^n\}\)，存在實數 \(A^{i_1\dots i_r}{}_{j_1\dots j_s}\)，使得對所有 \(\alpha^1,\dots,\alpha^r\in V^*\) 與 \({\mathbf v}_1,\dots,{\mathbf v}_s\in V\)， \[ A(\alpha^1,\dots,\alpha^r,{\mathbf v}_1,\dots,{\mathbf v}_s)=\sum_{i_1,\dots,i_r=1}^n\ \sum_{j_1,\dots,j_s=1}^nA^{i_1\dots i_r}{}_{j_1\dots j_s}\prod_{k=1}^r\alpha^k({\mathbf b}_{i_k})\prod_{l=1}^s{\mathbf b}^{j_l}({\mathbf v}_l) \]</li></ol>
-<p>此時 \(A\) 稱為 \(V\) 上的 \((r,s)\)-<b>張量</b>（tensor），\(A^{i_1\dots i_r}{}_{j_1\dots j_s}\) 稱為 \(A\) 在該基底下的<b>分量</b>。</p></div>
+<div class="def" id="dg-def-tensor"><p><b>定義 1.1</b>　令 \(V\) 為 \(n\) 維實向量空間，\(r,s\ge0\) 為整數。\(V\) 上的 \((r,s)\)-<b>張量</b>（tensor）是多重線性映射 \(A:(V^*)^r\times V^s\to\mathbb R\)。</p>
+<p>\(A\) 在 \(V\) 的基底 \(\{{\mathbf b}_1,\dots,{\mathbf b}_n\}\) 下的<b>分量</b>是 \[ A^{i_1\dots i_r}{}_{j_1\dots j_s}=A({\mathbf b}^{i_1},\dots,{\mathbf b}^{i_r},{\mathbf b}_{j_1},\dots,{\mathbf b}_{j_s}) \] 其中 \(\{{\mathbf b}^1,\dots,{\mathbf b}^n\}\) 是對偶基底。</p></div>
 <div class="ex" id="dg-tensor-examples"><p><b>例 1.2（各類型張量的範例）</b>　以下都是 \(V=\mathbb R^n\) 上的<a href="#dg-def-tensor">張量</a>，\(\{{\mathbf e}_1,\dots,{\mathbf e}_n\}\) 為標準基底，\({\mathbf u}=\sum_{i=1}^nu^i{\mathbf e}_i\)、\({\mathbf v}=\sum_{i=1}^nv^i{\mathbf e}_i\)。</p><ul>
 <li>向量 \({\mathbf v}\in V\) 給出的映射 \(V^*\to\mathbb R,\ \alpha\mapsto\alpha({\mathbf v})\) 是 \((1,0)\)-張量，分量為 \(v^i\)。</li>
 <li>設 \(a_1,\dots,a_n\in\mathbb R\)，線性泛函 \(V\to\mathbb R,\ {\mathbf v}\mapsto\sum_{i=1}^na_iv^i\) 是 \((0,1)\)-張量，分量為 \(a_i\)。</li>
