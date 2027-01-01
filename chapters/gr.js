@@ -1,29 +1,29 @@
 (window.CHAPTERS??={}).gr={
 html:String.raw`
 <section><h1>廣義相對論</h1>
-<p>向量用粗體，純量與分量用一般字體。</p></section>
+<p>符號只在宣告它的公理組、命題、例或段落內有效；唯一的例外是 \(T_pM\)，它固定表示光滑流形 \(M\) 在點 \(p\) 的切空間。向量用粗體，純量與分量用一般字體。</p></section>
 
 <section id="gr-axioms"><h2>1　公理</h2>
-<div class="ax"><ol>
-<li><b>時空</b>是帶有<a href="#dg-def-lorentz">勞侖茲度規</a>（Lorentzian metric）\(g\)、<a href="#dg-def-signature">號差</a> \((-,+,+,+)\) 的四維連通光滑流形 \(M\)，其點稱為事件（event）。</li>
-<li id="gr-axiom-2"><b>自由落體</b>的測試質點與真空中的光，世界線分別是 \(g\) 的<a href="#dg-thm-levi-civita">列維-奇維塔聯絡</a>（Levi-Civita connection）\(\nabla\) 的<a href="#gr-causal">類時與類光</a><a href="#dg-geodesic">測地線</a>，即可選取參數使 \(\nabla_{\dot{\boldsymbol\gamma}}\dot{\boldsymbol\gamma}=0\)。</li>
-<li><b>理想時鐘</b>沿<a href="#gr-causal">類時</a>曲線 \(\gamma\) 量得其固有時間（proper time）\(\tau=\frac1c\int\sqrt{-g(\dot{\boldsymbol\gamma},\dot{\boldsymbol\gamma})}\,d\lambda\)。</li>
-<li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12Rg+\Lambda g=\frac{8\pi G}{c^4}\,T \]</li>
+<div class="ax"><p>\(M,g,\nabla\) 與光速 \(c\) 為四條公理共用。</p><ol>
+<li id="gr-axiom-1"><b>時空</b>是四維連通光滑流形 \(M\)，帶有<a href="#dg-def-lorentz">勞侖茲度規</a>（Lorentzian metric）\(g\)，<a href="#dg-def-signature">號差</a>為 \((-,+,+,+)\)。\(M\) 的點稱為事件（event），\(g\) 的<a href="#dg-thm-levi-civita">列維-奇維塔聯絡</a>（Levi-Civita connection）記為 \(\nabla\)。</li>
+<li id="gr-axiom-2"><b>自由落體</b>的測試質點與真空中的光，世界線分別是 \((M,g)\) 的<a href="#gr-causal">類時與類光</a><a href="#dg-geodesic">測地線</a>，即可選取參數使世界線 \(\gamma\) 滿足 \(\nabla_{\dot{\boldsymbol\gamma}}\dot{\boldsymbol\gamma}=0\)，其中 \(\dot{\boldsymbol\gamma}\) 是 \(\gamma\) 的切向量。</li>
+<li id="gr-axiom-3"><b>理想時鐘</b>沿<a href="#gr-causal">類時</a>曲線 \(\gamma:[a,b]\to M\) 量得其固有時間（proper time）\(\tau=\frac1c\int_a^b\sqrt{-g_{\gamma(\lambda)}(\dot{\boldsymbol\gamma}(\lambda),\dot{\boldsymbol\gamma}(\lambda))}\,d\lambda\)，其中 \(\dot{\boldsymbol\gamma}(\lambda)\) 是 \(\gamma\) 在 \(\gamma(\lambda)\) 的切向量。</li>
+<li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 是 \(M\) 上的對稱 \((0,2)\) <a href="#dg-def-tensor-field">張量場</a>，它以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12\,S\,g+\Lambda\,g=\frac{8\pi G}{c^4}\,T \] 其中 \(G\) 是重力常數，\(\Lambda\in\mathbb R\) 是宇宙學常數。設 \(R\) 為 \(\nabla\) 的<a href="#dg-curvature">曲率</a>，\(p\in M\)，\({\mathbf v},{\mathbf w}\in T_pM\)，<b>里奇曲率</b>（Ricci curvature）\(\mathrm{Ric}_p({\mathbf v},{\mathbf w})\) 是線性映射 \(T_pM\to T_pM,\ {\mathbf x}\mapsto R_p({\mathbf x},{\mathbf v}){\mathbf w}\) 的跡；<b>純量曲率</b>（scalar curvature）\(S(p)=\sum_{\mu=0}^3g_p({\mathbf e}_\mu,{\mathbf e}_\mu)\,\mathrm{Ric}_p({\mathbf e}_\mu,{\mathbf e}_\mu)\)，其中 \(({\mathbf e}_0,\dots,{\mathbf e}_3)\) 是 \(T_pM\) 對 \(g_p\) 的任一標準正交基底。</li>
 </ol></div>
 <p>這組公理並非獨立：在適當條件下，<a href="#gr-axiom-2">公理 2</a> 的質點部分可由<a href="#gr-axiom-4">公理 4</a> 推出［<a href="#gr-ref-2">2</a>］。</p>
-<div class="ex" id="gr-ex-minkowski"><p><b>例 1.1（閔考斯基時空）</b>　\((\mathbb R^4,\eta)\)、\(\eta=\mathrm{diag}(-1,1,1,1)\) 是 \(T=0,\Lambda=0\) 的平坦解，即狹義相對論的時空（Minkowski spacetime）。</p></div></section>
+<div class="ex" id="gr-ex-minkowski"><p><b>例 1.1（閔考斯基時空是場方程式的解）</b>　設 \(\eta\) 為 \(\mathbb R^4\) 上在標準座標下分量矩陣為 \(\mathrm{diag}(-1,1,1,1)\) 的度規。\((\mathbb R^4,\eta)\) 稱為閔考斯基時空（Minkowski spacetime），其曲率為零，滿足能量動量張量與宇宙學常數皆為零的<a href="#gr-axiom-4">場方程式</a>，即狹義相對論的時空。</p></div></section>
 
 <section id="gr-lorentz"><h2>2　切空間上的勞侖茲內積</h2>
-<p id="gr-causal">\(g\) 在每個切空間 \(V=T_pM\) 上給出號差 \((-,+,+,+)\) 的非退化對稱雙線性形式，故存在標準正交基底使 \(g({\mathbf e}_\mu,{\mathbf e}_\nu)=\eta_{\mu\nu}\)。非零向量 \({\mathbf v}\) 依 \(g({\mathbf v},{\mathbf v})\) 為負、零、正，分別稱為<b>類時</b>（timelike）、<b>類光</b>（null）、<b>類空</b>（spacelike），類光向量全體構成<b>光錐</b>（light cone）。</p>
-<div class="thm" id="gr-prop-perp"><p><b>命題 2.1</b>　若 \({\mathbf u}\) 類時，則 \(V=\langle {\mathbf u}\rangle\oplus {\mathbf u}^\perp\)，且 \(g|_{{\mathbf u}^\perp}\) 正定［<a href="#gr-ref-1">1</a>，Cor. 1.7、Thm. 1.9］。</p></div>
-<p>四維速度為 \({\mathbf u}\) 的觀察者把切空間分解成時間方向 \(\langle {\mathbf u}\rangle\) 與三維歐氏空間 \({\mathbf u}^\perp\)；分解隨 \({\mathbf u}\) 而變，即同時的相對性（relativity of simultaneity）。</p></section>
+<p id="gr-causal">設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)。由<a href="#dg-def-signature">號差的定義</a>，\(T_pM\) 有標準正交基底 \(({\mathbf e}_0,{\mathbf e}_1,{\mathbf e}_2,{\mathbf e}_3)\)，即 \(g_p({\mathbf e}_0,{\mathbf e}_0)=-1\)、\(g_p({\mathbf e}_i,{\mathbf e}_i)=1\)（\(i=1,2,3\)），且 \(\mu\ne\nu\) 時 \(g_p({\mathbf e}_\mu,{\mathbf e}_\nu)=0\)。非零向量 \({\mathbf v}\in T_pM\) 依 \(g_p({\mathbf v},{\mathbf v})\) 為負、零、正，分別稱為<b>類時</b>（timelike）、<b>類光</b>（null）、<b>類空</b>（spacelike），類光向量全體構成<b>光錐</b>（light cone）。切向量處處類時（類光）的曲線稱為類時（類光）曲線。</p>
+<div class="thm" id="gr-prop-perp"><p><b>命題 2.1</b>　設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)，\({\mathbf u}\in T_pM\) <a href="#gr-causal">類時</a>，\({\mathbf u}^\perp=\{{\mathbf w}\in T_pM\mid g_p({\mathbf u},{\mathbf w})=0\}\)。則 \(T_pM=\mathbb R{\mathbf u}\oplus {\mathbf u}^\perp\)，且 \(g_p\) 限制在 \({\mathbf u}^\perp\) 上正定［<a href="#gr-ref-1">1</a>，Cor. 1.7、Thm. 1.9］。</p></div>
+<p>設觀察者在<a href="#gr-axiom-1">時空</a> \((M,g)\) 的事件 \(p\) 有四維速度 \({\mathbf u}\in T_pM\)。<a href="#gr-prop-perp">命題 2.1</a> 把 \(T_pM\) 分解成時間方向 \(\mathbb R{\mathbf u}\) 與三維歐氏空間 \({\mathbf u}^\perp\)；分解隨 \({\mathbf u}\) 而變，即同時的相對性（relativity of simultaneity）。</p></section>
 
-<section id="gr-lab"><h2>3　\({\mathbf u}^\perp\) 隨 \({\mathbf u}\) 的變化</h2>
-<div class="ex"><p><b>例 3.1</b>　在 \(\langle {\mathbf e}_0,{\mathbf e}_1\rangle\) 中拖曳 \({\mathbf u}\)：藍線是 <a href="#gr-prop-perp">\({\mathbf u}^\perp\)</a>，與 \({\mathbf u}\) 對稱於黃色的光錐，兩者在 \({\mathbf u}\) 類光時重合。</p>
+<section id="gr-lab"><h2>3　正交補隨觀察者的變化</h2>
+<div class="ex"><p><b>例 3.1（正交補隨四維速度改變的範例）</b>　設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)，\(({\mathbf e}_0,{\mathbf e}_1,{\mathbf e}_2,{\mathbf e}_3)\) 為 \(T_pM\) 的<a href="#gr-causal">標準正交基底</a>，\(u^0,u^1\in\mathbb R\)，\({\mathbf u}=u^0{\mathbf e}_0+u^1{\mathbf e}_1\)，\({\mathbf w}=u^1{\mathbf e}_0+u^0{\mathbf e}_1\)，則 \(g_p({\mathbf u},{\mathbf w})=0\)。圖為 \({\mathbf e}_0,{\mathbf e}_1\) 張成的平面，可拖曳 \({\mathbf u}\)：藍線 \(\mathbb R{\mathbf w}\) 是 \({\mathbf u}\) 的<a href="#gr-prop-perp">正交補</a> \({\mathbf u}^\perp\) 與此平面的交集，它與 \({\mathbf u}\) 對稱於黃色的光錐，兩者在 \({\mathbf u}\) 類光時重合。</p>
 <div class="fig"><svg id="l0" role="img" aria-label="平面上的向量 u、光錐，以及與 u 正交的直線"></svg><div>
 <label for="u0"><span>\(u^0\)</span><output id="o0"></output></label><input type="range" id="u0" min="-4" max="4" step="0.1">
 <label for="u1"><span>\(u^1\)</span><output id="o1"></output></label><input type="range" id="u1" min="-4" max="4" step="0.1">
-<table><tbody><tr><th>\(g({\mathbf u},{\mathbf u})\)</th><td id="uu"></td></tr><tr><th>\(g({\mathbf w},{\mathbf w})\)，\({\mathbf w}=u^1{\mathbf e}_0+u^0{\mathbf e}_1\in {\mathbf u}^\perp\)</th><td id="ww"></td></tr></tbody></table>
+<table><tbody><tr><th>\(g_p({\mathbf u},{\mathbf u})\)</th><td id="uu"></td></tr><tr><th>\(g_p({\mathbf w},{\mathbf w})\)</th><td id="ww"></td></tr></tbody></table>
 <p id="l0s" aria-live="polite"></p></div></div></div></section>
 
 <section id="gr-refs"><h2>參考文獻</h2><ol>
