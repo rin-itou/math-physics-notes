@@ -23,11 +23,12 @@ html:String.raw`
 </section>
 
 <section id="dg-metric"><h2>2　度規與號差</h2>
-<div class="def" id="dg-def-metric"><p><b>定義 2.1</b>　\(M\) 上的<b>度規</b>（metric，又譯度量）是對稱且逐點非退化的 \((0,2)\) <a href="#dg-def-tensor-field">張量場</a> \(g\)，分量 \(g_{ij}=g(\boldsymbol\partial_i,\boldsymbol\partial_j)\)。</p></div>
+<div class="def" id="dg-def-metric"><p><b>定義 2.1</b>　\(M\) 上的<b>度規</b>（metric）是對稱且逐點非退化的 \((0,2)\) <a href="#dg-def-tensor-field">張量場</a> \(g\)，分量 \(g_{ij}=g(\boldsymbol\partial_i,\boldsymbol\partial_j)\)。</p></div>
 <p>非退化等價於 \(\flat:T_pM\to T_p^*M,\ {\mathbf v}\mapsto g({\mathbf v},\cdot)\) 在每點 \(p\) 都是線性同構，其逆為 \(\sharp\)；以 \((g^{ij})=(g_{ij})^{-1}\) 表示，即升降指標 \(v_i=g_{ij}v^j\)、\(\alpha^i=g^{ij}\alpha_j\)。</p>
 <div class="def" id="dg-def-signature"><p><b>定義 2.2</b>　\(T_pM\) 有基底使 \(g_p=\mathrm{diag}(\underbrace{-1,\dots,-1}_{\nu},\underbrace{+1,\dots,+1}_{n-\nu})\)，其中 \(\nu\) 與基底的選擇無關［<a href="#dg-ref-1">1</a>，Prop. 1.1.14］。這組正負號稱為 \(g_p\) 的<b>號差</b>（signature），\(\nu\) 稱為<b>指標</b>（index），等於 \(g_p\) 的負定子空間的最大維數。</p></div>
 <p>\(g\) 連續且非退化，特徵值不會越過零，所以號差在連通的 \(M\) 上是常數。</p>
 <div class="def" id="dg-def-lorentz"><p><b>定義 2.3</b>　\(\nu=0\) 的度規稱為<b>黎曼度規</b>（Riemannian metric）；\(n\ge2\) 且 \(\nu=1\) 的度規稱為<b>勞侖茲度規</b>（Lorentzian metric），號差為 \((-,+,\dots,+)\)；一般的 \(\nu\) 則稱<b>半黎曼度規</b>（semi-Riemannian metric）。</p></div>
+<p id="dg-distance">度規不是度量空間的度量。只有黎曼度規給出後者：\(M\) 連通時，連接 \(p,q\) 的分段光滑曲線 \(\gamma\) 的長度 \(\int\sqrt{g(\dot{\boldsymbol\gamma},\dot{\boldsymbol\gamma})}\,dt\) 的下確界 \(d(p,q)\) 使 \((M,d)\) 成為度量空間［<a href="#dg-ref-1">1</a>，§2.3］；勞侖茲度規的 \(g({\mathbf v},{\mathbf v})\) 可為負或零，此構造不成立。</p>
 <p>黎曼度規限制到子流形仍是度規；指標 \(1\le\nu\le n-1\) 時限制可能退化。</p>
 <div class="ex" id="dg-ex-null"><p><b>例 2.4（退化的限制）</b>　\((\mathbb R^2,-dx^2+dy^2)\) 是勞侖茲度規，限制到直線 \(x=y\) 卻恆為零。</p></div></section>
 
