@@ -4,17 +4,15 @@ html:String.raw`
 <p>\(M\) 為 \(n\) 維光滑流形，\(\mathfrak X(M)=\Gamma(TM)\)、\(\Omega^1(M)=\Gamma(T^*M)\)，重複的上下指標代表求和。向量與向量場用粗體，純量與分量用一般字體：\({\mathbf v}=v^i{\mathbf e}_i\)。</p></section>
 
 <section id="dg-tensor"><h2>1　張量</h2>
-<p>有限維實向量空間 \(V,W\) 的<b>張量積</b>（tensor product）\(V\otimes W\) 由泛性質刻劃：每個雙線性映射 \(V\times W\to U\) 都唯一分解為 \(V\times W\xrightarrow{\otimes}V\otimes W\) 與一個線性映射 \(V\otimes W\to U\) 的合成；若 \(({\mathbf e}_i),({\mathbf f}_j)\) 是基底，則 \(({\mathbf e}_i\otimes {\mathbf f}_j)\) 是 \(V\otimes W\) 的基底［<a href="#dg-ref-2">2</a>，§1］。</p>
-<div class="def" id="dg-def-tensor"><p><b>定義 1.1</b>　\(V\) 上的 \((r,s)\) <b>張量</b>（tensor）是 \(V^{\otimes r}\otimes(V^*)^{\otimes s}\) 的元素，等價地，是多重線性映射 \[ T:\underbrace{V^*\times\dots\times V^*}_{r}\times\underbrace{V\times\dots\times V}_{s}\to\mathbb R \] 取基底 \(({\mathbf e}_i)\) 與對偶基底 \(({\mathbf e}^i)\)，其分量為 \(T^{i_1\dots i_r}{}_{j_1\dots j_s}=T({\mathbf e}^{i_1},\dots,{\mathbf e}^{i_r},{\mathbf e}_{j_1},\dots,{\mathbf e}_{j_s})\)。</p></div>
-<p>\((0,0)\)、\((1,0)\)、\((0,1)\) 張量分別是純量、向量、餘向量；\((1,1)\) 張量即 \(V\otimes V^*\cong\mathrm{End}(V)\)，\((0,2)\) 張量即雙線性形式。換基底 \({\mathbf e}'_j=A^i{}_j\,{\mathbf e}_i\) 時，上指標隨 \(A^{-1}\)、下指標隨 \(A\) 變換，例如 \[ T'^{\,i}{}_j=(A^{-1})^i{}_k\,A^l{}_j\,T^k{}_l \] </p>
-<p id="dg-not-matrix"><b>張量不是矩陣。</b>矩陣只是 \(r+s=2\) 的張量在選定基底後的分量表，且不決定張量的類型：換基底後，\((1,1)\) 張量變為 \(A^{-1}TA\)，\((0,2)\) 張量變為 \(A^{\mathsf T}TA\)。</p>
+<div class="def" id="dg-def-tensor"><p><b>定義 1.1</b>　有限維實向量空間 \(V\) 上的 \((r,s)\) <b>張量</b>（tensor）是多重線性映射 \[ T:\underbrace{V^*\times\dots\times V^*}_{r}\times\underbrace{V\times\dots\times V}_{s}\to\mathbb R \] 取基底 \(({\mathbf e}_i)\) 與對偶基底 \(({\mathbf e}^i)\)，其分量為 \(T^{i_1\dots i_r}{}_{j_1\dots j_s}=T({\mathbf e}^{i_1},\dots,{\mathbf e}^{i_r},{\mathbf e}_{j_1},\dots,{\mathbf e}_{j_s})\)。</p></div>
+<p>\((0,0)\) 張量是純量，\((0,1)\) 張量是餘向量，\((0,2)\) 張量是雙線性形式。由 \(V\cong V^{**}\)，向量 \({\mathbf v}\) 視為 \((1,0)\) 張量 \(\alpha\mapsto\alpha({\mathbf v})\)，多重線性映射 \(F:V^s\to V\) 視為 \((1,s)\) 張量 \((\alpha,{\mathbf v}_1,\dots,{\mathbf v}_s)\mapsto\alpha(F({\mathbf v}_1,\dots,{\mathbf v}_s))\)，特別地 \((1,1)\) 張量即 \(\mathrm{End}(V)\) 的元素。換基底 \({\mathbf e}'_j=A^i{}_j\,{\mathbf e}_i\) 時，上指標隨 \(A^{-1}\)、下指標隨 \(A\) 變換，例如 \[ T'^{\,i}{}_j=(A^{-1})^i{}_k\,A^l{}_j\,T^k{}_l \] </p>
 <div class="ex" id="dg-ex-det"><p><b>例 1.2（行列式）</b>　\(\mathbb R^3\) 上的行列式 \[ \det({\mathbf u},{\mathbf v},{\mathbf w})=\varepsilon_{ijk}\,u^iv^jw^k \] 是 \((0,3)\) 張量，\(3^3\) 個分量 \(\varepsilon_{ijk}\) 全反對稱，\(\varepsilon_{123}=1\)。</p></div>
 <div class="ex" id="dg-tensor-examples"><p><b>例 1.3（各類型的張量）</b>　\(V=\mathbb R^n\)。</p><ul>
 <li>\((0,1)\)：線性泛函 \({\mathbf v}\mapsto a_iv^i\)，分量 \(a_i\)。</li>
 <li>\((1,1)\)：恆等映射，分量 \(\delta^i{}_j\) 在任何基底下都相同。</li>
 <li>\((0,2)\)：內積 \(({\mathbf u},{\mathbf v})\mapsto\delta_{ij}u^iv^j\)。</li>
 <li>\((1,2)\)：雙線性乘法 \(V\times V\to V\)，由 \({\mathbf e}_i\cdot {\mathbf e}_j=c^k{}_{ij}\,{\mathbf e}_k\) 的結構常數 \(c^k{}_{ij}\) 給出，例如 \(\mathbb R^3\) 的外積（cross product），以及 \(M_m(\mathbb R)\cong\mathbb R^{m^2}\) 上的矩陣乘法。</li></ul></div>
-<div class="def" id="dg-def-tensor-field"><p><b>定義 1.4</b>　\(M\) 上的 \((r,s)\) <b>張量場</b>（tensor field）是向量叢 \(T^{r,s}M=TM^{\otimes r}\otimes(T^*M)^{\otimes s}\) 的光滑截面［<a href="#dg-ref-2">2</a>，Def. 1.146］，在座標 \((x^i)\) 下寫成 \[ T=T^{i_1\dots i_r}{}_{j_1\dots j_s}\;\boldsymbol\partial_{i_1}\otimes\dots\otimes\boldsymbol\partial_{i_r}\otimes dx^{j_1}\otimes\dots\otimes dx^{j_s} \] 換座標時的變換規則即上式取 \(A^i{}_j=\partial x^i/\partial x'^j\)。</p></div>
+<div class="def" id="dg-def-tensor-field"><p><b>定義 1.4</b>　\(M\) 上的 \((r,s)\) <b>張量場</b>（tensor field）在每一點 \(p\) 給出 \(T_pM\) 上的 \((r,s)\) 張量，且在座標 \((x^i)\) 下分量 \[ T^{i_1\dots i_r}{}_{j_1\dots j_s}=T(dx^{i_1},\dots,dx^{i_r},\boldsymbol\partial_{j_1},\dots,\boldsymbol\partial_{j_s}) \] 皆光滑［<a href="#dg-ref-2">2</a>，Def. 1.146］。換座標時的變換規則即<a href="#dg-def-tensor">定義 1.1</a> 後的規則取 \(A^i{}_j=\partial x^i/\partial x'^j\)。</p></div>
 <div class="thm" id="dg-prop-tensoriality"><p><b>命題 1.5</b>　\(\mathbb R\)-多重線性映射 \(\Omega^1(M)^r\times\mathfrak X(M)^s\to C^\infty(M)\) 由 \((r,s)\) 張量場給出，若且唯若它是 \(C^\infty(M)\)-多重線性的［<a href="#dg-ref-2">2</a>，Rem. 1.147］。</p></div>
 <p>張量場恰是在 \(p\) 的值只取決於各引數在 \(p\) 的值的運算。</p>
 <div class="ex" id="dg-ex-fields"><p><b>例 1.6（張量場）</b>　逐點取 \(V=T_pM\)。</p><ul>
@@ -25,7 +23,7 @@ html:String.raw`
 <p><b>縮並</b>（contraction）\(T^i{}_j\mapsto T^i{}_i\) 把 \((r,s)\) 張量場變為 \((r-1,s-1)\) 張量場，在 \(\mathrm{End}(V)\) 上就是跡；\((0,s)\) 張量場可沿任意光滑映射 \(F:N\to M\) <b>拉回</b>（pullback）：\((F^*T)_p({\mathbf v}_1,\dots,{\mathbf v}_s)=T_{F(p)}(dF_p{\mathbf v}_1,\dots,dF_p{\mathbf v}_s)\)［<a href="#dg-ref-2">2</a>，Rem. 1.151］。</p></section>
 
 <section id="dg-metric"><h2>2　度規與號差</h2>
-<div class="def" id="dg-def-metric"><p><b>定義 2.1</b>　\(M\) 上的<b>度規</b>（metric，又譯度量）是對稱且逐點非退化的 \((0,2)\) <a href="#dg-def-tensor-field">張量場</a> \(g=g_{ij}\,dx^i\otimes dx^j\)。</p></div>
+<div class="def" id="dg-def-metric"><p><b>定義 2.1</b>　\(M\) 上的<b>度規</b>（metric，又譯度量）是對稱且逐點非退化的 \((0,2)\) <a href="#dg-def-tensor-field">張量場</a> \(g\)，分量 \(g_{ij}=g(\boldsymbol\partial_i,\boldsymbol\partial_j)\)。</p></div>
 <p>非退化等價於 \(\flat:TM\to T^*M,\ {\mathbf v}\mapsto g({\mathbf v},\cdot)\) 是向量叢同構，其逆為 \(\sharp\)；以 \((g^{ij})=(g_{ij})^{-1}\) 表示，即升降指標 \(v_i=g_{ij}v^j\)、\(\alpha^i=g^{ij}\alpha_j\)。</p>
 <div class="def" id="dg-def-signature"><p><b>定義 2.2</b>　\(T_pM\) 有基底使 \(g_p=\mathrm{diag}(\underbrace{-1,\dots,-1}_{\nu},\underbrace{+1,\dots,+1}_{n-\nu})\)，其中 \(\nu\) 與基底的選擇無關［<a href="#dg-ref-1">1</a>，Prop. 1.1.14］。這組正負號稱為 \(g_p\) 的<b>號差</b>（signature），\(\nu\) 稱為<b>指標</b>（index），等於 \(g_p\) 的負定子空間的最大維數。</p></div>
 <p>\(g\) 連續且非退化，特徵值不會越過零，所以號差在連通的 \(M\) 上是常數。</p>
