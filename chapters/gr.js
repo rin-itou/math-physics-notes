@@ -64,7 +64,12 @@ html:String.raw`
 <label for="pr-k"><span>\(r_s/p\)</span><output id="pr-o"></output></label><input type="range" id="pr-k" min="0" max="0.1" step="0.002"><table><tbody><tr><th>每圈進動（數值解）</th><td id="pr-n"></td></tr><tr><th>每圈進動（一階公式 \(3\pi r_s/p\)）</th><td id="pr-a"></td></tr></tbody></table></div></div></div>
 <div class="ex" id="gr-ex-deflection" data-toc="例 5.6　星光經過太陽時的偏折"><p><b>例 5.6（星光經過太陽時的偏折）</b>　設 \(m,r_s\) 為<a href="#gr-def-schwarzschild">史瓦西時空</a>的質量與史瓦西半徑。在<a href="#gr-prop-orbit">命題 5.1</a> 中取 \(\kappa=0\)，方程式成為 \[ \frac{d^2u}{d\varphi^2}+u=\frac32\,r_s\,u^2 \] 去掉右邊，解是直線 \(u=\frac{\sin\varphi}b\)，\(b\) 是直線到中心的距離。右邊使光偏向中心，到 \(\frac{r_s}b\) 的一階，偏折角是［<a href="#gr-ref-5">5</a>］ \[ \delta=\frac{2r_s}b=\frac{4Gm}{c^2b} \] 光掠過太陽表面時，\(b=6.96\times10^8\ \mathrm m\)，\(\delta=1.75''\)。1919 年日食時，兩支觀測隊測得 \(1.98''\pm0.12''\) 與 \(1.61''\pm0.30''\)［<a href="#gr-ref-7">7</a>］；後來以無線電波測得的偏折角，與理論值相差不到萬分之二［<a href="#gr-ref-5">5</a>，§4］。圖為方程式的數值解，實心圓的半徑是 \(r_s\)，虛線是沒有偏折的直線。</p>
 <div class="fig"><svg id="li-svg" role="img" aria-label="光線經過質量附近時的偏折"></svg><div>
-<label for="li-b"><span>\(b/r_s\)</span><output id="li-o"></output></label><input type="range" id="li-b" min="2.7" max="12" step="0.1"><table><tbody><tr><th>偏折角（數值解）</th><td id="li-n"></td></tr><tr><th>偏折角（一階公式 \(2r_s/b\)）</th><td id="li-a"></td></tr></tbody></table></div></div></div>
+<label for="li-b"><span>\(b/r_s\)</span><output id="li-o"></output></label><input type="range" id="li-b" min="2.7" max="12" step="0.1"><table><tbody><tr><th>偏折角（數值解）</th><td id="li-n"></td></tr><tr><th>偏折角（一階公式 \(2r_s/b\)）</th><td id="li-a"></td></tr></tbody></table></div></div>
+<p>下圖以 \(r_s\) 為長度單位，畫出 \(t\) 固定、\(\theta=\frac\pi2\) 的二維曲面。度規在這個曲面上的限制是分量為 \(\left(1-\frac{r_s}r\right)^{-1}\) 與 \(r^2\) 的黎曼度規，它與 \(\mathbb R^3\) 中的旋轉曲面 \[ z=2\sqrt{r_s(r-r_s)} \] 等距，所以在圖中曲面上量到的長度，就是空間中實際的距離。實線是光的軌跡在曲面上的位置，虛線是沒有偏折的直線，中間的圓是 \(r=r_s\)。光走的是時空的測地線，不是這個曲面的測地線。</p>
+<div class="fig"><svg id="l3-svg" role="img" aria-label="太陽周圍空間的彎曲曲面與光的軌跡，可拖曳旋轉" style="cursor:grab;touch-action:pan-y"></svg><div>
+<label for="l3-b"><span>\(b/r_s\)</span><output id="l3-bo"></output></label><input type="range" id="l3-b" min="2.7" max="12" step="0.1">
+<label for="l3-y"><span>旋轉</span><output id="l3-yo"></output></label><input type="range" id="l3-y" min="-180" max="180" step="1">
+<label for="l3-p"><span>俯角</span><output id="l3-po"></output></label><input type="range" id="l3-p" min="5" max="90" step="1"></div></div></div>
 <div class="ex" id="gr-ex-shadow" data-toc="例 5.7　黑洞的陰影"><p><b>例 5.7（黑洞的陰影）</b>　設 \(r_s\) 為<a href="#gr-def-schwarzschild">史瓦西時空</a>的史瓦西半徑。在<a href="#gr-prop-orbit">命題 5.1</a> 中取 \(\kappa=0\) 與常數 \(r=R\)，得 \(R=\frac32r_s\)，所以光可以在這個半徑上繞圓。從遠處射來的光，以 \(b=\frac{|L|}E\) 表示入射直線到中心的距離；繞圓的光所對應的值是 \[ b_c=\frac R{\sqrt{1-r_s/R}}=\frac{3\sqrt3}2\,r_s \] \(b&lt;b_c\) 的光會到達 \(r=r_s\) 而不再回到遠處。因此距離 \(D\) 遠大於 \(r_s\) 的觀察者，會看到黑洞的位置有一個角直徑為 \(\frac{2b_c}D=\frac{3\sqrt3\,r_s}D\) 的暗區，稱為陰影（shadow）。銀河系中心黑洞的質量由恆星軌道測得為 \(4.26\times10^6\) 倍太陽質量，所以 \(r_s=1.26\times10^{10}\ \mathrm m\)；距離為 \(D=2.54\times10^{20}\ \mathrm m\)［<a href="#gr-ref-6">6</a>］。算出的角直徑是 \(53\) 微角秒，2022 年事件視界望遠鏡測得 \(48.7\pm7.0\) 微角秒［<a href="#gr-ref-11">11</a>］。計算時假設黑洞不自轉。在<a href="#gr-ex-deflection">例 5.6</a> 的圖中把 \(b/r_s\) 調到接近 \(\frac{3\sqrt3}2\approx2.60\)，可以看到光繞過中心。</p></div>
 <div class="ex" id="gr-ex-infall" data-toc="例 5.8　掉進黑洞的時間"><p><b>例 5.8（掉進黑洞的時間）</b>　設 \(r_s\) 為<a href="#gr-def-schwarzschild">史瓦西時空</a>的史瓦西半徑。在<a href="#gr-prop-orbit">命題 5.1</a> 中取 \(\kappa=c^2\)、\(L=0\)、\(E=c\)，這是從無窮遠處由靜止落下的質點，固有時間 \(\tau\) 與座標 \(t\) 滿足 \[ \frac{dr}{d\tau}=-c\sqrt{\frac{r_s}r},\qquad\frac{dr}{dt}=-c\left(1-\frac{r_s}r\right)\sqrt{\frac{r_s}r} \] 從 \(r=r_0\) 落到 \(r=r_s\)，固有時間是 \[ \frac{2}{3c\sqrt{r_s}}\left(r_0^{3/2}-r_s^{3/2}\right) \] 這是有限的值，但 \(r\to r_s\) 時 \(t\to\infty\)。\(t\) 是停在遠處的時鐘所量的時間，所以遠處的觀察者永遠等不到質點到達 \(r_s\)，質點自己卻在有限的時間內到達。對銀河系中心的黑洞，\(r_0=10r_s\) 時固有時間是 \(857\) 秒，約 \(14\) 分鐘。圖以這個黑洞為例，橫軸是 \(r/r_s\)，縱軸是從 \(10r_s\) 起經過的時間（秒），藍線是固有時間，紅線是 \(t\)。</p>
 <div class="fig"><svg id="in-svg" role="img" aria-label="落向黑洞時固有時間與座標時間隨半徑的變化"></svg><div>
@@ -135,10 +140,33 @@ init(root){
     const d=precession(k),m=165/Math.max(...d.path.map(([,u])=>1/u)),P=([f,u])=>[180+m/u*Math.cos(f),180-m/u*Math.sin(f)];
     fig('pr-svg',svg('blue',1.8,pl(d.path.filter((_,i)=>i%4<1).map(P)))+d.peri.slice(0,-1).map(f=>dot(P([f,1.5]),4.5,'red')).join('')+dot([180,180],6,'ink'));
     $('pr-o').textContent=k.toFixed(3);$('pr-n').textContent=(d.shift/Math.PI*180).toFixed(1)+'°';$('pr-a').textContent=(540*k).toFixed(1)+'°'});
-  slide('li-b','lib',5,b=>{
+  const bend=b=>{
     const d=deflection(b),P=(x,y)=>[180+13*x,200-13*y],a=d.path.filter(([,u])=>u>.02).map(([f,u])=>P(Math.cos(f)/u,Math.sin(f)/u));
     fig('li-svg',svg('soft',1.5,pl([P(14,b),P(-14,b)]),'stroke-dasharray="5 5"')+svg('sun',3.5,pl(a))+dot(P(0,0),13,'ink'));
-    $('li-o').textContent=b.toFixed(1);$('li-n').textContent=(d.angle/Math.PI*180).toFixed(1)+'°';$('li-a').textContent=(360/Math.PI/b).toFixed(1)+'°'});
+    $('li-o').textContent=b.toFixed(1);$('li-n').textContent=(d.angle/Math.PI*180).toFixed(1)+'°';$('li-a').textContent=(360/Math.PI/b).toFixed(1)+'°'};
+  // 曲面 z=2√(r−1)（長度以 r_s 為單位）：由遠到近依序畫四邊形與線段
+  L.lib??=5;L.yaw??=-150;L.pit??=45;
+  const RM=14,rings=[1,1.15,1.5,2,2.7,3.5,4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5,12.5,RM],NA=40;
+  const funnel=()=>{
+    const a=L.yaw*Math.PI/180,q=L.pit*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cq=Math.cos(q),sq=Math.sin(q),k=11.6;
+    const P=(x,y)=>{const z=2*Math.sqrt(Math.max(0,Math.hypot(x,y)-1))-4.6,X=ca*x-sa*y,Y=sa*x+ca*y;return[180+k*X,180-k*(sq*Y+cq*z),sq*z-cq*Y]};
+    const it=[],add=(ps,c,w,x,up)=>it.push([ps.reduce((m,p)=>m+p[2],0)/ps.length+up,`<path d="${pl(ps)}${x}" stroke="var(--${c})" stroke-width="${w}"/>`]);
+    const at=(r,i)=>P(r*Math.cos(2*Math.PI*i/NA),r*Math.sin(2*Math.PI*i/NA));
+    for(let j=1;j<rings.length;j++)for(let i=0;i<NA;i++)add([at(rings[j-1],i),at(rings[j-1],i+1),at(rings[j],i+1),at(rings[j],i)],'line',1,`Z" fill="color-mix(in srgb,var(--blue) ${(42*(1-Math.sqrt((rings[j]-1)/(RM-1)))).toFixed(0)}%,var(--sun2))`,0);
+    for(let i=0;i<NA;i++)add([at(1,i),at(1,i+1)],'ink',3,'" stroke-linecap="round',.3);
+    const W=Math.sqrt(RM*RM-L.lib**2);for(let x=-W;x<W-.3;x+=.7)add([P(x,L.lib),P(Math.min(x+.4,W),L.lib)],'ink',2,'',1.2);
+    const ray=deflection(L.lib).path.filter(([,u])=>u>1/RM).map(([f,u])=>[Math.cos(f)/u,Math.sin(f)/u]),seg=[ray[0]];
+    for(const v of ray)if(Math.hypot(v[0]-seg.at(-1)[0],v[1]-seg.at(-1)[1])>.3)seg.push(v);
+    for(let i=1;i<seg.length;i++)add([P(...seg[i-1]),P(...seg[i])],'sun',4,'" stroke-linecap="round',1.3);
+    fig('l3-svg',it.sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join(''));
+    $('l3-b').value=$('li-b').value=L.lib;$('l3-bo').textContent=L.lib.toFixed(1);$('l3-y').value=L.yaw;$('l3-yo').textContent=(L.yaw<0?'−':'')+Math.abs(L.yaw)+'°';$('l3-p').value=L.pit;$('l3-po').textContent=L.pit+'°'};
+  const both=()=>{bend(L.lib);funnel()};
+  for(const[i,key,f]of[['li-b','lib',both],['l3-b','lib',both],['l3-y','yaw',funnel],['l3-p','pit',funnel]])$(i).addEventListener('input',e=>{L[key]=+e.target.value;f()});
+  const sv=$('l3-svg');let from=null;
+  sv.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY,L.yaw,L.pit];sv.setPointerCapture(e.pointerId)});
+  sv.addEventListener('pointermove',e=>{if(!from)return;const w=Math.round(from[2]+(e.clientX-from[0])*.5);L.yaw=((w+180)%360+360)%360-180;if(e.pointerType==='mouse')L.pit=Math.max(5,Math.min(90,Math.round(from[3]+(e.clientY-from[1])*.4)));funnel()});
+  for(const n of['pointerup','pointercancel'])sv.addEventListener(n,()=>from=null);
+  both();
   slide('in-r','inr',1.5,x=>{
     const q=1.25838e10/299792458,T=y=>q*2/3*(10**1.5-y**1.5),F=y=>2/3*y**1.5+2*Math.sqrt(y)+Math.log((Math.sqrt(y)-1)/(Math.sqrt(y)+1)),C=y=>q*(F(10)-F(y)),P=(y,t)=>[55+(y-1)*32,325-t*.2];let o='';
     for(let t=0;t<=1500;t+=300)o+=svg('line',1,pl([P(1,t),P(10,t)]))+lab(48,P(1,t)[1]+4,t,'end');
