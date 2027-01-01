@@ -89,9 +89,15 @@ html:String.raw`
 <label for="ph"><span>\(t\)</span><output id="oph"></output></label><input type="range" id="ph" min="0" max="360" step="1">
 <table><tbody><tr><th>從 \(\frac{\boldsymbol\partial}{\boldsymbol\partial \theta}\big|_{\gamma(t)}\) 到 \({\mathbf Y}(t)\) 的轉角 \(-t\cos\theta_0\)</th><td id="rot"></td></tr><tr><th>從 \({\mathbf Y}(0)\) 到 \({\mathbf Y}(2\pi)\) 的轉角 \(2\pi(1-\cos\theta_0)\)</th><td id="hol"></td></tr></tbody></table></div></div></div></section>
 
+<section id="dg-lorentz"><h2>6　勞侖茲度規</h2>
+<div class="def" id="dg-causal"><p><b>定義 6.1</b>　設 \(g\) 為光滑流形 \(M\) 上的<a href="#dg-def-lorentz">勞侖茲度規</a>，\(p\in M\)。非零向量 \({\mathbf v}\in T_pM\) 在 \(g_p({\mathbf v},{\mathbf v})<0\) 時稱為<b>類時</b>（timelike），在 \(g_p({\mathbf v},{\mathbf v})=0\) 時稱為<b>類光</b>（null），在 \(g_p({\mathbf v},{\mathbf v})>0\) 時稱為<b>類空</b>（spacelike）。\(T_pM\) 中類光向量的全體稱為<b>光錐</b>（light cone）。\(M\) 中的光滑曲線若每一點的切向量都類時（類光、類空），則稱為類時（類光、類空）曲線。</p></div>
+<div class="thm" id="dg-prop-causal-geodesic"><p><b>命題 6.2</b>　設 \(g\) 為光滑流形 \(M\) 上的<a href="#dg-def-lorentz">勞侖茲度規</a>。\((M,g)\) 的非常數<a href="#dg-geodesic">測地線</a>是<a href="#dg-causal">類時、類光、類空</a>曲線其中之一［<a href="#dg-ref-1">1</a>，§2.1］。</p></div>
+<div class="thm" id="dg-prop-perp"><p><b>命題 6.3</b>　設 \(g\) 為光滑流形 \(M\) 上的<a href="#dg-def-lorentz">勞侖茲度規</a>，\(p\in M\)，\({\mathbf u}\in T_pM\) <a href="#dg-causal">類時</a>，\({\mathbf u}^\perp=\{{\mathbf w}\in T_pM\mid g_p({\mathbf u},{\mathbf w})=0\}\)。則 \(T_pM=\mathbb R{\mathbf u}\oplus {\mathbf u}^\perp\)，且 \(g_p\) 限制在 \({\mathbf u}^\perp\) 上正定［<a href="#dg-ref-3">3</a>，Cor. 1.7、Thm. 1.9］。</p></div></section>
+
 <section id="dg-refs"><h2>參考文獻</h2><ol>
 <li id="dg-ref-1">M. Kunzinger, R. Steinbauer, <i>Riemannian Geometry</i>, lecture notes, University of Vienna, 2021, <a href="https://www.mat.univie.ac.at/~stein/lehre/skripten/rg.pdf">PDF</a>。</li>
-<li id="dg-ref-2">D. Lindemann, <i>Differential Geometry</i>, lecture notes, University of Hamburg, 2020, <a href="https://www.math.uni-hamburg.de/home/lindemann/material/dg_lindemann_ss2020_WIP14.pdf">PDF</a>。</li></ol></section>`,
+<li id="dg-ref-2">D. Lindemann, <i>Differential Geometry</i>, lecture notes, University of Hamburg, 2020, <a href="https://www.math.uni-hamburg.de/home/lindemann/material/dg_lindemann_ss2020_WIP14.pdf">PDF</a>。</li>
+<li id="dg-ref-3">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>。</li></ol></section>`,
 
 init(root){
   const $=i=>root.querySelector('#'+i),L=window.LAB=Object.assign({th:60,ph:150},window.LAB),R=Math.PI/180;

@@ -6,27 +6,20 @@ html:String.raw`
 <section id="gr-axioms"><h2>1　公理</h2>
 <div class="ax"><p>\(M,g\) 與光速 \(c\) 為四條公理共用。</p><ol>
 <li id="gr-axiom-1"><b>時空</b>是四維連通光滑流形 \(M\)，帶有<a href="#dg-def-lorentz">勞侖茲度規</a>（Lorentzian metric）\(g\)。\(M\) 的點稱為事件（event）。</li>
-<li id="gr-axiom-2">質點或光在時空中的軌跡是 \(M\) 中的一條曲線，稱為它的<b>世界線</b>（world line）。只受重力作用，而且自身對 \(g\) 的影響可以忽略的質點稱為<b>自由落體</b>，它的世界線可以參數化成<a href="#gr-causal">類時</a>的<a href="#dg-geodesic">測地線</a>。光在真空中的世界線可以參數化成<a href="#gr-causal">類光</a>的<a href="#dg-geodesic">測地線</a>。</li>
-<li id="gr-axiom-3"><b>理想時鐘</b>的世界線是<a href="#gr-causal">類時</a>曲線 \(\gamma:[a,b]\to M\) 時，它從 \(\gamma(a)\) 到 \(\gamma(b)\) 量得的時間是 \(\gamma\) 的固有時間（proper time）\(\tau=\frac1c\int_a^b\sqrt{-g_{\gamma(\lambda)}(\boldsymbol\gamma'(\lambda),\boldsymbol\gamma'(\lambda))}\,d\lambda\)，其中 \(\boldsymbol\gamma'(\lambda)\) 是 \(\gamma\) 在 \(\gamma(\lambda)\) 的切向量。</li>
+<li id="gr-axiom-2">質點或光在時空中的軌跡是 \(M\) 中的一條曲線，稱為它的<b>世界線</b>（world line）。只受重力作用，而且自身對 \(g\) 的影響可以忽略的質點稱為<b>自由落體</b>，它的世界線可以參數化成<a href="#dg-causal">類時</a>的<a href="#dg-geodesic">測地線</a>。光在真空中的世界線可以參數化成<a href="#dg-causal">類光</a>的<a href="#dg-geodesic">測地線</a>。</li>
+<li id="gr-axiom-3"><b>理想時鐘</b>的世界線是<a href="#dg-causal">類時</a>曲線 \(\gamma:[a,b]\to M\) 時，它從 \(\gamma(a)\) 到 \(\gamma(b)\) 量得的時間是 \(\gamma\) 的固有時間（proper time）\(\tau=\frac1c\int_a^b\sqrt{-g_{\gamma(\lambda)}(\boldsymbol\gamma'(\lambda),\boldsymbol\gamma'(\lambda))}\,d\lambda\)，其中 \(\boldsymbol\gamma'(\lambda)\) 是 \(\gamma\) 在 \(\gamma(\lambda)\) 的切向量。</li>
 <li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 是 \(M\) 上的對稱 \((0,2)\)-<a href="#dg-def-tensor-field">張量場</a>，它以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12\,S\,g+\Lambda\,g=\frac{8\pi G}{c^4}\,T \] 其中 \(\mathrm{Ric}\) 與 \(S\) 分別是 \(g\) 的<a href="#dg-def-ricci">里奇曲率與純量曲率</a>，\(G\) 是重力常數，\(\Lambda\in\mathbb R\) 是宇宙學常數。</li>
 </ol></div>
 <div class="ex" id="gr-ex-minkowski"><p><b>例 1.1（閔考斯基時空是場方程式的解）</b>　設 \(\eta\) 為 \(\mathbb R^4\) 上在標準座標下分量矩陣為 \(\mathrm{diag}(-1,1,1,1)\) 的度規。\((\mathbb R^4,\eta)\) 稱為閔考斯基時空（Minkowski spacetime），是狹義相對論的時空。它的<a href="#dg-curvature">曲率</a>為零，所以滿足能量動量張量與宇宙學常數皆為零的<a href="#gr-axiom-4">場方程式</a>。</p></div></section>
 
-<section id="gr-lorentz"><h2>2　切空間上的勞侖茲內積</h2>
-<p id="gr-causal">設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)。非零向量 \({\mathbf v}\in T_pM\) 依 \(g_p({\mathbf v},{\mathbf v})\) 為負、零、正，分別稱為<b>類時</b>（timelike）、<b>類光</b>（null）、<b>類空</b>（spacelike），類光向量全體構成<b>光錐</b>（light cone）。切向量處處類時（類光）的曲線稱為類時（類光）曲線。設 \(\gamma\) 為 \((M,g)\) 的<a href="#dg-geodesic">測地線</a>，由於 \(g(\boldsymbol\gamma',\boldsymbol\gamma')\) 沿 \(\gamma\) 為<a href="#dg-thm-geodesic">常數</a>，若 \(\boldsymbol\gamma'\) 在一點類時（類光），則 \(\gamma\) 是類時（類光）曲線。</p>
-<div class="thm" id="gr-prop-perp"><p><b>命題 2.1</b>　設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)，\({\mathbf u}\in T_pM\) <a href="#gr-causal">類時</a>，\({\mathbf u}^\perp=\{{\mathbf w}\in T_pM\mid g_p({\mathbf u},{\mathbf w})=0\}\)。則 \(T_pM=\mathbb R{\mathbf u}\oplus {\mathbf u}^\perp\)，且 \(g_p\) 限制在 \({\mathbf u}^\perp\) 上正定［<a href="#gr-ref-1">1</a>，Cor. 1.7、Thm. 1.9］。</p></div>
-<p>設觀察者在<a href="#gr-axiom-1">時空</a> \((M,g)\) 的事件 \(p\) 有四維速度 \({\mathbf u}\in T_pM\)。<a href="#gr-prop-perp">命題 2.1</a> 把 \(T_pM\) 分解成時間方向 \(\mathbb R{\mathbf u}\) 與三維歐氏空間 \({\mathbf u}^\perp\)；分解隨 \({\mathbf u}\) 而變，即同時的相對性（relativity of simultaneity）。</p></section>
-
-<section id="gr-lab"><h2>3　正交補隨觀察者的變化</h2>
-<div class="ex"><p><b>例 3.1（正交補隨四維速度改變的範例）</b>　設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)，\({\mathbf b}_0,{\mathbf b}_1\in T_pM\) 滿足 \(g_p({\mathbf b}_0,{\mathbf b}_0)=-1\)、\(g_p({\mathbf b}_1,{\mathbf b}_1)=1\)、\(g_p({\mathbf b}_0,{\mathbf b}_1)=0\)，\(u^0,u^1\in\mathbb R\)，\({\mathbf u}=u^0{\mathbf b}_0+u^1{\mathbf b}_1\)，\({\mathbf w}=u^1{\mathbf b}_0+u^0{\mathbf b}_1\)，則 \(g_p({\mathbf u},{\mathbf w})=0\)。圖為 \({\mathbf b}_0,{\mathbf b}_1\) 張成的平面，可拖曳 \({\mathbf u}\)：藍線 \(\mathbb R{\mathbf w}\) 是 \({\mathbf u}\) 的<a href="#gr-prop-perp">正交補</a> \({\mathbf u}^\perp\) 與此平面的交集，它與 \({\mathbf u}\) 對稱於黃色的光錐，兩者在 \({\mathbf u}\) 類光時重合。</p>
+<section id="gr-simultaneity"><h2>2　同時的相對性</h2>
+<p>設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>。觀察者的<a href="#gr-axiom-2">世界線</a>是<a href="#dg-causal">類時</a>曲線 \(\gamma\)，它在點 \(p=\gamma(t)\) 的切向量是 \({\mathbf u}=\boldsymbol\gamma'(t)\in T_pM\)。<a href="#dg-prop-perp">正交分解</a> \(T_pM=\mathbb R{\mathbf u}\oplus{\mathbf u}^\perp\) 中，\(\mathbb R{\mathbf u}\) 是觀察者在 \(p\) 的時間方向，三維的 \({\mathbf u}^\perp\) 是觀察者在 \(p\) 的空間方向。兩個觀察者在 \(p\) 的切向量不平行時，他們的 \({\mathbf u}^\perp\) 也不同，這稱為同時的相對性（relativity of simultaneity）。</p>
+<div class="ex" id="gr-ex-perp"><p><b>例 2.1（空間方向隨觀察者改變的範例）</b>　設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)，\({\mathbf b}_0,{\mathbf b}_1\in T_pM\) 滿足 \(g_p({\mathbf b}_0,{\mathbf b}_0)=-1\)、\(g_p({\mathbf b}_1,{\mathbf b}_1)=1\)、\(g_p({\mathbf b}_0,{\mathbf b}_1)=0\)，\(u^0,u^1\in\mathbb R\)，\({\mathbf u}=u^0{\mathbf b}_0+u^1{\mathbf b}_1\)，\({\mathbf w}=u^1{\mathbf b}_0+u^0{\mathbf b}_1\)，則 \(g_p({\mathbf u},{\mathbf w})=0\)。圖為 \({\mathbf b}_0,{\mathbf b}_1\) 張成的平面，可拖曳 \({\mathbf u}\)：藍線 \(\mathbb R{\mathbf w}\) 是<a href="#dg-prop-perp">正交補</a> \({\mathbf u}^\perp\) 與此平面的交集，它與 \({\mathbf u}\) 對稱於黃色的<a href="#dg-causal">光錐</a>，兩者在 \({\mathbf u}\) 類光時重合。</p>
 <div class="fig"><svg id="l0" role="img" aria-label="平面上的向量 u、光錐，以及與 u 正交的直線"></svg><div>
 <label for="u0"><span>\(u^0\)</span><output id="o0"></output></label><input type="range" id="u0" min="-4" max="4" step="0.1">
 <label for="u1"><span>\(u^1\)</span><output id="o1"></output></label><input type="range" id="u1" min="-4" max="4" step="0.1">
 <table><tbody><tr><th>\(g_p({\mathbf u},{\mathbf u})\)</th><td id="uu"></td></tr><tr><th>\(g_p({\mathbf w},{\mathbf w})\)</th><td id="ww"></td></tr></tbody></table>
-<p id="l0s" aria-live="polite"></p></div></div></div></section>
-
-<section id="gr-refs"><h2>參考文獻</h2><ol>
-<li id="gr-ref-1">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>.</li></ol></section>`,
+<p id="l0s" aria-live="polite"></p></div></div></div></section>`,
 
 init(root){
   const $=i=>root.querySelector('#'+i),L=window.LAB=Object.assign({u0:3,u1:1.5},window.LAB);
@@ -44,7 +37,7 @@ init(root){
     el.setAttribute('viewBox',`0 0 ${W} ${W}`);el.innerHTML=o;
     $('u0').value=u0;$('u1').value=u1;$('o0').textContent=f(u0,1);$('o1').textContent=f(u1,1);
     const s=Math.round((u1*u1-u0*u0)*100)/100;$('uu').textContent=f(s);$('ww').textContent=f(-s);
-    $('l0s').innerHTML=zero?'<b>u</b> = 0，<b>u</b>⊥ 是整個平面。':s<0?'<b>u</b> 類時，<b>u</b>⊥ 類空。':s>0?'<b>u</b> 類空，<b>u</b>⊥ 在此平面內類時。':'<b>u</b> 類光，<b>u</b> ∈ <b>u</b>⊥。';
+    $('l0s').innerHTML=zero?'<b>u</b> = 0，<b>u</b><sup>⊥</sup> 是整個平面。':s<0?'<b>u</b> 類時，<b>u</b><sup>⊥</sup> 類空。':s>0?'<b>u</b> 類空，<b>u</b><sup>⊥</sup> 在此平面內類時。':'<b>u</b> 類光，<b>u</b> ∈ <b>u</b><sup>⊥</sup>。';
   };
   const el=$('l0');let on=false;
   el.addEventListener('pointerdown',e=>{if(e.target.closest('.h')){on=true;el.setPointerCapture(e.pointerId);e.preventDefault()}});
