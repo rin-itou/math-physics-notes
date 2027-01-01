@@ -25,13 +25,35 @@ function related(id){
   const s=row('引用本筆記的段落',inn)+row('本筆記引用的段落',out);
   return s&&`<section id="${id}-related"><h2>與其他筆記的關聯</h2>${s}</section>`;
 }
+// 目錄：列出每節與帶有 data-toc 的段落；寬螢幕固定在側邊，窄螢幕是頂端可展開的一列。
+const toc=$('toc'),list=toc.querySelector('nav'),wide=matchMedia('(min-width:1100px)');
+function buildToc(id){
+  list.innerHTML='<ul>'+[...$('chapter').querySelectorAll('section')].map(s=>{
+    const sub=[...s.querySelectorAll('[data-toc]')].map(e=>`<li><a href="#${e.id}">${e.dataset.toc}</a></li>`).join(''),h=s.querySelector('h2');
+    return h?`<li><a href="#${s.id}">${h.textContent}</a>${sub&&`<ul>${sub}</ul>`}</li>`:sub}).join('')+'</ul>';
+}
+const fold=()=>{toc.open=wide.matches};
+function mark(){
+  if(toc.hidden)return;let now=null;
+  for(const a of list.querySelectorAll('a')){const t=$(a.getAttribute('href').slice(1));if(t&&t.getBoundingClientRect().top<90)now=a}
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)now=[...list.querySelectorAll('a')].at(-1);
+  const old=list.querySelector('[aria-current]');if(old===now)return;
+  old?.removeAttribute('aria-current');now?.setAttribute('aria-current','location');$('toc-now').textContent=now?now.textContent:'';
+  if(now&&toc.open){const a=now.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)list.scrollTop+=a.top-b.top-b.height/3}
+}
+wide.addEventListener('change',fold);
+addEventListener('scroll',mark,{passive:true});
+toc.addEventListener('toggle',()=>{if(toc.open){const n=list.querySelector('[aria-current]');if(n)list.scrollTop+=n.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/3}});
+document.addEventListener('click',e=>{if(!wide.matches&&toc.open&&(!toc.contains(e.target)||e.target.closest('#toc a')))toc.open=false});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)toc.open=false});
 let open=null;
 function route(){
   const h=decodeURIComponent(location.hash.slice(1)),id=Object.keys(CH).find(k=>h===k||h.startsWith(k+'-'));
   $('home').hidden=!!id;$('chapter').hidden=!id;
-  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);tex($('chapter'));CH[id].init?.($('chapter'))}
+  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);tex($('chapter'));CH[id].init?.($('chapter'));buildToc(id);fold()}
+  toc.hidden=!id;
   for(const a of $('nav').children)a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  const t=h&&h!=='home'&&h!==id&&$(h);t?t.scrollIntoView():scrollTo(0,0);
+  const t=h&&h!=='home'&&h!==id&&$(h);t?t.scrollIntoView():scrollTo(0,0);mark();
 }
 addEventListener('hashchange',()=>{hide();route()});
 
