@@ -24,7 +24,6 @@ const geodesicFig=()=>{
 (window.CHAPTERS??={}).dg={
 html:String.raw`
 <section><h1>微分幾何</h1>
-<p>第一篇是適用於一般度規的理論。第二篇是<a href="#gr">廣義相對論</a>使用的工具，以勞侖茲度規為主，會引用第一篇。</p>
 <p>只有下列符號在整份筆記中意義固定；其他符號都只在宣告它的定義、命題、例或段落內有效。</p>
 <ul id="dg-symbols" data-toc="符號">
 <li id="dg-sym-tangent">對光滑流形 \(M\) 與點 \(p\in M\)，\(T_pM\) 是 \(M\) 在 \(p\) 的切空間，\(T_p^*M\) 是其對偶空間。</li>
@@ -33,7 +32,7 @@ html:String.raw`
 <li id="dg-sym-delta">\(\delta_{ij}\) 與 \(\delta^i{}_j\) 在 \(i=j\) 時為 \(1\)，否則為 \(0\)。</li>
 <li>向量與向量場用粗體，純量與分量用一般字體。</li></ul></section>
 
-<section class="part" id="dg-part-1"><h2>第一篇　通用理論</h2></section>
+<section class="part" id="dg-part-1"><h2>第一篇　半黎曼幾何</h2></section>
 
 <section id="dg-tensor"><h2>1　張量</h2>
 <div class="def" id="dg-def-tensor" data-toc="定義 1.1　張量"><p><b>定義 1.1</b>　令 \(V\) 為 \(n\) 維實向量空間，\(r,s\ge0\) 為整數。\(V\) 上的 \((r,s)\)-<b>張量</b>（tensor）是多重線性映射 \(A:(V^*)^r\times V^s\to\mathbb R\)。</p>
@@ -95,7 +94,7 @@ html:String.raw`
 <label for="ph"><span>\(t\)</span><output id="oph"></output></label><input type="range" id="ph" min="0" max="360" step="1">
 <table><tbody><tr><th>從 \(\frac{\boldsymbol\partial}{\boldsymbol\partial \theta}\big|_{\gamma(t)}\) 到 \({\mathbf Y}(t)\) 的轉角 \(-t\cos\theta_0\)</th><td id="rot"></td></tr><tr><th>從 \({\mathbf Y}(0)\) 到 \({\mathbf Y}(2\pi)\) 的轉角 \(2\pi(1-\cos\theta_0)\)</th><td id="hol"></td></tr></tbody></table></div></div></div></section>
 
-<section class="part" id="dg-part-2"><h2>第二篇　相對論的工具</h2></section>
+<section class="part" id="dg-part-2"><h2>第二篇　勞侖茲幾何</h2></section>
 
 <section id="dg-lorentz"><h2>6　勞侖茲度規</h2>
 <div class="def" id="dg-causal" data-toc="定義 6.1　類時、類光、類空"><p><b>定義 6.1</b>　設 \(g\) 為光滑流形 \(M\) 上的<a href="#dg-def-lorentz">勞侖茲度規</a>，\(p\in M\)。非零向量 \({\mathbf v}\in T_pM\) 在 \(g_p({\mathbf v},{\mathbf v})<0\) 時稱為<b>類時</b>（timelike），在 \(g_p({\mathbf v},{\mathbf v})=0\) 時稱為<b>類光</b>（null），在 \(g_p({\mathbf v},{\mathbf v})>0\) 時稱為<b>類空</b>（spacelike）。\(T_pM\) 中類光向量的全體稱為<b>光錐</b>（light cone）。\(M\) 中的光滑曲線若每一點的切向量都類時（類光、類空），則稱為類時（類光、類空）曲線。類時曲線 \(\gamma:[a,b]\to M\) 若滿足 \(\gamma(a)=\gamma(b)\)，且 \(\boldsymbol\gamma'(b)\) 是 \(\boldsymbol\gamma'(a)\) 的正數倍，則稱為<b>封閉類時曲線</b>（closed timelike curve）。</p></div>
