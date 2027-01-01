@@ -6,20 +6,20 @@ html:String.raw`
 <section id="dg-tensor"><h2>1　張量</h2>
 <div class="def" id="dg-def-tensor"><p><b>定義 1.1</b>　有限維實向量空間 \(V\) 上的 \((r,s)\) <b>張量</b>（tensor）是多重線性映射 \[ T:\underbrace{V^*\times\dots\times V^*}_{r}\times\underbrace{V\times\dots\times V}_{s}\to\mathbb R \] 取基底 \(({\mathbf e}_i)\) 與對偶基底 \(({\mathbf e}^i)\)，其分量為 \(T^{i_1\dots i_r}{}_{j_1\dots j_s}=T({\mathbf e}^{i_1},\dots,{\mathbf e}^{i_r},{\mathbf e}_{j_1},\dots,{\mathbf e}_{j_s})\)。</p></div>
 <p>\((0,0)\) 張量是純量，\((0,1)\) 張量是餘向量，\((0,2)\) 張量是雙線性形式。由 \(V\cong V^{**}\)，向量 \({\mathbf v}\) 視為 \((1,0)\) 張量 \(\alpha\mapsto\alpha({\mathbf v})\)，多重線性映射 \(F:V^s\to V\) 視為 \((1,s)\) 張量 \((\alpha,{\mathbf v}_1,\dots,{\mathbf v}_s)\mapsto\alpha(F({\mathbf v}_1,\dots,{\mathbf v}_s))\)，特別地 \((1,1)\) 張量即 \(\mathrm{End}(V)\) 的元素。換基底 \({\mathbf e}'_j=A^i{}_j\,{\mathbf e}_i\) 時，上指標隨 \(A^{-1}\)、下指標隨 \(A\) 變換，例如 \[ T'^{\,i}{}_j=(A^{-1})^i{}_k\,A^l{}_j\,T^k{}_l \] </p>
-<div class="ex" id="dg-tensor-examples"><p><b>例 1.2（各類型的張量）</b>　\(V=\mathbb R^n\)。</p><ul>
-<li>\((0,1)\)：線性泛函 \({\mathbf v}\mapsto a_iv^i\)，分量 \(a_i\)。</li>
-<li>\((1,1)\)：恆等映射，分量 \(\delta^i{}_j\) 在任何基底下都相同。</li>
-<li>\((0,2)\)：內積 \(({\mathbf u},{\mathbf v})\mapsto\delta_{ij}u^iv^j\)。</li>
-<li>\((1,2)\)：雙線性乘法 \(V\times V\to V\)，由 \({\mathbf e}_i\cdot {\mathbf e}_j=c^k{}_{ij}\,{\mathbf e}_k\) 的結構常數 \(c^k{}_{ij}\) 給出，例如 \(\mathbb R^3\) 的外積（cross product），以及 \(M_m(\mathbb R)\cong\mathbb R^{m^2}\) 上的矩陣乘法。</li>
-<li id="dg-ex-det">\((0,3)\)：\(\mathbb R^3\) 的行列式 \(\det({\mathbf u},{\mathbf v},{\mathbf w})=\varepsilon_{ijk}\,u^iv^jw^k\)，\(3^3\) 個分量 \(\varepsilon_{ijk}\) 全反對稱，\(\varepsilon_{123}=1\)。</li></ul></div>
+<div class="ex" id="dg-tensor-examples"><p><b>例 1.2（各類型的張量）</b>　以下都是 \(V=\mathbb R^n\) 上的張量。</p><ul>
+<li>線性泛函 \({\mathbf v}\mapsto a_iv^i\) 是 \((0,1)\) 張量，分量為 \(a_i\)。</li>
+<li>恆等映射 \({\mathbf v}\mapsto {\mathbf v}\) 是 \((1,1)\) 張量，分量 \(\delta^i{}_j\) 在任何基底下都相同。</li>
+<li>內積 \(({\mathbf u},{\mathbf v})\mapsto\delta_{ij}u^iv^j\) 是 \((0,2)\) 張量，在標準基底下分量為 \(\delta_{ij}\)。</li>
+<li>雙線性乘法 \(V\times V\to V\) 是 \((1,2)\) 張量，分量是由 \({\mathbf e}_i\cdot {\mathbf e}_j=c^k{}_{ij}\,{\mathbf e}_k\) 定義的結構常數 \(c^k{}_{ij}\)，例如 \(\mathbb R^3\) 的外積（cross product），以及 \(M_m(\mathbb R)\cong\mathbb R^{m^2}\) 上的矩陣乘法。</li>
+<li id="dg-ex-det">\(n=3\) 時，行列式 \(\det({\mathbf u},{\mathbf v},{\mathbf w})=\varepsilon_{ijk}\,u^iv^jw^k\) 是 \((0,3)\) 張量，它在標準基底下的 \(3^3\) 個分量 \(\varepsilon_{ijk}\) 全反對稱，且 \(\varepsilon_{123}=1\)。</li></ul></div>
 <div class="def" id="dg-def-tensor-field"><p><b>定義 1.3</b>　\(M\) 上的 \((r,s)\) <b>張量場</b>（tensor field）在每一點 \(p\) 給出 \(T_pM\) 上的 \((r,s)\) 張量，且在座標 \((x^i)\) 下分量 \[ T^{i_1\dots i_r}{}_{j_1\dots j_s}=T(dx^{i_1},\dots,dx^{i_r},\boldsymbol\partial_{j_1},\dots,\boldsymbol\partial_{j_s}) \] 皆光滑［<a href="#dg-ref-2">2</a>，Def. 1.146］。換座標時的變換規則即<a href="#dg-def-tensor">定義 1.1</a> 後的規則取 \(A^i{}_j=\partial x^i/\partial x'^j\)。</p></div>
 <div class="thm" id="dg-prop-tensoriality"><p><b>命題 1.4</b>　\(\mathbb R\)-多重線性映射 \(\Omega^1(M)^r\times\mathfrak X(M)^s\to C^\infty(M)\) 由 \((r,s)\) 張量場給出的充分必要條件，是它為 \(C^\infty(M)\)-多重線性［<a href="#dg-ref-2">2</a>，Rem. 1.147］。</p></div>
 <p>張量場恰是在 \(p\) 的值只取決於各引數在 \(p\) 的值的運算。</p>
-<div class="ex" id="dg-ex-fields"><p><b>例 1.5（張量場）</b>　逐點取 \(V=T_pM\)。</p><ul>
-<li>\((0,1)\)：\(f\in C^\infty(M)\) 的微分 \(df_p:T_pM\to\mathbb R,\ {\mathbf v}\mapsto {\mathbf v}(f)\)，分量 \(\partial_if(p)\)。</li>
-<li>\((0,2)\)：<a href="#dg-def-metric">度規</a> \(g_p:T_pM\times T_pM\to\mathbb R\)。</li>
-<li>\((1,3)\)：<a href="#dg-def-connection">聯絡</a> \(\nabla\) 的曲率 \(R({\mathbf X},{\mathbf Y}){\mathbf Z}=\nabla_{\mathbf X}\nabla_{\mathbf Y}{\mathbf Z}-\nabla_{\mathbf Y}\nabla_{\mathbf X}{\mathbf Z}-\nabla_{[{\mathbf X},{\mathbf Y}]}{\mathbf Z}\)，對 \({\mathbf X},{\mathbf Y},{\mathbf Z}\) 皆 \(C^\infty(M)\)-線性，有 \(n^4\) 個分量。</li></ul></div>
-<div class="ex" id="dg-ex-bracket"><p><b>例 1.6（非張量）</b>　李括號（Lie bracket）滿足 \([f{\mathbf X},{\mathbf Y}]=f[{\mathbf X},{\mathbf Y}]-({\mathbf Y}f){\mathbf X}\) ，帶有導數項，所以 \(\mathfrak X(M)^2\to\mathfrak X(M)\) 不是張量場。</p></div>
+<div class="ex" id="dg-ex-fields"><p><b>例 1.5（張量場）</b>　以下都是 \(M\) 上的張量場，在每一點 \(p\) 給出 \(T_pM\) 上的張量。</p><ul>
+<li>函數 \(f\in C^\infty(M)\) 的微分 \(df\) 是 \((0,1)\) 張量場，在 \(p\) 把切向量 \({\mathbf v}\in T_pM\) 映到 \(f\) 沿 \({\mathbf v}\) 的方向導數 \({\mathbf v}(f)\in\mathbb R\)，分量為 \(\partial_if\)。</li>
+<li><a href="#dg-def-metric">度規</a> \(g\) 是 \((0,2)\) 張量場，在 \(p\) 把兩個切向量 \({\mathbf u},{\mathbf v}\in T_pM\) 映到實數 \(g_p({\mathbf u},{\mathbf v})\)，分量為 \(g_{ij}\)。</li>
+<li><a href="#dg-def-connection">聯絡</a> \(\nabla\) 的曲率 \(R\) 把三個向量場 \({\mathbf X},{\mathbf Y},{\mathbf Z}\) 映到向量場 \[ R({\mathbf X},{\mathbf Y}){\mathbf Z}=\nabla_{\mathbf X}\nabla_{\mathbf Y}{\mathbf Z}-\nabla_{\mathbf Y}\nabla_{\mathbf X}{\mathbf Z}-\nabla_{[{\mathbf X},{\mathbf Y}]}{\mathbf Z} \] 它對 \({\mathbf X},{\mathbf Y},{\mathbf Z}\) 都是 \(C^\infty(M)\)-線性，故由<a href="#dg-prop-tensoriality">命題 1.4</a> 是 \((1,3)\) 張量場，有 \(n^4\) 個分量。</li></ul></div>
+<div class="ex" id="dg-ex-bracket"><p><b>例 1.6（不是張量場的運算）</b>　李括號（Lie bracket）\(({\mathbf X},{\mathbf Y})\mapsto[{\mathbf X},{\mathbf Y}]\) 把兩個向量場映到一個向量場，但不是 \((1,2)\) 張量場：它滿足 \([f{\mathbf X},{\mathbf Y}]=f[{\mathbf X},{\mathbf Y}]-({\mathbf Y}f){\mathbf X}\)，右邊含有 \(f\) 的導數，所以它對 \({\mathbf X}\) 不是 \(C^\infty(M)\)-線性，不符合<a href="#dg-prop-tensoriality">命題 1.4</a> 的條件。</p></div>
 <p><b>縮並</b>（contraction）\(T^i{}_j\mapsto T^i{}_i\) 把 \((r,s)\) 張量場變為 \((r-1,s-1)\) 張量場，在 \(\mathrm{End}(V)\) 上就是跡；\((0,s)\) 張量場可沿任意光滑映射 \(F:N\to M\) <b>拉回</b>（pullback）：\((F^*T)_p({\mathbf v}_1,\dots,{\mathbf v}_s)=T_{F(p)}(dF_p{\mathbf v}_1,\dots,dF_p{\mathbf v}_s)\)［<a href="#dg-ref-2">2</a>，Rem. 1.151］。</p></section>
 
 <section id="dg-metric"><h2>2　度規與號差</h2>
@@ -33,12 +33,12 @@ html:String.raw`
 
 <section id="dg-connection"><h2>3　列維-奇維塔聯絡</h2>
 <div class="def" id="dg-def-connection"><p><b>定義 3.1</b>　\(M\) 上的<b>聯絡</b>（connection）是 \(\mathbb R\)-雙線性映射 \(\nabla:\mathfrak X(M)\times\mathfrak X(M)\to\mathfrak X(M)\)，對 \({\mathbf X}\) 是 \(C^\infty(M)\)-線性，對 \({\mathbf Y}\) 滿足萊布尼茲律 \(\nabla_{\mathbf X}(f{\mathbf Y})=({\mathbf X}f)\,{\mathbf Y}+f\,\nabla_{\mathbf X}{\mathbf Y}\)。它在座標下由<b>克氏符號</b>（Christoffel symbols）\(\nabla_{\boldsymbol\partial_i}\boldsymbol\partial_j=\Gamma^k_{ij}\boldsymbol\partial_k\) 決定：\[ (\nabla_{\mathbf X}{\mathbf Y})^k=X^i\partial_iY^k+\Gamma^k_{ij}X^iY^j \]</p></div>
-<p>由<a href="#dg-prop-tensoriality">命題 1.4</a>，\(\nabla\) 對 \({\mathbf Y}\) 不是張量，但兩個聯絡之差 \(\nabla-\nabla'\) 與<b>撓率</b>（torsion）\(\tau({\mathbf X},{\mathbf Y})=\nabla_{\mathbf X}{\mathbf Y}-\nabla_{\mathbf Y}{\mathbf X}-[{\mathbf X},{\mathbf Y}]\) 都是 \((1,2)\) 張量場。</p>
+<p>\(\nabla\) 對 \({\mathbf Y}\) 不是 \(C^\infty(M)\)-線性，由<a href="#dg-prop-tensoriality">命題 1.4</a> 不是張量場，但兩個聯絡之差 \(\nabla-\nabla'\) 與<b>撓率</b>（torsion）\(\tau({\mathbf X},{\mathbf Y})=\nabla_{\mathbf X}{\mathbf Y}-\nabla_{\mathbf Y}{\mathbf X}-[{\mathbf X},{\mathbf Y}]\) 都是 \((1,2)\) 張量場。</p>
 <div class="thm" id="dg-thm-levi-civita"><p><b>定理 3.2</b>　對任意<a href="#dg-def-signature">號差</a>的<a href="#dg-def-metric">度規</a> \(g\)，存在唯一的<a href="#dg-def-connection">聯絡</a> \(\nabla\)，稱為<b>列維-奇維塔聯絡</b>（Levi-Civita connection），同時滿足［<a href="#dg-ref-1">1</a>，Thm. 1.3.4］：</p>
 <ol><li>無撓（torsion-free）：\(\nabla_{\mathbf X}{\mathbf Y}-\nabla_{\mathbf Y}{\mathbf X}=[{\mathbf X},{\mathbf Y}]\)，即 \(\Gamma^k_{ij}=\Gamma^k_{ji}\)；</li>
 <li>與度規相容（metric）：\({\mathbf X}\,g({\mathbf Y},{\mathbf Z})=g(\nabla_{\mathbf X}{\mathbf Y},{\mathbf Z})+g({\mathbf Y},\nabla_{\mathbf X}{\mathbf Z})\)，即 \(\nabla g=0\)。</li></ol></div>
 <p id="dg-christoffel">其克氏符號為［<a href="#dg-ref-1">1</a>，Prop. 1.3.9］\[ \Gamma^k_{ij}=\tfrac12\,g^{kl}\left(\partial_ig_{jl}+\partial_jg_{il}-\partial_lg_{ij}\right) \]</p>
-<div class="ex" id="dg-ex-polar"><p><b>例 3.3（平面的極座標）</b>　歐氏平面在直角座標下 \(g=dx^2+dy^2\)，\(\Gamma^k_{ij}=0\)；同一個度規在極座標下是 \(g=dr^2+r^2d\varphi^2\)，非零的克氏符號為 \[ \Gamma^r_{\varphi\varphi}=-r,\qquad\Gamma^\varphi_{r\varphi}=\Gamma^\varphi_{\varphi r}=\frac1r \] 張量的分量在一個座標下全為零則恆為零，故 \(\Gamma^k_{ij}\) 不是張量。</p></div>
+<div class="ex" id="dg-ex-polar"><p><b>例 3.3（平面的極座標）</b>　歐氏平面在直角座標下 \(g=dx^2+dy^2\)，\(\Gamma^k_{ij}=0\)；同一個度規在極座標下是 \(g=dr^2+r^2d\varphi^2\)，非零的克氏符號為 \[ \Gamma^r_{\varphi\varphi}=-r,\qquad\Gamma^\varphi_{r\varphi}=\Gamma^\varphi_{\varphi r}=\frac1r \] 張量場的分量若在一個座標下全為零，在任何座標下都為零，故 \(\Gamma^k_{ij}\) 不是張量場的分量。</p></div>
 <p id="dg-geodesic">沿曲線 \(\gamma\) 滿足 \(\nabla_{\dot{\boldsymbol\gamma}}{\mathbf Y}=0\) 的向量場稱為<b>平行</b>（parallel），由此定義的<b>平行移動</b>（parallel transport）\(T_{\gamma(a)}M\to T_{\gamma(b)}M\) 是線性等距［<a href="#dg-ref-1">1</a>，Prop. 1.3.30］。切向量自身平行的曲線稱為<b>測地線</b>（geodesic）：\[ \nabla_{\dot{\boldsymbol\gamma}}\dot{\boldsymbol\gamma}=0\iff\ddot\gamma^k+\Gamma^k_{ij}\dot\gamma^i\dot\gamma^j=0 \] 故 \(g(\dot{\boldsymbol\gamma},\dot{\boldsymbol\gamma})\) 沿測地線為常數。</p>
 <p id="dg-normal">在任一點 \(p\) 的<b>正規座標</b>（normal coordinates）下，\(g_{ij}(p)=\pm\delta_{ij}\) 且 \(\Gamma^k_{ij}(p)=0\)［<a href="#dg-ref-1">1</a>，Prop. 2.1.17］；使 \(\Gamma\) 在 \(p\) 的整個鄰域為零的座標一般不存在，障礙是曲率。</p></section>
 
