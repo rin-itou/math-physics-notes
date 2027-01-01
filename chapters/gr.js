@@ -4,14 +4,14 @@ html:String.raw`
 <p>符號只在宣告它的公理組、命題、例或段落內有效；唯一的例外是 \(T_pM\)，它固定表示光滑流形 \(M\) 在點 \(p\) 的切空間。向量用粗體，純量與分量用一般字體。</p></section>
 
 <section id="gr-axioms"><h2>1　公理</h2>
-<div class="ax"><p>\(M,g,\nabla\) 與光速 \(c\) 為四條公理共用。</p><ol>
-<li id="gr-axiom-1"><b>時空</b>是四維連通光滑流形 \(M\)，帶有<a href="#dg-def-lorentz">勞侖茲度規</a>（Lorentzian metric）\(g\)。\(M\) 的點稱為事件（event），\(g\) 的<a href="#dg-thm-levi-civita">列維-奇維塔聯絡</a>（Levi-Civita connection）記為 \(\nabla\)。</li>
+<div class="ax"><p>\(M,g\) 與光速 \(c\) 為四條公理共用。</p><ol>
+<li id="gr-axiom-1"><b>時空</b>是四維連通光滑流形 \(M\)，帶有<a href="#dg-def-lorentz">勞侖茲度規</a>（Lorentzian metric）\(g\)。\(M\) 的點稱為事件（event）。</li>
 <li id="gr-axiom-2">質點或光在時空中的軌跡是 \(M\) 中的一條曲線，稱為它的<b>世界線</b>（world line）。只受重力作用，而且自身對 \(g\) 的影響可以忽略的質點稱為<b>自由落體</b>，它的世界線可以參數化成<a href="#gr-causal">類時</a>的<a href="#dg-geodesic">測地線</a>。光在真空中的世界線可以參數化成<a href="#gr-causal">類光</a>的<a href="#dg-geodesic">測地線</a>。</li>
 <li id="gr-axiom-3"><b>理想時鐘</b>的世界線是<a href="#gr-causal">類時</a>曲線 \(\gamma:[a,b]\to M\) 時，它從 \(\gamma(a)\) 到 \(\gamma(b)\) 量得的時間是 \(\gamma\) 的固有時間（proper time）\(\tau=\frac1c\int_a^b\sqrt{-g_{\gamma(\lambda)}(\dot{\boldsymbol\gamma}(\lambda),\dot{\boldsymbol\gamma}(\lambda))}\,d\lambda\)，其中 \(\dot{\boldsymbol\gamma}(\lambda)\) 是 \(\gamma\) 在 \(\gamma(\lambda)\) 的切向量。</li>
-<li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 是 \(M\) 上的對稱 \((0,2)\)-<a href="#dg-def-tensor-field">張量場</a>，它以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12\,S\,g+\Lambda\,g=\frac{8\pi G}{c^4}\,T \] 其中 \(G\) 是重力常數，\(\Lambda\in\mathbb R\) 是宇宙學常數。設 \(R\) 為 \(\nabla\) 的<a href="#dg-curvature">曲率</a>，\(p\in M\)，\({\mathbf v},{\mathbf w}\in T_pM\)，<b>里奇曲率</b>（Ricci curvature）\(\mathrm{Ric}_p({\mathbf v},{\mathbf w})\) 是線性映射 \(T_pM\to T_pM,\ {\mathbf x}\mapsto R_p({\mathbf x},{\mathbf v}){\mathbf w}\) 的跡，其中 \(R_p({\mathbf x},{\mathbf v}){\mathbf w}=(R({\mathbf X},{\mathbf Y}){\mathbf Z})_p\)，\({\mathbf X},{\mathbf Y},{\mathbf Z}\) 是 \(M\) 上任意在 \(p\) 的值為 \({\mathbf x},{\mathbf v},{\mathbf w}\) 的光滑向量場；<b>純量曲率</b>（scalar curvature）\(S(p)=\sum_{\mu=0}^3g_p({\mathbf b}_\mu,{\mathbf b}_\mu)\,\mathrm{Ric}_p({\mathbf b}_\mu,{\mathbf b}_\mu)\)，其中 \(\{{\mathbf b}_0,\dots,{\mathbf b}_3\}\) 是 \(T_pM\) 的任一組基底，滿足 \(g_p({\mathbf b}_\mu,{\mathbf b}_\mu)=\pm1\)，且 \(\mu\ne\nu\) 時 \(g_p({\mathbf b}_\mu,{\mathbf b}_\nu)=0\)。</li>
+<li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 是 \(M\) 上的對稱 \((0,2)\)-<a href="#dg-def-tensor-field">張量場</a>，它以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12\,S\,g+\Lambda\,g=\frac{8\pi G}{c^4}\,T \] 其中 \(\mathrm{Ric}\) 與 \(S\) 分別是 \(g\) 的<a href="#dg-def-ricci">里奇曲率與純量曲率</a>，\(G\) 是重力常數，\(\Lambda\in\mathbb R\) 是宇宙學常數。</li>
 </ol></div>
 <p>這組公理並非獨立：在適當條件下，<a href="#gr-axiom-2">公理 2</a> 的質點部分可由<a href="#gr-axiom-4">公理 4</a> 推出［<a href="#gr-ref-2">2</a>］。</p>
-<div class="ex" id="gr-ex-minkowski"><p><b>例 1.1（閔考斯基時空是場方程式的解）</b>　設 \(\eta\) 為 \(\mathbb R^4\) 上在標準座標下分量矩陣為 \(\mathrm{diag}(-1,1,1,1)\) 的度規。\((\mathbb R^4,\eta)\) 稱為閔考斯基時空（Minkowski spacetime），是狹義相對論的時空。它的曲率為零，所以滿足能量動量張量與宇宙學常數皆為零的<a href="#gr-axiom-4">場方程式</a>。</p></div></section>
+<div class="ex" id="gr-ex-minkowski"><p><b>例 1.1（閔考斯基時空是場方程式的解）</b>　設 \(\eta\) 為 \(\mathbb R^4\) 上在標準座標下分量矩陣為 \(\mathrm{diag}(-1,1,1,1)\) 的度規。\((\mathbb R^4,\eta)\) 稱為閔考斯基時空（Minkowski spacetime），是狹義相對論的時空。它的<a href="#dg-curvature">曲率</a>為零，所以滿足能量動量張量與宇宙學常數皆為零的<a href="#gr-axiom-4">場方程式</a>。</p></div></section>
 
 <section id="gr-lorentz"><h2>2　切空間上的勞侖茲內積</h2>
 <p id="gr-causal">設 \((M,g)\) 為<a href="#gr-axiom-1">時空</a>，\(p\in M\)。非零向量 \({\mathbf v}\in T_pM\) 依 \(g_p({\mathbf v},{\mathbf v})\) 為負、零、正，分別稱為<b>類時</b>（timelike）、<b>類光</b>（null）、<b>類空</b>（spacelike），類光向量全體構成<b>光錐</b>（light cone）。切向量處處類時（類光）的曲線稱為類時（類光）曲線。</p>
