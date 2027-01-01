@@ -6,7 +6,7 @@ html:String.raw`
 <section id="gr-axioms"><h2>1　公理</h2>
 <div class="ax"><ol>
 <li><b>時空</b>是帶有<a href="#dg-def-lorentz">勞侖茲度規</a>（Lorentzian metric）\(g\)、<a href="#dg-def-signature">號差</a> \((-,+,+,+)\) 的四維連通光滑流形 \(M\)，其點稱為事件（event）。</li>
-<li id="gr-axiom-2"><b>自由落體</b>的測試質點與真空中的光，世界線分別是 \(g\) 的<a href="#dg-thm-levi-civita">列維-奇維塔聯絡</a>（Levi-Civita connection）\(\nabla\) 的<a href="#gr-causal">類時與類光</a><a href="#dg-geodesic">測地線</a>，以仿射參數表示即 \(\nabla_{\dot{\boldsymbol\gamma}}\dot{\boldsymbol\gamma}=0\)。</li>
+<li id="gr-axiom-2"><b>自由落體</b>的測試質點與真空中的光，世界線分別是 \(g\) 的<a href="#dg-thm-levi-civita">列維-奇維塔聯絡</a>（Levi-Civita connection）\(\nabla\) 的<a href="#gr-causal">類時與類光</a><a href="#dg-geodesic">測地線</a>，即可選取參數使 \(\nabla_{\dot{\boldsymbol\gamma}}\dot{\boldsymbol\gamma}=0\)。</li>
 <li><b>理想時鐘</b>沿<a href="#gr-causal">類時</a>曲線 \(\gamma\) 量得其固有時間（proper time）\(\tau=\frac1c\int\sqrt{-g(\dot{\boldsymbol\gamma},\dot{\boldsymbol\gamma})}\,d\lambda\)。</li>
 <li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12Rg+\Lambda g=\frac{8\pi G}{c^4}\,T \]</li>
 </ol></div>
