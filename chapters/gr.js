@@ -35,7 +35,7 @@ html:String.raw`
 
 <section id="gr-proper-time"><h2>3　閔考斯基時空中的固有時間</h2>
 <div class="ex" id="gr-ex-dilation"><p><b>例 3.1（運動時鐘的固有時間）</b>　設 \((\mathbb R^4,\eta)\) 為<a href="#gr-ex-minkowski">閔考斯基時空</a>，\({\mathbf x}:[a,b]\to\mathbb R^3\) 為光滑曲線，且對所有 \(t\in[a,b]\)，\(|{\mathbf x}'(t)|&lt;c\)。時鐘的世界線是 \(\gamma(t)=(ct,{\mathbf x}(t))\) 時，\(\eta(\boldsymbol\gamma'(t),\boldsymbol\gamma'(t))=-c^2+|{\mathbf x}'(t)|^2\)，代入<a href="#gr-axiom-3">公理 3</a> 得固有時間 \[ \tau=\int_a^b\sqrt{1-\frac{|{\mathbf x}'(t)|^2}{c^2}}\,dt\le b-a \] 等號成立的充分必要條件是 \({\mathbf x}\) 為常數。以等速率 \(v\) 運動時，\(\tau=(b-a)\sqrt{1-v^2/c^2}\)，這稱為時間膨脹（time dilation）。</p></div>
-<div class="ex" id="gr-ex-twins"><p><b>例 3.2（雙生子的範例）</b>　在<a href="#gr-ex-minkowski">閔考斯基時空</a>中，甲靜止 10 年，乙以速率 \(v\) 直線離開 5 年，再以同樣的速率返回，兩人的世界線有相同的起點與終點。由<a href="#gr-ex-dilation">例 3.1</a>，甲的固有時間是 10 年，乙的固有時間是去程與回程之和，等於 \(10\sqrt{1-v^2/c^2}\) 年。圖的縱軸是 \(t\)（年），橫軸是距離（光年），黑線是甲，藍線是乙，線上的點是各自的時鐘每滿一年的事件，黃線是從起點出發的光。</p>
+<div class="ex" id="gr-ex-twins"><p><b>例 3.2（雙生子的範例）</b>　在<a href="#gr-ex-minkowski">閔考斯基時空</a>中，甲靜止 10 年，乙以速率 \(v\) 直線離開 5 年，再以同樣的速率返回，兩人的世界線有相同的起點與終點。由<a href="#gr-ex-dilation">例 3.1</a>，甲的固有時間是 10 年，乙的固有時間是去程與回程之和，等於 \(10\sqrt{1-v^2/c^2}\) 年。圖的縱軸是 \(t\)（年），橫軸是距離（光年），直立的線是甲，折線是乙，線上的點是各自的時鐘每滿一年的事件，斜線是從起點出發的光。</p>
 <div class="fig"><svg id="mu-svg" role="img" aria-label="雙生子的世界線，點標出各自每滿一年的固有時間"></svg><div>
 <label for="mu-v"><span>\(v\)</span><output id="mu-ov"></output></label><input type="range" id="mu-v" min="0" max="0.98" step="0.01"><table><tbody><tr><th>甲的固有時間</th><td id="mu-1"></td></tr><tr><th>乙的固有時間</th><td id="mu-t"></td></tr></tbody></table></div></div></div>
 <div class="ex" id="gr-ex-muon"><p><b>例 3.3（儲存環中緲子的壽命）</b>　緲子（muon）靜止時的平均壽命是 \(2.197\ \text{μs}\)，這是以它自己的固有時間計算的。1977 年歐洲核子研究組織（CERN）的實驗讓緲子在環中以等速率 \(v\) 繞圈，\(1/\sqrt{1-v^2/c^2}=29.33\)。由<a href="#gr-ex-dilation">例 3.1</a>，實驗室的時鐘量得的平均壽命應為 \[ 2.197\ \text{μs}\times29.33=64.4\ \text{μs} \] 帶正電的緲子測得 \(64.419\pm0.058\ \text{μs}\)［<a href="#gr-ref-2">2</a>］。緲子每繞一圈就回到出發的位置，與留在原處的時鐘相比，正是<a href="#gr-ex-twins">例 3.2</a> 的情形。</p></div></section>
@@ -58,7 +58,7 @@ html:String.raw`
 <p>圖為方程式在 \(e=0.5\) 時的數值解，共六圈，紅點是每一圈的近日點。水星的 \(\frac{r_s}p\) 只有 \(5\times10^{-8}\)，圖中的值是放大後的。</p>
 <div class="fig"><svg id="pr-svg" role="img" aria-label="近日點逐圈前進的軌道"></svg><div>
 <label for="pr-k"><span>\(r_s/p\)</span><output id="pr-o"></output></label><input type="range" id="pr-k" min="0" max="0.1" step="0.002"><table><tbody><tr><th>每圈進動（數值解）</th><td id="pr-n"></td></tr><tr><th>每圈進動（一階公式 \(3\pi r_s/p\)）</th><td id="pr-a"></td></tr></tbody></table></div></div></div>
-<div class="ex" id="gr-ex-deflection"><p><b>例 5.4（星光經過太陽時的偏折）</b>　設 \(m,r_s\) 為<a href="#gr-def-schwarzschild">史瓦西時空</a>的質量與史瓦西半徑。在<a href="#gr-prop-orbit">命題 5.1</a> 中取 \(\kappa=0\)，方程式成為 \[ \frac{d^2u}{d\varphi^2}+u=\frac32\,r_s\,u^2 \] 去掉右邊，解是直線 \(u=\frac{\sin\varphi}b\)，\(b\) 是直線到中心的距離。右邊使光偏向中心，到 \(\frac{r_s}b\) 的一階，偏折角是［<a href="#gr-ref-5">5</a>］ \[ \delta=\frac{2r_s}b=\frac{4Gm}{c^2b} \] 光掠過太陽表面時，\(b=6.96\times10^8\ \mathrm m\)，\(\delta=1.75''\)。1919 年日食時，兩支觀測隊測得 \(1.98''\pm0.12''\) 與 \(1.61''\pm0.30''\)［<a href="#gr-ref-7">7</a>］；後來以無線電波測得的偏折角，與理論值相差不到萬分之二［<a href="#gr-ref-5">5</a>，§4］。圖為方程式的數值解，黑色圓的半徑是 \(r_s\)，虛線是沒有偏折的直線。</p>
+<div class="ex" id="gr-ex-deflection"><p><b>例 5.4（星光經過太陽時的偏折）</b>　設 \(m,r_s\) 為<a href="#gr-def-schwarzschild">史瓦西時空</a>的質量與史瓦西半徑。在<a href="#gr-prop-orbit">命題 5.1</a> 中取 \(\kappa=0\)，方程式成為 \[ \frac{d^2u}{d\varphi^2}+u=\frac32\,r_s\,u^2 \] 去掉右邊，解是直線 \(u=\frac{\sin\varphi}b\)，\(b\) 是直線到中心的距離。右邊使光偏向中心，到 \(\frac{r_s}b\) 的一階，偏折角是［<a href="#gr-ref-5">5</a>］ \[ \delta=\frac{2r_s}b=\frac{4Gm}{c^2b} \] 光掠過太陽表面時，\(b=6.96\times10^8\ \mathrm m\)，\(\delta=1.75''\)。1919 年日食時，兩支觀測隊測得 \(1.98''\pm0.12''\) 與 \(1.61''\pm0.30''\)［<a href="#gr-ref-7">7</a>］；後來以無線電波測得的偏折角，與理論值相差不到萬分之二［<a href="#gr-ref-5">5</a>，§4］。圖為方程式的數值解，實心圓的半徑是 \(r_s\)，虛線是沒有偏折的直線。</p>
 <div class="fig"><svg id="li-svg" role="img" aria-label="光線經過質量附近時的偏折"></svg><div>
 <label for="li-b"><span>\(b/r_s\)</span><output id="li-o"></output></label><input type="range" id="li-b" min="2.7" max="12" step="0.1"><table><tbody><tr><th>偏折角（數值解）</th><td id="li-n"></td></tr><tr><th>偏折角（一階公式 \(2r_s/b\)）</th><td id="li-a"></td></tr></tbody></table></div></div></div></section>
 
@@ -111,6 +111,7 @@ init(root){
     for(let i=0;i<=10;i+=2)o+=svg('line',1,pl([P(-1,i),P(8,i)]))+lab(40,P(0,i)[1]+4,i);
     o+=svg('sun',3,pl([P(0,0),P(8,8)]))+svg('ink',2.5,pl([P(0,0),P(0,10)]))+svg('blue',2.5,pl([P(0,0),P(5*v,5),P(0,10)]));
     for(let i=0;i<=10;i++)o+=dot(P(0,i),4,'ink');for(let s=0;s<=10*q+1e-9;s++)o+=dot(P(X(s/q),s/q),4,'blue');
+    o+=lab(P(0,7)[0]-14,P(0,7)[1]+5,'甲')+lab(P(2.5*v,7.5)[0]+12,P(0,7.5)[1]-4,'乙','start','blue')+lab(P(7.4,0)[0],P(0,6.6)[1]+4,'光');
     fig('mu-svg',o);$('mu-ov').textContent=v.toFixed(2)+' c';$('mu-1').textContent='10 年';$('mu-t').textContent=(10*q).toFixed(2)+' 年'});
   slide('ck-h','ckh',20200,h=>{
     const P=(x,y)=>[48+x/36000*296,210-y*3],c=k=>pl(Array.from({length:181},(_,i)=>{const H=i*200;return P(H,earthClock(H*1e3)[k])})),e=earthClock(h*1e3);let o='';
