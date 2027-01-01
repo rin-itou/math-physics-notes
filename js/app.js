@@ -1,0 +1,52 @@
+{
+const $=i=>document.getElementById(i);
+// 每份筆記是獨立的一頁：在 chapters/<id>.js 寫內容、在 index.html 載入，並在這裡加一行。
+const NOTES=[
+ {id:'dg',name:'微分幾何',en:'Differential geometry'},
+ {id:'gr',name:'廣義相對論',en:'General relativity'}];
+const CH=window.CHAPTERS||{};
+const tex=el=>window.renderMathInElement?.(el,{throwOnError:false,delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});
+$('subjects').innerHTML=NOTES.map(n=>{
+  const d=document.createElement('div');d.innerHTML=CH[n.id].html;
+  return`<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...d.querySelectorAll('section[id]:not([id$=refs])')].map(s=>`<li><a href="#${s.id}">${s.querySelector('h2').innerHTML}</a></li>`).join('')}</ul></section>`}).join('');
+tex($('subjects'));
+let open=null;
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)),id=Object.keys(CH).find(k=>h===k||h.startsWith(k+'-'));
+  $('home').hidden=!!id;$('chapter').hidden=!id;
+  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html;tex($('chapter'));CH[id].init?.($('chapter'))}
+  const t=h&&h!=='home'&&h!==id&&$(h);t?t.scrollIntoView():scrollTo(0,0);
+}
+addEventListener('hashchange',()=>{hide();route()});
+
+// 預覽：滑鼠停在或鍵盤聚焦於站內連結時顯示目標段落；觸控則點一下顯示，再點「前往」跳過去。
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;document.body.append(pop);
+let timer,cur=null,touch=false;
+const target=a=>{const id=a.getAttribute('href').slice(1),n=Object.keys(CH).find(k=>id.startsWith(k+'-'));if(!n)return null;const d=document.createElement('div');d.innerHTML=CH[n].html;return d.querySelector('#'+CSS.escape(id))};
+function hide(){clearTimeout(timer);pop.hidden=true;cur?.removeAttribute('aria-describedby');cur=null}
+function preview(a){
+  const t=target(a);if(!t)return;hide();cur=a;a.setAttribute('aria-describedby','pop');
+  t.removeAttribute('id');t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  const box=document.createElement(t.tagName==='LI'?'div':t.tagName);box.className=t.className;box.innerHTML=t.innerHTML;
+  pop.replaceChildren(box);if(touch){const g=document.createElement('a');g.className='go';g.href=a.getAttribute('href');g.textContent='前往';pop.append(g)}
+  tex(pop);pop.hidden=false;pop.scrollTop=0;
+  pop.style.maxHeight='';
+  const r=a.getClientRects()[0],W=document.documentElement.clientWidth,h=pop.offsetHeight,up=r.top-14,down=innerHeight-r.bottom-14;
+  pop.style.left=Math.max(12,Math.min(r.left,W-pop.offsetWidth-12))+'px';
+  // 預設往上開，不擋住接著要讀的內容；上方放不下、下方又比較寬時才往下。
+  const above=h<=up||up>=180||up>=down;
+  pop.style.maxHeight=Math.min(h,above?up:down)+'px';
+  pop.style.top=(above?r.top-6-pop.offsetHeight:r.bottom+6)+'px';
+}
+const link=e=>e.target.closest?.('#chapter a[href^="#"]');
+addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse';if(!pop.hidden&&!pop.contains(e.target)&&!link(e))hide()},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;touch=false;const a=link(e);if(a===cur&&a||pop.contains(e.target)){clearTimeout(timer);return}clearTimeout(timer);if(a)timer=setTimeout(()=>preview(a),150);else if(cur)timer=setTimeout(hide,250)});
+document.addEventListener('focusin',e=>{const a=link(e);if(a&&a.matches(':focus-visible')&&!touch)preview(a);else if(cur&&!pop.contains(e.target)&&!a)hide()});
+document.addEventListener('click',e=>{const a=link(e);if(a&&touch&&target(a)){e.preventDefault();cur===a?hide():preview(a)}else if(e.target.closest?.('#pop a[href^="#"]'))setTimeout(hide)});
+addEventListener('keydown',e=>{touch=false;if(e.key==='Escape')hide()});
+addEventListener('scroll',()=>{if(cur&&!pop.matches(':hover'))hide()},{passive:true});addEventListener('resize',hide);
+const boot=d=>{window.LAB=Object.assign(window.LAB||{},d?.lab);route();if(d?.y!=null)scrollTo(0,d.y)};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({lab:window.LAB,y:scrollY}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
