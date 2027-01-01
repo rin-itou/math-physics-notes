@@ -20,7 +20,7 @@ html:String.raw`
 <li><a href="#dg-def-metric">度規</a> \(g\) 是 \((0,2)\) 張量場，在 \(p\) 把兩個切向量 \({\mathbf u},{\mathbf v}\in T_pM\) 映到實數 \(g_p({\mathbf u},{\mathbf v})\)，分量為 \(g_{ij}\)。</li>
 <li><a href="#dg-def-connection">聯絡</a> \(\nabla\) 的曲率 \(R\) 把三個向量場 \({\mathbf X},{\mathbf Y},{\mathbf Z}\) 映到向量場 \[ R({\mathbf X},{\mathbf Y}){\mathbf Z}=\nabla_{\mathbf X}\nabla_{\mathbf Y}{\mathbf Z}-\nabla_{\mathbf Y}\nabla_{\mathbf X}{\mathbf Z}-\nabla_{[{\mathbf X},{\mathbf Y}]}{\mathbf Z} \] 它對 \({\mathbf X},{\mathbf Y},{\mathbf Z}\) 都是 \(C^\infty(M)\)-線性，故由<a href="#dg-prop-tensoriality">命題 1.4</a> 是 \((1,3)\) 張量場，有 \(n^4\) 個分量。</li></ul></div>
 <div class="ex" id="dg-ex-bracket"><p><b>例 1.6（不是張量場的運算）</b>　李括號（Lie bracket）\(({\mathbf X},{\mathbf Y})\mapsto[{\mathbf X},{\mathbf Y}]\) 把兩個向量場映到一個向量場，但不是 \((1,2)\) 張量場：它滿足 \([f{\mathbf X},{\mathbf Y}]=f[{\mathbf X},{\mathbf Y}]-({\mathbf Y}f){\mathbf X}\)，右邊含有 \(f\) 的導數，所以它對 \({\mathbf X}\) 不是 \(C^\infty(M)\)-線性，不符合<a href="#dg-prop-tensoriality">命題 1.4</a> 的條件。</p></div>
-<p><b>縮並</b>（contraction）\(T^i{}_j\mapsto T^i{}_i\) 把 \((r,s)\) 張量場變為 \((r-1,s-1)\) 張量場，在 \(\mathrm{End}(V)\) 上就是跡；\((0,s)\) 張量場可沿任意光滑映射 \(F:N\to M\) <b>拉回</b>（pullback）：\((F^*T)_p({\mathbf v}_1,\dots,{\mathbf v}_s)=T_{F(p)}(dF_p{\mathbf v}_1,\dots,dF_p{\mathbf v}_s)\)［<a href="#dg-ref-2">2</a>，Rem. 1.151］。</p></section>
+</section>
 
 <section id="dg-metric"><h2>2　度規與號差</h2>
 <div class="def" id="dg-def-metric"><p><b>定義 2.1</b>　\(M\) 上的<b>度規</b>（metric，又譯度量）是對稱且逐點非退化的 \((0,2)\) <a href="#dg-def-tensor-field">張量場</a> \(g\)，分量 \(g_{ij}=g(\boldsymbol\partial_i,\boldsymbol\partial_j)\)。</p></div>
