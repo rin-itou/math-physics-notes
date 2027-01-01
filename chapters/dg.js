@@ -6,20 +6,20 @@ html:String.raw`
 <section id="dg-tensor"><h2>1　張量</h2>
 <div class="def" id="dg-def-tensor"><p><b>定義 1.1</b>　有限維實向量空間 \(V\) 上的 \((r,s)\) <b>張量</b>（tensor）是多重線性映射 \[ T:\underbrace{V^*\times\dots\times V^*}_{r}\times\underbrace{V\times\dots\times V}_{s}\to\mathbb R \] 取基底 \(({\mathbf e}_i)\) 與對偶基底 \(({\mathbf e}^i)\)，其分量為 \(T^{i_1\dots i_r}{}_{j_1\dots j_s}=T({\mathbf e}^{i_1},\dots,{\mathbf e}^{i_r},{\mathbf e}_{j_1},\dots,{\mathbf e}_{j_s})\)。</p></div>
 <p>\((0,0)\) 張量是純量，\((0,1)\) 張量是餘向量，\((0,2)\) 張量是雙線性形式。由 \(V\cong V^{**}\)，向量 \({\mathbf v}\) 視為 \((1,0)\) 張量 \(\alpha\mapsto\alpha({\mathbf v})\)，多重線性映射 \(F:V^s\to V\) 視為 \((1,s)\) 張量 \((\alpha,{\mathbf v}_1,\dots,{\mathbf v}_s)\mapsto\alpha(F({\mathbf v}_1,\dots,{\mathbf v}_s))\)，特別地 \((1,1)\) 張量即 \(\mathrm{End}(V)\) 的元素。換基底 \({\mathbf e}'_j=A^i{}_j\,{\mathbf e}_i\) 時，上指標隨 \(A^{-1}\)、下指標隨 \(A\) 變換，例如 \[ T'^{\,i}{}_j=(A^{-1})^i{}_k\,A^l{}_j\,T^k{}_l \] </p>
-<div class="ex" id="dg-ex-det"><p><b>例 1.2（行列式）</b>　\(\mathbb R^3\) 上的行列式 \[ \det({\mathbf u},{\mathbf v},{\mathbf w})=\varepsilon_{ijk}\,u^iv^jw^k \] 是 \((0,3)\) 張量，\(3^3\) 個分量 \(\varepsilon_{ijk}\) 全反對稱，\(\varepsilon_{123}=1\)。</p></div>
-<div class="ex" id="dg-tensor-examples"><p><b>例 1.3（各類型的張量）</b>　\(V=\mathbb R^n\)。</p><ul>
+<div class="ex" id="dg-tensor-examples"><p><b>例 1.2（各類型的張量）</b>　\(V=\mathbb R^n\)。</p><ul>
 <li>\((0,1)\)：線性泛函 \({\mathbf v}\mapsto a_iv^i\)，分量 \(a_i\)。</li>
 <li>\((1,1)\)：恆等映射，分量 \(\delta^i{}_j\) 在任何基底下都相同。</li>
 <li>\((0,2)\)：內積 \(({\mathbf u},{\mathbf v})\mapsto\delta_{ij}u^iv^j\)。</li>
-<li>\((1,2)\)：雙線性乘法 \(V\times V\to V\)，由 \({\mathbf e}_i\cdot {\mathbf e}_j=c^k{}_{ij}\,{\mathbf e}_k\) 的結構常數 \(c^k{}_{ij}\) 給出，例如 \(\mathbb R^3\) 的外積（cross product），以及 \(M_m(\mathbb R)\cong\mathbb R^{m^2}\) 上的矩陣乘法。</li></ul></div>
-<div class="def" id="dg-def-tensor-field"><p><b>定義 1.4</b>　\(M\) 上的 \((r,s)\) <b>張量場</b>（tensor field）在每一點 \(p\) 給出 \(T_pM\) 上的 \((r,s)\) 張量，且在座標 \((x^i)\) 下分量 \[ T^{i_1\dots i_r}{}_{j_1\dots j_s}=T(dx^{i_1},\dots,dx^{i_r},\boldsymbol\partial_{j_1},\dots,\boldsymbol\partial_{j_s}) \] 皆光滑［<a href="#dg-ref-2">2</a>，Def. 1.146］。換座標時的變換規則即<a href="#dg-def-tensor">定義 1.1</a> 後的規則取 \(A^i{}_j=\partial x^i/\partial x'^j\)。</p></div>
-<div class="thm" id="dg-prop-tensoriality"><p><b>命題 1.5</b>　\(\mathbb R\)-多重線性映射 \(\Omega^1(M)^r\times\mathfrak X(M)^s\to C^\infty(M)\) 由 \((r,s)\) 張量場給出的充分必要條件，是它為 \(C^\infty(M)\)-多重線性［<a href="#dg-ref-2">2</a>，Rem. 1.147］。</p></div>
+<li>\((1,2)\)：雙線性乘法 \(V\times V\to V\)，由 \({\mathbf e}_i\cdot {\mathbf e}_j=c^k{}_{ij}\,{\mathbf e}_k\) 的結構常數 \(c^k{}_{ij}\) 給出，例如 \(\mathbb R^3\) 的外積（cross product），以及 \(M_m(\mathbb R)\cong\mathbb R^{m^2}\) 上的矩陣乘法。</li>
+<li id="dg-ex-det">\((0,3)\)：\(\mathbb R^3\) 的行列式 \(\det({\mathbf u},{\mathbf v},{\mathbf w})=\varepsilon_{ijk}\,u^iv^jw^k\)，\(3^3\) 個分量 \(\varepsilon_{ijk}\) 全反對稱，\(\varepsilon_{123}=1\)。</li></ul></div>
+<div class="def" id="dg-def-tensor-field"><p><b>定義 1.3</b>　\(M\) 上的 \((r,s)\) <b>張量場</b>（tensor field）在每一點 \(p\) 給出 \(T_pM\) 上的 \((r,s)\) 張量，且在座標 \((x^i)\) 下分量 \[ T^{i_1\dots i_r}{}_{j_1\dots j_s}=T(dx^{i_1},\dots,dx^{i_r},\boldsymbol\partial_{j_1},\dots,\boldsymbol\partial_{j_s}) \] 皆光滑［<a href="#dg-ref-2">2</a>，Def. 1.146］。換座標時的變換規則即<a href="#dg-def-tensor">定義 1.1</a> 後的規則取 \(A^i{}_j=\partial x^i/\partial x'^j\)。</p></div>
+<div class="thm" id="dg-prop-tensoriality"><p><b>命題 1.4</b>　\(\mathbb R\)-多重線性映射 \(\Omega^1(M)^r\times\mathfrak X(M)^s\to C^\infty(M)\) 由 \((r,s)\) 張量場給出的充分必要條件，是它為 \(C^\infty(M)\)-多重線性［<a href="#dg-ref-2">2</a>，Rem. 1.147］。</p></div>
 <p>張量場恰是在 \(p\) 的值只取決於各引數在 \(p\) 的值的運算。</p>
-<div class="ex" id="dg-ex-fields"><p><b>例 1.6（張量場）</b>　逐點取 \(V=T_pM\)。</p><ul>
+<div class="ex" id="dg-ex-fields"><p><b>例 1.5（張量場）</b>　逐點取 \(V=T_pM\)。</p><ul>
 <li>\((0,1)\)：\(f\in C^\infty(M)\) 的微分 \(df_p:T_pM\to\mathbb R,\ {\mathbf v}\mapsto {\mathbf v}(f)\)，分量 \(\partial_if(p)\)。</li>
 <li>\((0,2)\)：<a href="#dg-def-metric">度規</a> \(g_p:T_pM\times T_pM\to\mathbb R\)。</li>
 <li>\((1,3)\)：<a href="#dg-def-connection">聯絡</a> \(\nabla\) 的曲率 \(R({\mathbf X},{\mathbf Y}){\mathbf Z}=\nabla_{\mathbf X}\nabla_{\mathbf Y}{\mathbf Z}-\nabla_{\mathbf Y}\nabla_{\mathbf X}{\mathbf Z}-\nabla_{[{\mathbf X},{\mathbf Y}]}{\mathbf Z}\)，對 \({\mathbf X},{\mathbf Y},{\mathbf Z}\) 皆 \(C^\infty(M)\)-線性，有 \(n^4\) 個分量。</li></ul></div>
-<div class="ex" id="dg-ex-bracket"><p><b>例 1.7（非張量）</b>　李括號（Lie bracket）滿足 \([f{\mathbf X},{\mathbf Y}]=f[{\mathbf X},{\mathbf Y}]-({\mathbf Y}f){\mathbf X}\) ，帶有導數項，所以 \(\mathfrak X(M)^2\to\mathfrak X(M)\) 不是張量場。</p></div>
+<div class="ex" id="dg-ex-bracket"><p><b>例 1.6（非張量）</b>　李括號（Lie bracket）滿足 \([f{\mathbf X},{\mathbf Y}]=f[{\mathbf X},{\mathbf Y}]-({\mathbf Y}f){\mathbf X}\) ，帶有導數項，所以 \(\mathfrak X(M)^2\to\mathfrak X(M)\) 不是張量場。</p></div>
 <p><b>縮並</b>（contraction）\(T^i{}_j\mapsto T^i{}_i\) 把 \((r,s)\) 張量場變為 \((r-1,s-1)\) 張量場，在 \(\mathrm{End}(V)\) 上就是跡；\((0,s)\) 張量場可沿任意光滑映射 \(F:N\to M\) <b>拉回</b>（pullback）：\((F^*T)_p({\mathbf v}_1,\dots,{\mathbf v}_s)=T_{F(p)}(dF_p{\mathbf v}_1,\dots,dF_p{\mathbf v}_s)\)［<a href="#dg-ref-2">2</a>，Rem. 1.151］。</p></section>
 
 <section id="dg-metric"><h2>2　度規與號差</h2>
@@ -33,7 +33,7 @@ html:String.raw`
 
 <section id="dg-connection"><h2>3　列維-奇維塔聯絡</h2>
 <div class="def" id="dg-def-connection"><p><b>定義 3.1</b>　\(M\) 上的<b>聯絡</b>（connection）是 \(\mathbb R\)-雙線性映射 \(\nabla:\mathfrak X(M)\times\mathfrak X(M)\to\mathfrak X(M)\)，對 \({\mathbf X}\) 是 \(C^\infty(M)\)-線性，對 \({\mathbf Y}\) 滿足萊布尼茲律 \(\nabla_{\mathbf X}(f{\mathbf Y})=({\mathbf X}f)\,{\mathbf Y}+f\,\nabla_{\mathbf X}{\mathbf Y}\)。它在座標下由<b>克氏符號</b>（Christoffel symbols）\(\nabla_{\boldsymbol\partial_i}\boldsymbol\partial_j=\Gamma^k_{ij}\boldsymbol\partial_k\) 決定：\[ (\nabla_{\mathbf X}{\mathbf Y})^k=X^i\partial_iY^k+\Gamma^k_{ij}X^iY^j \]</p></div>
-<p>由<a href="#dg-prop-tensoriality">命題 1.5</a>，\(\nabla\) 對 \({\mathbf Y}\) 不是張量，但兩個聯絡之差 \(\nabla-\nabla'\) 與<b>撓率</b>（torsion）\(\tau({\mathbf X},{\mathbf Y})=\nabla_{\mathbf X}{\mathbf Y}-\nabla_{\mathbf Y}{\mathbf X}-[{\mathbf X},{\mathbf Y}]\) 都是 \((1,2)\) 張量場。</p>
+<p>由<a href="#dg-prop-tensoriality">命題 1.4</a>，\(\nabla\) 對 \({\mathbf Y}\) 不是張量，但兩個聯絡之差 \(\nabla-\nabla'\) 與<b>撓率</b>（torsion）\(\tau({\mathbf X},{\mathbf Y})=\nabla_{\mathbf X}{\mathbf Y}-\nabla_{\mathbf Y}{\mathbf X}-[{\mathbf X},{\mathbf Y}]\) 都是 \((1,2)\) 張量場。</p>
 <div class="thm" id="dg-thm-levi-civita"><p><b>定理 3.2</b>　對任意<a href="#dg-def-signature">號差</a>的<a href="#dg-def-metric">度規</a> \(g\)，存在唯一的<a href="#dg-def-connection">聯絡</a> \(\nabla\)，稱為<b>列維-奇維塔聯絡</b>（Levi-Civita connection），同時滿足［<a href="#dg-ref-1">1</a>，Thm. 1.3.4］：</p>
 <ol><li>無撓（torsion-free）：\(\nabla_{\mathbf X}{\mathbf Y}-\nabla_{\mathbf Y}{\mathbf X}=[{\mathbf X},{\mathbf Y}]\)，即 \(\Gamma^k_{ij}=\Gamma^k_{ji}\)；</li>
 <li>與度規相容（metric）：\({\mathbf X}\,g({\mathbf Y},{\mathbf Z})=g(\nabla_{\mathbf X}{\mathbf Y},{\mathbf Z})+g({\mathbf Y},\nabla_{\mathbf X}{\mathbf Z})\)，即 \(\nabla g=0\)。</li></ol></div>
