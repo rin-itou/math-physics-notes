@@ -10,7 +10,6 @@ html:String.raw`
 <li id="gr-axiom-3"><b>理想時鐘</b>的世界線是<a href="#gr-causal">類時</a>曲線 \(\gamma:[a,b]\to M\) 時，它從 \(\gamma(a)\) 到 \(\gamma(b)\) 量得的時間是 \(\gamma\) 的固有時間（proper time）\(\tau=\frac1c\int_a^b\sqrt{-g_{\gamma(\lambda)}(\dot{\boldsymbol\gamma}(\lambda),\dot{\boldsymbol\gamma}(\lambda))}\,d\lambda\)，其中 \(\dot{\boldsymbol\gamma}(\lambda)\) 是 \(\gamma\) 在 \(\gamma(\lambda)\) 的切向量。</li>
 <li id="gr-axiom-4"><b>物質</b>的能量動量張量 \(T\) 是 \(M\) 上的對稱 \((0,2)\)-<a href="#dg-def-tensor-field">張量場</a>，它以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12\,S\,g+\Lambda\,g=\frac{8\pi G}{c^4}\,T \] 其中 \(\mathrm{Ric}\) 與 \(S\) 分別是 \(g\) 的<a href="#dg-def-ricci">里奇曲率與純量曲率</a>，\(G\) 是重力常數，\(\Lambda\in\mathbb R\) 是宇宙學常數。</li>
 </ol></div>
-<p>這組公理並非獨立：在適當條件下，<a href="#gr-axiom-2">公理 2</a> 的質點部分可由<a href="#gr-axiom-4">公理 4</a> 推出［<a href="#gr-ref-2">2</a>］。</p>
 <div class="ex" id="gr-ex-minkowski"><p><b>例 1.1（閔考斯基時空是場方程式的解）</b>　設 \(\eta\) 為 \(\mathbb R^4\) 上在標準座標下分量矩陣為 \(\mathrm{diag}(-1,1,1,1)\) 的度規。\((\mathbb R^4,\eta)\) 稱為閔考斯基時空（Minkowski spacetime），是狹義相對論的時空。它的<a href="#dg-curvature">曲率</a>為零，所以滿足能量動量張量與宇宙學常數皆為零的<a href="#gr-axiom-4">場方程式</a>。</p></div></section>
 
 <section id="gr-lorentz"><h2>2　切空間上的勞侖茲內積</h2>
@@ -27,8 +26,7 @@ html:String.raw`
 <p id="l0s" aria-live="polite"></p></div></div></div></section>
 
 <section id="gr-refs"><h2>參考文獻</h2><ol>
-<li id="gr-ref-1">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>.</li>
-<li id="gr-ref-2">J. Ehlers, R. Geroch, <i>Equation of Motion of Small Bodies in Relativity</i>, <a href="https://arxiv.org/abs/gr-qc/0309074">arXiv:gr-qc/0309074</a>.</li></ol></section>`,
+<li id="gr-ref-1">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>.</li></ol></section>`,
 
 init(root){
   const $=i=>root.querySelector('#'+i),L=window.LAB=Object.assign({u0:3,u1:1.5},window.LAB);
