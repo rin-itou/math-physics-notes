@@ -4,7 +4,7 @@ html:String.raw`
 <p>只有下列符號在整份筆記中意義固定；其他符號都只在宣告它的定義、命題、例或段落內有效。</p>
 <ul id="dg-symbols">
 <li id="dg-sym-tangent">對光滑流形 \(M\) 與點 \(p\in M\)，\(T_pM\) 是 \(M\) 在 \(p\) 的切空間，\(T_p^*M\) 是其對偶空間。</li>
-<li id="dg-sym-fields">對光滑流形 \(M\)，\(C^\infty(M)\) 是光滑函數 \(M\to\mathbb R\) 的全體，\(\mathfrak X(M)\) 是光滑向量場 \({\mathbf X}:p\mapsto {\mathbf X}_p\in T_pM\) 的全體，\(\Omega^1(M)\) 是光滑餘向量場 \(\alpha:p\mapsto\alpha_p\in T_p^*M\) 的全體。</li>
+<li id="dg-sym-fields">對光滑流形 \(M\)，\(C^\infty(M)\) 是光滑函數 \(M\to\mathbb R\) 的全體，\(\mathfrak X(M)\) 是光滑向量場 \({\mathbf X}:p\mapsto {\mathbf X}_p\in T_pM\) 的全體，\(\Omega^1(M)\) 是光滑餘向量場 \(\alpha:p\mapsto\alpha_p\in T_p^*M\) 的全體。對 \(f\in C^\infty(M)\) 與 \({\mathbf X}\in\mathfrak X(M)\)，\(f{\mathbf X}\in\mathfrak X(M)\) 是向量場 \(p\mapsto f(p)\,{\mathbf X}_p\)，\({\mathbf X}(f)\in C^\infty(M)\) 是函數 \(p\mapsto\)「\(f\) 在 \(p\) 沿 \({\mathbf X}_p\) 的方向導數」。</li>
 <li id="dg-sym-chart">對 \(n\) 維光滑流形的座標卡 \((U,(x^1,\dots,x^n))\)，\(\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\in\mathfrak X(U)\) 是座標向量場，\(dx^i\in\Omega^1(U)\) 是座標函數 \(x^i\) 的微分；對 \(f\in C^\infty(U)\)，\(\frac{\partial f}{\partial x^i}=\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}(f)\)。</li>
 <li id="dg-sym-delta">\(\delta_{ij}\) 與 \(\delta^i{}_j\) 在 \(i=j\) 時為 \(1\)，否則為 \(0\)。</li>
 <li>向量與向量場用粗體，純量與分量用一般字體。</li></ul></section>
