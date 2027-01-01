@@ -8,7 +8,7 @@ const CH=window.CHAPTERS||{};
 const tex=el=>window.renderMathInElement?.(el,{throwOnError:false,delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});
 $('subjects').innerHTML=NOTES.map(n=>{
   const d=document.createElement('div');d.innerHTML=CH[n.id].html;
-  return`<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...d.querySelectorAll('section[id]:not([id$=refs])')].map(s=>`<li><a href="#${s.id}">${s.querySelector('h2').innerHTML}</a></li>`).join('')}</ul></section>`}).join('');
+  return`<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...d.querySelectorAll('section[id]:not([id$=refs])')].map(s=>`<li${s.matches('.part')?' class="part"':''}><a href="#${s.id}">${s.querySelector('h2').innerHTML}</a></li>`).join('')}</ul></section>`}).join('');
 tex($('subjects'));
 $('nav').innerHTML=NOTES.map(n=>`<a href="#${n.id}">${n.name}</a>`).join('');
 // 頁尾的「互相引用」：掃描所有筆記的站內連結，自動列出引用本頁與本頁引用的其他筆記。
@@ -30,7 +30,7 @@ const toc=$('toc'),list=toc.querySelector('nav'),wide=matchMedia('(min-width:110
 function buildToc(id){
   list.innerHTML='<ul>'+[...$('chapter').querySelectorAll('section')].map(s=>{
     const sub=[...s.querySelectorAll('[data-toc]')].map(e=>`<li><a href="#${e.id}">${e.dataset.toc}</a></li>`).join(''),h=s.querySelector('h2');
-    return h?`<li><a href="#${s.id}">${h.textContent}</a>${sub&&`<ul>${sub}</ul>`}</li>`:sub}).join('')+'</ul>';
+    return h?`<li${s.matches('.part')?' class="part"':''}><a href="#${s.id}">${h.textContent}</a>${sub&&`<ul>${sub}</ul>`}</li>`:sub}).join('')+'</ul>';
 }
 const fold=()=>{toc.open=wide.matches};
 function mark(){
