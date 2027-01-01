@@ -8,7 +8,7 @@ const polarFig=k=>{
     o+=k?arrow(x,y,-r*s,r*c,'blue',i?1.8:3):arrow(x,y,c,s,'blue',i?1.8:3);
     if(!i){const[X,Y]=xy(x,y);o+=(k?arrow(x,y,-r*c,-r*s,'red',3):arrow(x,y,-s,c,'red',3))+`<circle cx="${f(X)}" cy="${f(Y)}" r="4.5" fill="var(--ink)"/><text x="${f(X+8)}" y="${f(Y+18)}" fill="var(--ink)" font-style="italic">p</text>`}}
   return `<svg viewBox="0 0 340 340" role="img" aria-label="圓上的座標向量場 ∂/∂${k?'φ':'r'} 與它在點 p 沿 ∂/∂φ 的共變導數">${o}</svg>`};
-// 例 3.6 的圖：單位球面的赤道（藍）、θ=π/4 的緯圈與緯圈上的共變導數（紅）；背面的線較淡
+// 例 3.7 的圖：單位球面的赤道（藍）、θ=π/4 的緯圈與緯圈上的共變導數（紅）；背面的線較淡
 const geodesicFig=()=>{
   const P=Math.PI,az=35*P/180,el=28*P/180,sa=Math.sin(az),ca=Math.cos(az),se=Math.sin(el),ce=Math.cos(el),r=145,f=n=>n.toFixed(1);
   const pos=(t,p)=>[Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)];
@@ -73,7 +73,8 @@ html:String.raw`
 <ol><li>對每個 \(p\in M\) 與 \({\mathbf v}\in T_pM\)，存在唯一的<a href="#dg-geodesic">測地線</a> \(\gamma:I\to M\)，\(0\in I\)，滿足 \(\gamma(0)=p\)、\(\boldsymbol\gamma'(0)={\mathbf v}\)，且定義域 \(I\) 最大［<a href="#dg-ref-1">1</a>，Prop. 2.1.6］。</li>
 <li>設 \(\gamma:I\to M\) 為測地線，則函數 \(t\mapsto g_{\gamma(t)}(\boldsymbol\gamma'(t),\boldsymbol\gamma'(t))\) 為常數［<a href="#dg-ref-1">1</a>，§2.1］。</li>
 <li>設 \(\gamma:I\to M\) 為非常數的測地線，\(J\subseteq\mathbb R\) 為區間，\(h:J\to I\) 光滑。\(\gamma\circ h\) 是測地線的充分必要條件是存在 \(a,b\in\mathbb R\)，使得對所有 \(t\in J\)，\(h(t)=at+b\)［<a href="#dg-ref-1">1</a>，Lemma 2.1.10］。</li></ol></div>
-<div class="ex" id="dg-ex-geodesic"><p><b>例 3.6（歐氏空間與球面的測地線）</b></p><ul>
+<div class="thm" id="dg-prop-conserved"><p><b>命題 3.6</b>　設 \(g\) 為 \(n\) 維光滑流形 \(M\) 上的<a href="#dg-def-metric">度規</a>，在<a href="#dg-sym-chart">座標卡</a> \((U,(x^1,\dots,x^n))\) 中的分量為 \(g_{ij}\)，\(k\in\{1,\dots,n\}\)。若對所有 \(i,j\)，\(\frac{\partial g_{ij}}{\partial x^k}=0\)，則對 \(U\) 中的每條<a href="#dg-geodesic">測地線</a> \(\gamma\)，函數 \(t\mapsto g_{\gamma(t)}\!\left(\frac{\boldsymbol\partial}{\boldsymbol\partial x^k}\big|_{\gamma(t)},\boldsymbol\gamma'(t)\right)\) 為常數［<a href="#dg-ref-4">4</a>，Ch. 5］。</p></div>
+<div class="ex" id="dg-ex-geodesic"><p><b>例 3.7（歐氏空間與球面的測地線）</b></p><ul>
 <li>\(\mathbb R^n\) 的歐氏度規在標準座標下所有<a href="#dg-christoffel">克氏符號</a>為零，所以<a href="#dg-geodesic">測地線</a>是 \(\gamma(t)=p+t{\mathbf v}\)，\(p,{\mathbf v}\in\mathbb R^n\)。</li>
 <li>設 \(g\) 為 \(\mathbb R^3\) 的歐氏度規在單位球面 \(S^2\) 上的限制。\(p\in S^2\)、\({\mathbf v}\in T_pS^2\) 且 \(g_p({\mathbf v},{\mathbf v})=1\) 時，滿足 \(\gamma(0)=p\)、\(\boldsymbol\gamma'(0)={\mathbf v}\) 的測地線是大圓 \(\gamma(t)=\cos(t)\,p+\sin(t)\,{\mathbf v}\)。在球座標 \((x^1,x^2)=(\theta,\varphi)\) 下，\(0<\theta_0<\pi\) 的緯圈 \(\theta(\gamma(t))=\theta_0\)、\(\varphi(\gamma(t))=t\) 滿足 \[ \nabla_{\boldsymbol\gamma'}\boldsymbol\gamma'=-\sin\theta_0\cos\theta_0\,\frac{\boldsymbol\partial}{\boldsymbol\partial\theta} \] 所以它是測地線的充分必要條件是 \(\theta_0=\frac\pi2\)，此時它是赤道。圖中藍色是赤道，較小的圓是 \(\theta_0=\frac\pi4\) 的緯圈，紅色是緯圈上的 \(\nabla_{\boldsymbol\gamma'}\boldsymbol\gamma'\)。</li></ul>
 <div class="figs">${geodesicFig()}</div></div></section>
@@ -97,7 +98,8 @@ html:String.raw`
 <section id="dg-refs"><h2>參考文獻</h2><ol>
 <li id="dg-ref-1">M. Kunzinger, R. Steinbauer, <i>Riemannian Geometry</i>, lecture notes, University of Vienna, 2021, <a href="https://www.mat.univie.ac.at/~stein/lehre/skripten/rg.pdf">PDF</a>。</li>
 <li id="dg-ref-2">D. Lindemann, <i>Differential Geometry</i>, lecture notes, University of Hamburg, 2020, <a href="https://www.math.uni-hamburg.de/home/lindemann/material/dg_lindemann_ss2020_WIP14.pdf">PDF</a>。</li>
-<li id="dg-ref-3">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>。</li></ol></section>`,
+<li id="dg-ref-3">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>。</li>
+<li id="dg-ref-4">S. M. Carroll, <i>Lecture Notes on General Relativity</i>, 1997, <a href="https://arxiv.org/abs/gr-qc/9712019">arXiv:gr-qc/9712019</a>。</li></ol></section>`,
 
 init(root){
   const $=i=>root.querySelector('#'+i),L=window.LAB=Object.assign({th:60,ph:150},window.LAB),R=Math.PI/180;
