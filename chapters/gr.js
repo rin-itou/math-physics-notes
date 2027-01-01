@@ -18,7 +18,7 @@ html:String.raw`
 <section id="gr-axioms"><h2>1　公理</h2>
 <div class="ax"><p>\(M,g\) 為四條公理共用。</p><ol>
 <li id="gr-axiom-1" data-toc="公理 1　時空"><b>時空</b>是四維連通光滑流形 \(M\)，帶有<a href="#dg-def-lorentz">勞侖茲度規</a>（Lorentzian metric）\(g\)。\(M\) 的點稱為事件（event）。</li>
-<li id="gr-axiom-2" data-toc="公理 2　自由落體與光">質點或光在時空中的軌跡是 \(M\) 中的一條曲線，稱為它的<b>世界線</b>（world line）。只受重力作用，而且自身對 \(g\) 的影響可以忽略的質點稱為<b>自由落體</b>，它的世界線可以參數化成<a href="#dg-causal">類時</a>的<a href="#dg-geodesic">測地線</a>。光在真空中的世界線可以參數化成<a href="#dg-causal">類光</a>的<a href="#dg-geodesic">測地線</a>。</li>
+<li id="gr-axiom-2" data-toc="公理 2　質點與光的世界線">質點或光在時空中的軌跡是 \(M\) 中的一條曲線，稱為它的<b>世界線</b>（world line）。質點的世界線是<a href="#dg-causal">類時</a>曲線。只受重力作用，而且自身對 \(g\) 的影響可以忽略的質點稱為<b>自由落體</b>，它的世界線可以參數化成<a href="#dg-geodesic">測地線</a>。光在真空中的世界線可以參數化成<a href="#dg-causal">類光</a>的<a href="#dg-geodesic">測地線</a>。</li>
 <li id="gr-axiom-3" data-toc="公理 3　理想時鐘"><b>理想時鐘</b>的世界線是<a href="#dg-causal">類時</a>曲線 \(\gamma:[a,b]\to M\) 時，它從 \(\gamma(a)\) 到 \(\gamma(b)\) 量得的時間是 \(\gamma\) 的固有時間（proper time）\(\tau=\frac1c\int_a^b\sqrt{-g_{\gamma(\lambda)}(\boldsymbol\gamma'(\lambda),\boldsymbol\gamma'(\lambda))}\,d\lambda\)，其中 \(\boldsymbol\gamma'(\lambda)\) 是 \(\gamma\) 在 \(\gamma(\lambda)\) 的切向量。\(g\) 的值以長度的平方為單位，所以積分的單位是長度，除以 \(c\) 後 \(\tau\) 的單位是時間。</li>
 <li id="gr-axiom-4" data-toc="公理 4　場方程式"><b>物質</b>的能量動量張量 \(T\) 是 \(M\) 上的對稱 \((0,2)\)-<a href="#dg-def-tensor-field">張量場</a>，它以愛因斯坦場方程式（Einstein field equation）約束 \(g\) 的曲率：\[ \mathrm{Ric}-\tfrac12\,S\,g+\Lambda\,g=\frac{8\pi G}{c^4}\,T \] 其中 \(\mathrm{Ric}\) 與 \(S\) 分別是 \(g\) 的<a href="#dg-def-ricci">里奇曲率與純量曲率</a>，\(\Lambda\in\mathbb R\) 是宇宙學常數。</li>
 </ol></div>
