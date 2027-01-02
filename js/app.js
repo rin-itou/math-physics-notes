@@ -39,7 +39,7 @@ function related(id){
   const inn={},out={};
   for(const n of NOTES)for(const a of DOC[n.id].querySelectorAll('a[href^="#"]')){
     const h=a.getAttribute('href'),t=NOTES.find(x=>h.startsWith('#'+x.id+'-'));if(!t||t.id===n.id)continue;
-    const src=a.closest('section'),dst=DOC[t.id].querySelector(h)?.closest('section');if(!dst)continue;
+    const src=a.closest('section'),dst=DOC[t.id].querySelector(h)?.closest('section');if(!dst?.querySelector('h2')||!src.querySelector('h2'))continue;
     const add=(o,note,sec)=>{const k=sec.id,x=o[k]??={to:k,label:note.name+' '+sec.querySelector('h2').innerHTML,terms:new Map()};if(!x.terms.has(h))x.terms.set(h,a.innerHTML)};
     if(t.id===id)add(inn,n,src);if(n.id===id)add(out,t,dst);
   }
@@ -52,7 +52,7 @@ const itemOf=id=>{const n=NOTES.find(x=>id.startsWith(x.id+'-'));return n&&DOC[n
 const USES={};
 for(const n of NOTES)for(const a of DOC[n.id].querySelectorAll('a[href^="#"]')){
   const to=itemOf(a.getAttribute('href').slice(1)),box=a.closest('[data-toc][id]')||a.closest('section[id]');
-  if(!to||!box||box.contains(to))continue;
+  if(!to||!box||box.contains(to)||!box.dataset.toc&&!box.querySelector('h2'))continue;
   ((USES[to.id]??={})[n.id]??=new Map()).set(box.id,box.dataset.toc||box.querySelector('h2').innerHTML);
 }
 function addUses(id){
@@ -89,12 +89,12 @@ let open=null;
 function route(){
   const h=decodeURIComponent(location.hash.slice(1)),id=Object.keys(CH).find(k=>h===k||h.startsWith(k+'-'));
   $('home').hidden=!!id;$('chapter').hidden=!id;
-  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);addUses(id);tex($('chapter'));CH[id].init?.($('chapter'));buildToc(id);fold()}
+  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);addUses(id);tex($('chapter'));watch($('chapter'));CH[id].init?.($('chapter'));buildToc(id);fold()}
   toc.hidden=!id;
   for(const a of $('nav').children)a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const t=h&&h!=='home'&&h!==id&&$(h);t?t.scrollIntoView():scrollTo(0,0);mark();
 }
-addEventListener('hashchange',()=>{hide();route()});
+addEventListener('hashchange',()=>{hide();unlight();route()});
 
 // 預覽：滑鼠停在或鍵盤聚焦於站內連結時顯示目標段落；觸控則點一下顯示，再點「前往」跳過去。
 const pop=document.createElement('div');pop.id='pop';pop.hidden=true;document.body.append(pop);
@@ -129,6 +129,61 @@ document.addEventListener('focusin',e=>{const a=link(e);if(a&&a.matches(':focus-
 document.addEventListener('click',e=>{const a=link(e);if(a&&touch&&target(a)){e.preventDefault();cur===a?hide():preview(a)}else if(e.target.closest?.('#pop a[href^="#"]'))setTimeout(hide)});
 addEventListener('keydown',e=>{touch=false;if(e.key==='Escape')hide()});
 addEventListener('scroll',()=>{if(cur&&!pop.matches(':hover'))hide()},{passive:true});addEventListener('resize',hide);
+
+// 符號：滑鼠停在符號上，標出同一段落內所有相同的符號，並顯示它的意義；符號表中的符號直接連到符號表。
+const Y=window.SYMBOLS,scopeOf=id=>{const n=NOTES.find(x=>id.startsWith(x.id+'-'));const e=n&&DOC[n.id].querySelector('#'+CSS.escape(id))?.closest('[data-toc]');return e&&!/-symbols$/.test(e.id)?e:null};
+// 整份筆記中意義固定的符號；回傳它在符號表中的位置。
+function fixed(x,s,note){
+  const rest=s.slice(x.end).trimStart();
+  if(x.nuc==='T'&&x.sub&&/^(?:[MNS]|\\widetilde)/.test(rest))return{key:'#dg-sym-tangent',to:x.end+s.slice(x.end).search(/\S/)+(rest[0]==='\\'?rest.match(/^\\widetilde\s*\S/)[0].length:1)};
+  if(x.nuc==='C'&&x.sup==='\\infty'||x.nuc==='\\Omega'&&x.sup==='1'&&rest[0]==='(')return{key:'#dg-sym-fields',sup:true};
+  if(x.nuc==='\\mathfrak{X}')return{key:'#dg-sym-fields'};
+  if(x.nuc==='\\boldsymbol{\\partial}'||x.nuc==='\\partial')return{key:'#dg-sym-chart'};
+  if(x.nuc==='\\delta'&&/^[a-l]/.test(x.sub))return{key:'#dg-sym-delta'};
+  if(note==='gr'&&!x.sub&&(x.nuc==='c'||x.nuc==='G'))return{key:'#gr-sym-'+x.nuc};
+}
+const chars=root=>{const o=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())[...w.currentNode.data].forEach(c=>c!=='\u200b'&&o.push([w.currentNode,c]));return o};
+function symbols(k){ // k：一個 .katex 元素
+  if(k.closest('a,h1,h2,summary,#pop,#sym'))return;
+  const box=k.closest('[data-toc]'),e=box&&scopeOf(box.id),table=e?Y.table(e,scopeOf):{},keys=[],own=/-symbols$/.test(box?.id||'');
+  const src=k.querySelector('annotation').textContent,put=(m,key)=>({...m,key:keys.push(key)-1});
+  const out=Y.walk(src,(x,s)=>{const g=!own&&fixed(x,s,open);if(g)return put(g,g.key);const m=Y.find(table,x);return m&&put(m,m.k)});
+  if(!keys.length)return;
+  // 另外排一份有標記的，再把標記搬回畫面上的那一份，所以排版完全不變。
+  const t=document.createElement('div');
+  try{t.innerHTML=katex.renderToString(out,{displayMode:!!k.closest('.katex-display'),trust:true,strict:false,output:'html'})}catch(err){console.warn('符號標記失敗：'+src,err.message);return}
+  const A=chars(k.querySelector('.katex-html')),B=chars(t);
+  if(A.length!==B.length||A.some((a,i)=>a[1]!==B[i][1])){console.warn('符號標記對不上：'+src);return}
+  const runs=new Map;
+  A.forEach(([n,c],i)=>{const d=B[i][0].parentElement.closest('[data-s]')?.dataset.s,key=d==null?null:keys[d],r=runs.get(n)||runs.set(n,[]).get(n),l=r.at(-1);l&&l[0]===key?l[1]+=c:r.push([key,c])});
+  for(const[n,r]of runs){if(r.every(x=>x[0]==null))continue;
+    n.replaceWith(...r.map(([key,c])=>{if(key==null)return c;const g=key[0]==='#',x=document.createElement(g?'a':'span');if(g){x.href=key;x.tabIndex=-1}x.className='sy';x.dataset.k=key;x.textContent=c;return x}))}
+}
+const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){near.unobserve(e.target);symbols(e.target)}},{rootMargin:'800px'});
+const watch=root=>{near.disconnect();if(Y&&window.katex)root.querySelectorAll('.katex').forEach(k=>near.observe(k))};
+const note=document.createElement('aside');note.id='sym';note.hidden=true;document.body.append(note);
+let lit=null,noteTimer;
+function unlight(){clearTimeout(noteTimer);if(lit){lit.all.forEach(e=>e.classList.remove('on'));lit=null}note.hidden=true}
+function light(x){
+  const box=x.closest('[data-toc]')||x.closest('p,ul');if(lit?.key===x.dataset.k&&lit.box===box){lit.at=x;return}
+  unlight();const key=x.dataset.k,all=[...box.querySelectorAll('.sy')].filter(e=>e.dataset.k===key);all.forEach(e=>e.classList.add('on'));lit={key,box,all,at:x};
+  if(key[0]!=='#')noteTimer=setTimeout(explain,touch?0:150);
+}
+function explain(){
+  const d=Y.table(scopeOf(lit.box.id),scopeOf)[lit.key];if(!d)return;
+  const lines=[];if(!d.borrowed&&!(d.via&&(d.weak||/如(?:微分幾何)?\u0000/.test(d.raw))))lines.push(d.text);if(d.also)lines.push(d.also);
+  if(d.via)lines.push(d.via.text+`　<small>${scopeOf(d.via.id).dataset.toc.split('　')[0]}</small>`);
+  note.innerHTML=lines.map(l=>`<p>${l.replace(/&/g,'&amp;').replace(/<(?!\/?small)/g,'&lt;')}</p>`).join('');tex(note);note.hidden=false;
+  const r=lit.at.getBoundingClientRect(),c=$('chapter').getBoundingClientRect(),W=document.documentElement.clientWidth,side=matchMedia('(min-width:1400px)').matches;
+  note.style.left=(side?c.right+4:Math.max(12,Math.min(r.left,W-note.offsetWidth-12)))+'px';
+  const h=note.offsetHeight;
+  note.style.top=(side?Math.max(12,Math.min(r.top-10,innerHeight-h-12)):r.top-h-8>=(wide.matches?4:48)?r.top-h-8:r.bottom+8)+'px';
+}
+const glyph=e=>e.target.closest?.('#chapter .sy');
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const x=glyph(e);if(x)light(x);else if(lit)unlight()});
+document.addEventListener('click',e=>{if(!touch)return;const x=glyph(e);if(x&&!x.href){const same=lit?.at===x;unlight();if(!same)light(x)}else unlight()});
+addEventListener('keydown',e=>{if(e.key==='Escape')unlight()});
+addEventListener('scroll',unlight,{passive:true});addEventListener('resize',unlight);
 const boot=d=>{window.LAB=Object.assign(window.LAB||{},d?.lab);route();if(d?.y!=null)scrollTo(0,d.y)};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({lab:window.LAB,y:scrollY}));

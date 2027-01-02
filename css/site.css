@@ -44,3 +44,7 @@ h2 small{font-weight:400}
 .uses ul,.ex .uses ul,.def .uses ul{list-style:none;margin:0;padding:0}.uses li{margin:0}.uses a{display:inline-block;padding:4px 0}
 #pop .hit{background:color-mix(in srgb,var(--sun) 40%,transparent)}
 @media(pointer:coarse){.uses summary{padding:10px 0}.uses a{padding:8px 0}}
+/* 符號：同一段落內相同的符號一起標出，意義顯示在右邊 */
+.sy.on{background:color-mix(in srgb,var(--sun) 45%,transparent);border-radius:2px}#chapter a.sy:hover{text-decoration:none}
+#sym{position:fixed;z-index:8;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:60vh;overflow:hidden;padding:8px 12px;background:var(--bg);border:1px solid var(--soft);border-radius:4px;box-shadow:0 4px 16px #0002;font-size:15px;line-height:1.7;pointer-events:none}#sym p{margin:0}#sym p+p{margin-top:6px}
+@media(min-width:1400px){#wrap:has(#toc:not([hidden])){max-width:1720px;grid-template-columns:270px minmax(0,1fr) 250px}#sym{width:236px;border:0;border-left:3px solid var(--sun);border-radius:0;box-shadow:none}}
