@@ -163,6 +163,7 @@ function fixed(x,s,note){
   if(x.nuc==='\\boldsymbol{\\partial}'||x.nuc==='\\partial')return{key:'#dg-sym-chart'};
   if(x.nuc==='\\delta'&&/^[a-l]/.test(x.sub))return{key:'#dg-sym-delta'};
   if(note==='gr'&&!x.sub&&(x.nuc==='c'||x.nuc==='G'))return{key:'#gr-sym-'+x.nuc};
+  if(note==='gr'&&x.nuc==='\\mu'&&x.sub==='0')return{key:'#gr-sym-mu0'};
 }
 const chars=root=>{const o=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())[...w.currentNode.data].forEach(c=>c!=='\u200b'&&o.push([w.currentNode,c]));return o};
 function symbols(k){ // k：一個 .katex 元素
