@@ -335,15 +335,41 @@ section[id$='related'] ul {
   flex: 1 1 260px;
   min-width: 0;
 }
-.globe .plan {
+.globe figure {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+}
+.globe figure + figure {
   flex: 2 1 320px;
+}
+.globe figure svg {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+}
+.globe figcaption {
+  text-align: center;
+}
+.globe .ball {
   cursor: crosshair;
   touch-action: none;
 }
-.globe .ball {
-  flex: 1 1 220px;
-  cursor: grab;
-  touch-action: pan-y;
+.globe .same {
+  color: var(--strong);
+  font-weight: 700;
+}
+.globe td {
+  padding-left: 10px;
+}
+.globe .on {
+  color: var(--strong);
+}
+.globe .on th {
+  font-weight: 700;
+}
+.globe th {
+  white-space: nowrap;
 }
 .globe {
   margin: 12px 0 22px;
