@@ -114,20 +114,6 @@ const METRIC = {
     lines: [range(1, 4, 1), range(0, 2 * PI - 0.1, PI / 6)],
     label: '極座標下的歐氏平面',
   },
-  sphere: {
-    x: [0, PI],
-    y: [0, 2 * PI],
-    lim: [0.12, PI - 0.12, 0.02, 6.26],
-    u: 54,
-    at: grid([PI / 4, (3 * PI) / 4], range(PI / 3, 2 * PI, (2 * PI) / 3)),
-    p: [PI / 4, PI / 3],
-    g: (t) => [1, 0, Math.sin(t) ** 2],
-    names: ['θ', 'φ'],
-    X: (t, f) => [Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)],
-    ball: 120,
-    lines: [range(PI / 6, (5 * PI) / 6, PI / 6), range(0, 2 * PI - 0.1, PI / 6)],
-    label: '球面',
-  },
   graph: {
     ...plane,
     p: [1.5, 1.5],
@@ -280,7 +266,7 @@ const metricFig = (key, [px, py] = METRIC[key].p, dir = METRIC[key].dir ?? 1.1) 
       ['3π/2', (3 * PI) / 2],
       ['2π', 2 * PI],
     ],
-    tx = key === 'sphere' ? angles.slice(0, 3) : ints(F.x),
+    tx = ints(F.x),
     ty = F.names ? angles : ints(F.y);
   for (const [s, n] of tx) o += line(seg([sx(n), 0], [sx(n), h]), 'line', s === '0' ? 1.4 : 0.6);
   for (const [s, n] of ty) o += line(seg([0, sy(n)], [w, sy(n)]), 'line', s === '0' ? 1.4 : 0.6);
@@ -476,6 +462,328 @@ const metricDrag = (box) => {
     e.shiftKey ? move(...p) : move(p[0] + d[0], p[1] + d[1]);
   });
 };
+// 球面例題的圖：左邊是 (φ,θ) 座標平面，右邊是同樣的東西在捲成球面（s=1）或攤平（s=0）的曲面上。
+// 狀態 st：mode 'walk'（移動小人 p=(θ,φ)）或 'path'（畫路徑 path）；s 捲曲程度；lon 球面正對觀看者的經度
+const MAN = [
+  [
+    [-0.28, 0.04],
+    [0.28, 0.04],
+    [0.28, -0.04],
+    [0.09, -0.04],
+    [0.09, -0.2],
+    [0.15, -0.44],
+    [0.05, -0.44],
+    [0, -0.24],
+    [-0.05, -0.44],
+    [-0.15, -0.44],
+    [-0.09, -0.2],
+    [-0.09, -0.04],
+    [-0.28, -0.04],
+  ],
+  range(0, 2 * PI - 0.1, PI / 10).map((t) => [0.1 * Math.cos(t), 0.17 + 0.11 * Math.sin(t)]),
+].map((q) =>
+  q.flatMap((a, i) => {
+    const b = q[(i + 1) % q.length],
+      n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05);
+    return range(0, n - 1, 1).map((k) => a.map((c, j) => c + ((b[j] - c) * k) / n));
+  }),
+);
+const globe = {
+  start: () => ({
+    mode: 'walk',
+    p: [PI / 2, PI],
+    path: range(1.2, 4.2, 0.1).map((f) => [PI / 4, f]),
+    s: 1,
+    lon: PI,
+  }),
+  lim: [0.5, PI - 0.7],
+  point: ([t, f]) => [Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)],
+  // 從 p 出發，往東 x、往北 y 的向量所給的測地線的終點；φ 取最靠近 p 的值
+  exp([t, f], [x, y]) {
+    const d = Math.hypot(x, y) || 1e-12,
+      c = Math.cos(d),
+      k = Math.sin(d) / d,
+      N = Math.sin(t) * c - Math.cos(t) * k * y; // 在 p 的經度方向上的水平分量
+    return [Math.acos(Math.cos(t) * c + Math.sin(t) * k * y), f + Math.atan2(k * x, N)];
+  },
+  // 用 g 量的長度，與把 (φ,θ) 當成平面直角座標時的長度
+  lengths(q) {
+    let a = 0,
+      b = 0;
+    for (let i = 1; i < q.length; i++) {
+      const [t0, f0] = q[i - 1],
+        [t1, f1] = q[i],
+        A = globe.point(q[i - 1]),
+        B = globe.point(q[i]);
+      a += 2 * Math.asin(Math.min(1, Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]) / 2));
+      b += Math.hypot(t1 - t0, f1 - f0);
+    }
+    return [a, b];
+  },
+  // 兩點之間的大圓短弧；φ 沿弧連續
+  shortest(a, b) {
+    const A = globe.point(a),
+      B = globe.point(b),
+      c = A[0] * B[0] + A[1] * B[1] + A[2] * B[2],
+      d = Math.acos(Math.max(-1, Math.min(1, c)));
+    if (d < 1e-6 || PI - d < 1e-6) return [a, b];
+    let f = a[1];
+    return range(0, 1, 1 / 120).map((u) => {
+      const v = A.map((n, i) => (Math.sin((1 - u) * d) * n + Math.sin(u * d) * B[i]) / Math.sin(d)),
+        w = Math.atan2(v[1], v[0]);
+      f = w + 2 * PI * Math.round((f - w) / (2 * PI));
+      return [Math.acos(Math.max(-1, Math.min(1, v[2]))), f];
+    });
+  },
+  draw(st) {
+    const f = (n) => n.toFixed(1),
+      u = 62,
+      [m, top] = [30, 8],
+      [w, h] = [2 * PI * u, PI * u],
+      line = (d, c, s, x = '') =>
+        `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`,
+      at = ([t, a]) => [a * u, t * u],
+      join = (q, z = '') => 'M' + q.map((a) => a.map(f)).join('L') + z;
+    const ghosts = [0.6, PI / 2, PI - 0.85].flatMap((t) =>
+        [PI / 3, PI, (5 * PI) / 3].map((a) => [t, a]),
+      ),
+      man = (p) => MAN.map((q) => q.map((v) => globe.exp(p, v)));
+    const red = globe.shortest(st.path[0], st.path.at(-1));
+    // 座標平面
+    let o = '';
+    for (let i = 1; i < 12; i++) o += line(`M${f((i * w) / 12)},0V${f(h)}`, 'line', 0.8);
+    for (let i = 1; i < 6; i++) o += line(`M0,${f((i * h) / 6)}H${f(w)}`, 'line', 0.8);
+    // 靠近左右邊界的圖形在另一邊也畫一次
+    const wrap = (d) =>
+      [-w, 0, w].map((x) => `<g transform="translate(${f(x)})">${d}</g>`).join('');
+    const body = (p, c, x = '') =>
+      wrap(
+        man(p)
+          .map((q) => `<path d="${join(q.map(at), 'Z')}" fill="var(--${c})" ${x}/>`)
+          .join(''),
+      );
+    if (st.mode === 'walk') {
+      for (const p of ghosts) o += body(p, 'ink', 'opacity=".22"');
+      o += body(st.p, 'blue');
+    } else {
+      o += wrap(line(join(red.map(at)), 'red', 3)) + line(join(st.path.map(at)), 'blue', 3);
+      for (const q of [st.path[0], st.path.at(-1)]) {
+        const [x, y] = at(q);
+        o += `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="var(--ink)"/>`;
+      }
+    }
+    const text = (x, y, s, a = 'middle') =>
+      `<text x="${f(x)}" y="${f(y)}" text-anchor="${a}" fill="var(--ink)" font-size="14">${s}</text>`;
+    const map =
+      `<svg x="${m}" y="${top}" width="${f(w)}" height="${f(h)}"><rect width="100%" height="100%" fill="transparent"/>${o}</svg><rect x="${m}" y="${top}" width="${f(w)}" height="${f(h)}" fill="none" stroke="var(--soft)"/>` +
+      text(m - 6, top + 10, '0', 'end') +
+      text(m - 6, top + h / 2 + 5, 'θ', 'end') +
+      text(m - 6, top + h, 'π', 'end') +
+      text(m, top + h + 18, '0') +
+      text(m + w / 2, top + h + 18, 'φ') +
+      text(m + w, top + h + 18, '2π');
+    // 曲面：s=1 為球面，s→0 為平面
+    const s = Math.max(st.s, 1e-3),
+      // 讓整個曲面剛好放進圖中
+      r = Math.min(118, 145 / (s < 0.5 ? Math.sin(PI * s) / s : 1 / s)),
+      el = 0.38 * st.s,
+      mid = PI + (st.lon - PI) * st.s;
+    const X = ([t, a], cut) => {
+      const b = PI / 2 - t,
+        l = a - mid - (cut ?? 0),
+        W = 1 - s * s * (1 - Math.cos(b));
+      return [
+        (W / s) * Math.sin(s * l),
+        (W / s) * Math.cos(s * l) - 1 / s + 1,
+        (1 - s) * b + s * Math.sin(b),
+      ];
+    };
+    const pr = (v) => [
+      150 + r * v[0],
+      150 - r * (Math.cos(el) * v[2] - Math.sin(el) * (v[1] - (1 - st.s))),
+    ];
+    // 面向觀看者的是外側；朝外的法向量是兩個偏導數的外積
+    const front = (q, cut) => {
+      const e = 1e-3,
+        A = X(q, cut),
+        B = X([q[0] - e, q[1]], cut).map((n, i) => n - A[i]),
+        C = X([q[0], q[1] + e], cut).map((n, i) => n - A[i]);
+      // 北 × 東 指向外側（x 向右、y 朝觀看者、z 向上）
+      const n = [B[1] * C[2] - B[2] * C[1], B[2] * C[0] - B[0] * C[2], B[0] * C[1] - B[1] * C[0]];
+      return Math.cos(el) * n[1] + Math.sin(el) * n[2] >= 0;
+    };
+    const turn = (a) => 2 * PI * Math.round((a - mid) / (2 * PI));
+    const run = (q, c, k, dim = 0.3) => {
+      const out = ['', ''];
+      let was = null,
+        cut0 = null;
+      for (const a of q) {
+        const cut = turn(a[1]),
+          z = front(a, cut) ? 0 : 1,
+          P = pr(X(a, cut)).map(f);
+        // 換面時讓兩段共用這一點；跨過接縫時斷開（球面上接縫的兩側是同一點）
+        if (was !== null && was !== z && (cut === cut0 || st.s > 0.99)) out[was] += 'L' + P;
+        out[z] += (was === z && (cut === cut0 || st.s > 0.99) ? 'L' : 'M') + P;
+        was = z;
+        cut0 = cut;
+      }
+      return (out[1] && line(out[1], c, k, `opacity="${dim}"`)) + (out[0] && line(out[0], c, k));
+    };
+    const shape = (p, c, op) =>
+      man(p)
+        .map((q) => {
+          const cut = turn(p[1]),
+            d = join(
+              q.map((a) => pr(X(a, cut))),
+              'Z',
+            );
+          return `<path d="${d}" fill="var(--${c})" opacity="${front(p, cut) ? op : op * 0.3}"/>`;
+        })
+        .join('');
+    let b = '';
+    for (let i = 0; i < 12; i++)
+      b += run(
+        range(0.001, PI, PI / 48).map((t) => [t, (i * PI) / 6]),
+        'line',
+        1,
+        0.45,
+      );
+    for (let i = 1; i < 6; i++)
+      b += run(
+        range(-PI + 0.001, PI, PI / 48).map((a) => [(i * PI) / 6, mid + a]),
+        'line',
+        1,
+        0.45,
+      );
+    if (st.mode === 'walk') {
+      for (const p of ghosts) b += shape(p, 'ink', 0.22);
+      b += shape(st.p, 'blue', 1);
+    } else {
+      b += run(red, 'red', 3) + run(st.path, 'blue', 3);
+      for (const q of [st.path[0], st.path.at(-1)]) {
+        const [x, y] = pr(X(q, turn(q[1])));
+        b += `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="var(--ink)" opacity="${front(q, turn(q[1])) ? 1 : 0.3}"/>`;
+      }
+    }
+    // 數值
+    const n = (x) => x.toFixed(2);
+    let read;
+    if (st.mode === 'walk') {
+      const arm = range(-0.28, 0.28, 0.04).map((x) => globe.exp(st.p, [x, 0]));
+      read = [
+        ['小人的位置', `θ = ${n(st.p[0])}`],
+        ['分量 g<sub>22</sub> = sin²θ', n(Math.sin(st.p[0]) ** 2)],
+        ['兩手的 φ 座標差', n(arm.at(-1)[1] - arm[0][1])],
+        ['兩手的距離（用 g 量）', n(globe.lengths(arm)[0])],
+      ];
+      read = read.map(([a, c]) => `<tr><th>${a}</th><td>${c}</td></tr>`).join('');
+    } else {
+      const A = globe.lengths(st.path),
+        B = globe.lengths(red);
+      read = `<tr><th></th><td>在圖上量</td><td>用 g 量</td></tr><tr><th style="color:var(--blue)">畫出的路徑</th><td>${n(A[1])}</td><td>${n(A[0])}</td></tr><tr><th style="color:var(--red)">最短路徑</th><td>${n(B[1])}</td><td>${n(B[0])}</td></tr>`;
+    }
+    return { map, ball: b, read: `<tbody>${read}</tbody>`, size: [w + m + 14, h + top + 24] };
+  },
+  html() {
+    const d = globe.draw(globe.start()),
+      [W, H] = d.size.map((n) => n.toFixed(0));
+    return `<div class="globe"><div class="seg" role="group" aria-label="操作方式"><button type="button" data-mode="walk" aria-pressed="true">移動小人</button><button type="button" data-mode="path" aria-pressed="false">畫路徑</button></div><div class="metric"><svg class="plan" tabindex="0" role="img" aria-label="球座標的座標平面，可拖曳" viewBox="0 0 ${W} ${H}" style="max-width:${W}px">${d.map}</svg><svg class="ball" role="img" aria-label="捲成球面的座標平面，可左右拖曳旋轉" viewBox="0 0 300 300" style="max-width:300px">${d.ball}</svg></div><label><span>攤平</span><span>球面</span></label><input type="range" min="0" max="1" step="0.01" value="1" aria-label="從攤平到球面"><table>${d.read}</table></div>`;
+  },
+  init(box) {
+    const st = globe.start(),
+      $ = (s) => box.querySelector(s),
+      map = $('.plan'),
+      ball = $('.ball'),
+      clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const draw = () => {
+      const d = globe.draw(st);
+      map.innerHTML = d.map;
+      ball.innerHTML = d.ball;
+      $('table').innerHTML = d.read;
+      for (const b of box.querySelectorAll('[data-mode]'))
+        b.setAttribute('aria-pressed', b.dataset.mode === st.mode);
+    };
+    const walk = (t, a) => {
+      st.p = [clamp(t, ...globe.lim), clamp(a, 0, 2 * PI)];
+      st.lon = st.p[1];
+      draw();
+    };
+    const where = (e) => {
+      const r = map.getBoundingClientRect(),
+        k = map.viewBox.baseVal.width / r.width;
+      return [
+        clamp(((e.clientY - r.top) * k - 8) / 62, 0.02, PI - 0.02),
+        clamp(((e.clientX - r.left) * k - 30) / 62, 0, 2 * PI),
+      ];
+    };
+    const middle = () => {
+      const q = globe.shortest(st.path[0], st.path.at(-1));
+      st.lon = q[q.length >> 1][1];
+    };
+    for (const b of box.querySelectorAll('[data-mode]'))
+      b.addEventListener('click', () => {
+        st.mode = b.dataset.mode;
+        st.mode === 'walk' ? (st.lon = st.p[1]) : middle();
+        draw();
+      });
+    $('input').addEventListener('input', (e) => {
+      st.s = +e.target.value;
+      draw();
+    });
+    let on = false,
+      old = null;
+    map.addEventListener('pointerdown', (e) => {
+      on = true;
+      map.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      if (st.mode === 'walk') return walk(...where(e));
+      old = st.path;
+      st.path = [where(e)];
+      draw();
+    });
+    map.addEventListener('pointermove', (e) => {
+      if (!on) return;
+      const q = where(e);
+      if (st.mode === 'walk') return walk(...q);
+      const z = st.path.at(-1);
+      if (Math.hypot(q[0] - z[0], q[1] - z[1]) < 0.03) return;
+      st.path.push(q);
+      draw();
+    });
+    for (const n of ['pointerup', 'pointercancel'])
+      map.addEventListener(n, () => {
+        if (!on) return;
+        on = false;
+        if (st.mode === 'walk') return;
+        if (st.path.length < 2) st.path = old; // 只點一下不算畫路徑
+        middle();
+        draw();
+      });
+    map.addEventListener('keydown', (e) => {
+      const d = {
+        ArrowLeft: [0, -0.1],
+        ArrowRight: [0, 0.1],
+        ArrowUp: [-0.1, 0],
+        ArrowDown: [0.1, 0],
+      }[e.key];
+      if (!d || st.mode !== 'walk') return;
+      e.preventDefault();
+      walk(st.p[0] + d[0], st.p[1] + d[1]);
+    });
+    let x0 = null;
+    ball.addEventListener('pointerdown', (e) => {
+      x0 = e.clientX;
+      ball.setPointerCapture(e.pointerId);
+    });
+    ball.addEventListener('pointermove', (e) => {
+      if (x0 === null) return;
+      st.lon -= (e.clientX - x0) / 100;
+      x0 = e.clientX;
+      draw();
+    });
+    for (const n of ['pointerup', 'pointercancel']) ball.addEventListener(n, () => (x0 = null));
+  },
+};
 (window.CHAPTERS ??= {}).dg = {
   html: String.raw`
 <section><h1>微分幾何</h1>
@@ -521,12 +829,14 @@ const metricDrag = (box) => {
 <div class="def" id="dg-def-metric" data-toc="定義 {#}　度規"><p><b>定義 {#}（度規）</b>　設 \(M\) 為 \(n\) 維<span data-dep="+">光滑流形</span>。\(M\) 上的<b>度規</b>（metric）定義為 \((0,2)\)-<a href="#dg-def-tensor-field" data-dep="~">張量場</a> \(g\)，使得對每一點 \(p\in M\)，雙線性形式 \(g_p:T_pM\times T_pM\to\mathbb R\) 滿足下列兩個條件。</p><ol>
 <li>對稱：對所有 \({\mathbf v},{\mathbf w}\in T_pM\)，\(g_p({\mathbf v},{\mathbf w})=g_p({\mathbf w},{\mathbf v})\)。</li>
 <li>非退化：設 \({\mathbf v}\in T_pM\)。若對所有 \({\mathbf w}\in T_pM\)，\(g_p({\mathbf v},{\mathbf w})=0\)，則 \({\mathbf v}=0\)。</li></ol><p>\(g\) 在<a href="#dg-sym-chart" data-dep="-">座標卡</a> \((U,(x^1,\dots,x^n))\) 中的分量為 \(g_{ij}:U\to\mathbb R,\ g_{ij}(p)=g_p\!\left(\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p,\frac{\boldsymbol\partial}{\boldsymbol\partial x^j}\big|_p\right)\)。</p></div>
-<div class="ex" id="dg-ex-metric" data-toc="例 {#}　各種流形上的度規" data-sym="\(M\) 為光滑流形；\(n\) 為 \(M\) 的維數；\(x^1,\dots,x^n\) 為該項座標卡的座標函數"><p><b>例 {#}（各種流形上的度規）</b>　以下各項的 \(g\) 都是光滑流形 \(M\) 上的<a href="#dg-def-metric">度規</a>，其中 \(p\in M\)，\({\mathbf v},{\mathbf w}\in T_pM\)。在<a href="#dg-sym-chart">座標卡</a> \((U,(x^1,\dots,x^n))\) 中，\(v^i\) 與 \(w^i\) 是滿足 \({\mathbf v}=\sum_{i=1}^nv^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 與 \({\mathbf w}=\sum_{i=1}^nw^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 的實數，\((g_{ij})\) 是 \(g\) 的分量排成的矩陣。</p><p>每一項都附一張座標平面的圖。綠色箭頭是一個向量 \({\mathbf v}\in T_pM\)，從點 \(p\) 出發，位移是 \(0.7\,(v^1,v^2)\)。拖曳箭頭的末端會改變 \({\mathbf v}\) 的方向，拖曳 \(p\) 會移到其他點。</p>
+<div class="ex" id="dg-ex-metric" data-toc="例 {#}　各種流形上的度規" data-sym="\(M\) 為光滑流形；\(n\) 為 \(M\) 的維數；\(x^1,\dots,x^n\) 為該項座標卡的座標函數"><p><b>例 {#}（各種流形上的度規）</b>　以下各項的 \(g\) 都是光滑流形 \(M\) 上的<a href="#dg-def-metric">度規</a>，其中 \(p\in M\)，\({\mathbf v},{\mathbf w}\in T_pM\)。在<a href="#dg-sym-chart">座標卡</a> \((U,(x^1,\dots,x^n))\) 中，\(v^i\) 與 \(w^i\) 是滿足 \({\mathbf v}=\sum_{i=1}^nv^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 與 \({\mathbf w}=\sum_{i=1}^nw^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 的實數，\((g_{ij})\) 是 \(g\) 的分量排成的矩陣。</p><p>球面的圖在該項說明。其他各項都附一張座標平面的圖。綠色箭頭是一個向量 \({\mathbf v}\in T_pM\)，從點 \(p\) 出發，位移是 \(0.7\,(v^1,v^2)\)。拖曳箭頭的末端會改變 \({\mathbf v}\) 的方向，拖曳 \(p\) 會移到其他點。</p>
 <p>藍色曲線由滿足 \(g_p({\mathbf v},{\mathbf v})=1\) 的所有 \({\mathbf v}\) 的末端組成。在歐氏空間中，\(g_p({\mathbf v},{\mathbf v})\) 是 \({\mathbf v}\) 的長度的平方，所以藍色曲線由長度為 \(1\) 的所有向量的末端組成，形狀是圓。藍色曲線在某個方向上離 \(p\) 越近，在該方向上畫得一樣長的箭頭的 \(g_p({\mathbf v},{\mathbf v})\) 就越大。</p>
 <p>紅色曲線由滿足 \(g_p({\mathbf v},{\mathbf v})=-1\) 的所有 \({\mathbf v}\) 的末端組成，虛線由滿足 \(g_p({\mathbf v},{\mathbf v})=0\) 的所有 \({\mathbf v}\) 的末端組成。無界的曲線只畫出一段。較淡的曲線是在其他點畫出的同樣曲線。</p><ul>
 <li>歐氏空間：\(M=\mathbb R^n\)，\((x^1,\dots,x^n)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=\sum_{i=1}^nv^iw^i, \] \[ (g_{ij})=\begin{pmatrix}1&0&\cdots&0\\0&1&\cdots&0\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&1\end{pmatrix} \]<p>圖中 \(n=2\)。</p>${metricBox('euclid')}</li>
 <li>極座標下的歐氏平面：\(M=\mathbb R^2\)，\(g\) 與前一項 \(n=2\) 時相同。在極座標 \((x^1,x^2)=(r,\varphi)\)、\(r>0\)、\(0\lt\varphi\lt2\pi\) 中， \[ (g_{ij})=\begin{pmatrix}1&0\\0&r^2\end{pmatrix} \]<p>第二張圖把同一個 \({\mathbf v}\) 與同樣的曲線畫在標準座標中，藍色曲線都成為同樣大小的圓。</p>${metricBox('polar')}</li>
-<li>半徑 \(R>0\) 的球面：\(M=\{{\mathbf x}\in\mathbb R^3:|{\mathbf x}|=R\}\)，\(g_p({\mathbf v},{\mathbf w})\) 是 \({\mathbf v},{\mathbf w}\in T_pM\subset\mathbb R^3\) 的歐氏內積。在球座標 \((x^1,x^2)=(\theta,\varphi)\)、\(0\lt\theta\lt\pi\)、\(0\lt\varphi\lt2\pi\) 中， \[ (g_{ij})=\begin{pmatrix}R^2&0\\0&R^2\sin^2\theta\end{pmatrix} \]<p>圖中 \(R=1\)。第二張圖是 \(\mathbb R^3\) 中的球面，同一個 \({\mathbf v}\) 與同樣的曲線畫在切平面上，藍色曲線都成為同樣大小的圓。</p>${metricBox('sphere')}</li>
+<li>半徑 \(R>0\) 的球面：\(M=\{{\mathbf x}\in\mathbb R^3:|{\mathbf x}|=R\}\)，\(g_p({\mathbf v},{\mathbf w})\) 是 \({\mathbf v},{\mathbf w}\in T_pM\subset\mathbb R^3\) 的歐氏內積。在球座標 \((x^1,x^2)=(\theta,\varphi)\)、\(0\lt\theta\lt\pi\)、\(0\lt\varphi\lt2\pi\) 中， \[ (g_{ij})=\begin{pmatrix}R^2&0\\0&R^2\sin^2\theta\end{pmatrix} \]<p>圖中 \(R=1\)。第一張圖是球座標的座標平面，橫軸是 \(\varphi\)，縱軸是 \(\theta\)。第二張圖是 \(\mathbb R^3\) 中的球面，用滑桿可以把它攤平成座標平面。</p>
+<p>「移動小人」：在座標平面上拖曳小人。小人在球面上的大小固定，在座標平面上靠近 \(\theta=0\) 或 \(\theta=\pi\) 時會變寬，因為沿 \(\varphi\) 方向的長度是 \(\varphi\) 座標差的 \(\sin\theta\) 倍。</p>
+<p>「畫路徑」：在座標平面上拖曳，畫出一條路徑 \(\gamma:[0,1]\to M\)。用 \(g\) 量的長度是 \(\int_0^1\sqrt{g_{\gamma(t)}({\boldsymbol\gamma}'(t),{\boldsymbol\gamma}'(t))}\,dt\)。紅色是球面上連接同樣兩端的最短路徑，在座標平面上通常不是直線。</p>${globe.html()}</li>
 <li>函數圖形：\(f\in C^\infty(\mathbb R^2)\)，\(M=\{(a,b,f(a,b)):a,b\in\mathbb R\}\)，\(g_p({\mathbf v},{\mathbf w})\) 是 \({\mathbf v},{\mathbf w}\in T_pM\subset\mathbb R^3\) 的歐氏內積。在座標 \((x^1,x^2)=(a,b)\) 中， \[ (g_{ij})=\begin{pmatrix}1+\left(\frac{\partial f}{\partial x^1}\right)^2&\frac{\partial f}{\partial x^1}\frac{\partial f}{\partial x^2}\\\frac{\partial f}{\partial x^1}\frac{\partial f}{\partial x^2}&1+\left(\frac{\partial f}{\partial x^2}\right)^2\end{pmatrix}, \] \[ \det(g_{ij})=1+\left(\frac{\partial f}{\partial x^1}\right)^2+\left(\frac{\partial f}{\partial x^2}\right)^2 \]<p>圖中 \(f(a,b)=2e^{-(a^2+b^2)/2}\)。第二張圖是 \(\mathbb R^3\) 中的 \(M\)，同一個 \({\mathbf v}\) 與同樣的曲線畫在切平面上，藍色曲線都成為同樣大小的圓。</p>${metricBox('graph')}</li>
 <li>上半平面：\(M=\{(x^1,x^2)\in\mathbb R^2:x^2>0\}\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=\frac{v^1w^1+v^2w^2}{x^2(p)^2}, \] \[ (g_{ij})=\begin{pmatrix}\frac1{(x^2)^2}&0\\0&\frac1{(x^2)^2}\end{pmatrix} \]${metricBox('half')}</li>
 <li>對角線上有負數的度規：\(M=\mathbb R^2\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=-v^1w^1+v^2w^2, \] \[ (g_{ij})=\begin{pmatrix}-1&0\\0&1\end{pmatrix} \]${metricBox('minus')}</li>
@@ -729,7 +1039,8 @@ const metricDrag = (box) => {
 `,
 
   init(root) {
-    root.querySelectorAll('.metric').forEach(metricDrag);
+    root.querySelectorAll('.metric[data-metric]').forEach(metricDrag);
+    root.querySelectorAll('.globe').forEach(globe.init);
     this.ro?.disconnect();
     if (!root.querySelector('#sp')) return;
     const $ = (i) => root.querySelector('#' + i),

@@ -335,6 +335,22 @@ section[id$='related'] ul {
   flex: 1 1 260px;
   min-width: 0;
 }
+.globe .plan {
+  flex: 2 1 320px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.globe .ball {
+  flex: 1 1 220px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.globe {
+  margin: 12px 0 22px;
+}
+.globe .metric {
+  margin-bottom: 4px;
+}
 .metric .h {
   cursor: grab;
   touch-action: none;
