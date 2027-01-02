@@ -69,7 +69,8 @@
       `<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...DOC[n.id].querySelectorAll('section[id]:not([id$=refs])')].map((s) => (s.matches('.part') ? `<li class="part">${title(s)}</li>` : `<li><a href="#${s.id}">${title(s)}</a></li>`)).join('')}</ul></section>`,
   ).join('');
   tex($('subjects'));
-  $('nav').innerHTML = NOTES.map((n) => `<a href="#${n.id}">${n.name}</a>`).join('');
+  $('nav').innerHTML =
+    NOTES.map((n) => `<a href="#${n.id}">${n.name}</a>`).join('') + '<a href="#terms">名詞</a>';
   // 每章最後的「與其他筆記的關聯」：掃描所有筆記的站內連結，自動列出引用本章與本章引用的其他筆記。
   function related(id, key) {
     const row = (title, groups) => {
@@ -246,13 +247,18 @@
       turn
     );
   }
+  // graph：名詞關係頁（js/graph.js），第一次打開時才建立。
+  let graph = null,
+    onTerms = false;
   let open = null,
     page = null;
   function route() {
     const h = decodeURIComponent(location.hash.slice(1)),
       id = noteOf(h)?.id,
       key = id && pageOf(h);
-    $('home').hidden = !!id;
+    const terms = /^terms(?:\/|$)/.test(h);
+    $('home').hidden = !!id || terms;
+    $('terms').hidden = !terms;
     $('chapter').hidden = !id;
     if (id && page !== key) {
       open = id;
@@ -266,12 +272,26 @@
       fold();
     }
     toc.hidden = !id;
+    if (terms) {
+      graph ??= window.TERMS_PAGE($('terms'), {
+        DOC,
+        Y: window.SYMBOLS,
+        tex,
+        num: (x) => NUM[x]?.full || '',
+        note: (x) => NOTES.find((n) => n.id === x).name,
+      });
+      graph.show(h.slice(6));
+    }
     document.title =
-      (id ? $('chapter').querySelector('h1').textContent + '｜' : '') + '數學與物理筆記';
+      (id ? $('chapter').querySelector('h1').textContent + '｜' : terms ? '名詞的依賴關係｜' : '') +
+      '數學與物理筆記';
     for (const a of $('nav').children)
-      a.getAttribute('href') === '#' + id
+      a.getAttribute('href') === '#' + (terms ? 'terms' : id)
         ? a.setAttribute('aria-current', 'page')
         : a.removeAttribute('aria-current');
+    const stay = terms && onTerms; // 在關係圖裡換名詞時不捲動
+    onTerms = terms;
+    if (stay) return;
     const t = h && h !== 'home' && h !== key && $(h);
     t ? t.scrollIntoView() : scrollTo(0, 0);
     mark();

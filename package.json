@@ -2,7 +2,8 @@
   "private": true,
   "scripts": {
     "format": "prettier --write .",
-    "lint": "prettier --check . && eslint ."
+    "lint": "prettier --check . && eslint .",
+    "terms": "node tools/terms.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

@@ -19,4 +19,8 @@ export default [
       'no-control-regex': 'off',
     },
   },
+  {
+    files: ['tools/**/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } },
+  },
 ];

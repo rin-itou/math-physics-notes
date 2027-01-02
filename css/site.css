@@ -670,3 +670,147 @@ h2 small {
 #chapter .katex-html .sy {
   pointer-events: auto;
 }
+
+/* 名詞關係圖：實線是要先給定的，虛線是只用到概念的 */
+.find {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.find label {
+  display: block;
+  flex: none;
+  font-weight: 700;
+}
+.find input {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 4px 12px;
+  width: min(320px, 100%);
+}
+.kinds {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.kinds label {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.kinds input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.kinds svg {
+  flex: none;
+  width: 44px;
+  height: 12px;
+}
+.e {
+  fill: none;
+  stroke-width: 1.6;
+}
+.e.give {
+  stroke: var(--blue);
+}
+.e.use {
+  stroke: var(--red);
+  stroke-dasharray: 5 4;
+}
+.h.give {
+  fill: var(--blue);
+}
+.h.use {
+  fill: var(--red);
+}
+.map {
+  overflow: auto;
+  max-height: min(76vh, 820px);
+  border: 1px solid var(--line);
+  margin: 0 0 8px;
+  overscroll-behavior: contain;
+}
+.map svg {
+  display: block;
+  margin: auto;
+}
+.map text {
+  font-size: 14px;
+  fill: var(--strong);
+}
+.map .n {
+  text-decoration: none;
+}
+.map rect {
+  fill: var(--bg);
+  stroke: var(--line);
+}
+.map .dg rect {
+  fill: var(--sun2);
+}
+.map .base rect {
+  fill: var(--bg);
+  stroke: var(--soft);
+  stroke-dasharray: 3 3;
+}
+.map .n:hover rect {
+  stroke: var(--ink);
+}
+.map .cur rect {
+  fill: var(--strong);
+  stroke: var(--strong);
+}
+.map .cur text {
+  fill: var(--bg);
+  font-weight: 900;
+}
+.map .n:focus-visible {
+  outline: none;
+}
+.map .n:focus-visible rect {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+.map .many:not(.dim) .edge {
+  opacity: 0.4;
+}
+.map .dim .edge:not(.on) {
+  opacity: 0.07;
+}
+.map .dim .n:not(.on) {
+  opacity: 0.3;
+}
+.map .dim .edge.on .e {
+  stroke-width: 2;
+}
+.term h2 {
+  margin-top: 28px;
+}
+.term dl {
+  margin: 0 0 20px;
+}
+.term dt {
+  font-weight: 900;
+  color: var(--strong);
+}
+.term dd {
+  margin: 0 0 10px;
+}
+.term a {
+  text-decoration: none;
+}
+.term a:hover {
+  text-decoration: underline;
+}
