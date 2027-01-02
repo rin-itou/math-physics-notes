@@ -23,9 +23,9 @@ const kerrOrbit=(a,kind)=>{
   // R(r) 與 Θ(θ) 的導數；用二階方程式就不必處理轉向點的正負號
   const K=(L-a*E)**2+Q,f=([r,v,t,w])=>{const P=E*(r*r+a*a)-a*L,s=Math.sin(t),c=Math.cos(t),s2=s*s,b=a*a*(1-E*E);
     return[v,2*E*r*P-(r-1)*(r*r+K)-r*D(r),w,c*s*b+(s2>1e-12?L*L*c/(s2*s):0),L===0?a*P/D(r)-a*E:a*P/D(r)-a*E+L/s2]};
-  const run=(dir,stop)=>{let y=[r,0,th,dir*Math.sqrt(Math.max(0,Q-Math.cos(th)**2*(a*a*(1-E*E)+(L?L*L/Math.sin(th)**2:0)))),0],o=[[y[0],y[2],y[4]]];
-    for(let i=0;i<6000;i++){const h=dir*(kind==='fall'?.01:kind==='fly'?.015:.05)/Math.max(1,Math.sqrt(Math.abs(f(y)[4]))) / Math.max(1,Math.sqrt(y[0]/1.5)),A=f(y),q=(u,m)=>y.map((x,j)=>x+m*u[j]),B=f(q(A,h/2)),C=f(q(B,h/2)),G=f(q(C,h));y=y.map((x,j)=>x+h/6*(A[j]+2*B[j]+2*C[j]+G[j]));if(!(y[0]>rp*1.0005))break;o.push([y[0],y[2],y[4]]);if(stop(y))break}return o};
-  const path=kind==='fly'?[...run(-1,y=>y[0]>26).reverse(),...run(1,y=>y[0]>26).slice(1)]:run(1,y=>len&&Math.abs(y[4])>2*Math.PI*len);
+  const run=(dir,stop)=>{let y=[r,0,th,Math.sqrt(Math.max(0,Q-Math.cos(th)**2*(a*a*(1-E*E)+(L?L*L/Math.sin(th)**2:0)))),0],o=[[y[0],y[2],y[4]]];
+    for(let i=0;i<6000;i++){const v=Math.abs(f(y)[4]),h=dir*Math.min((kind==='fall'?.01:kind==='fly'?.015:.05)/Math.max(1,Math.sqrt(v))/Math.max(1,Math.sqrt(y[0]/1.5)),.06/v),A=f(y),q=(u,m)=>y.map((x,j)=>x+m*u[j]),B=f(q(A,h/2)),C=f(q(B,h/2)),G=f(q(C,h));y=y.map((x,j)=>x+h/6*(A[j]+2*B[j]+2*C[j]+G[j]));if(!(y[0]>rp*1.0005))break;o.push([y[0],y[2],y[4]]);if(stop(y))break}return o};
+  const path=kind==='fly'?[...run(-1,y=>y[0]>26).reverse(),...run(1,y=>y[0]>26).slice(1)].map(([r,t,f])=>[r,t,f-2]):run(1,y=>len&&Math.abs(y[4])>2*Math.PI*len);
   return{path,E,L,Q,rp}};
 (window.CHAPTERS??={}).gr={
 html:String.raw`
