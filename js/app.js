@@ -5,6 +5,27 @@ const NOTES=[
  {id:'dg',name:'微分幾何',en:'Differential geometry'},
  {id:'gr',name:'廣義相對論',en:'General relativity'}];
 const CH=window.CHAPTERS||{};
+// 自動編號：原始檔不寫編號。節的標題、data-toc 與段落標題裡的 {#} 依出現順序換成編號；
+// 連結文字裡的 {##} 換成目標的種類與編號（例如「命題 3.9」），{#} 只換成編號。
+const NUM={},PAGES=NOTES.map(n=>{const d=document.createElement('div');d.innerHTML=CH[n.id].html;return[n.id,d]});
+for(const[,d]of PAGES){
+  let sec=0,item=0,axiom=0;
+  for(const e of d.querySelectorAll('section,[data-toc]')){
+    const head=e.matches('section')?e.querySelector('h2'):e.querySelector('b'),toc=e.dataset.toc;
+    if(toc?.includes('{#}')){
+      const kind=toc.split(' ')[0],no=kind==='公理'?`${++axiom}`:`${sec}.${++item}`;
+      NUM[e.id]={no,full:kind+' '+no};e.dataset.toc=toc.replace('{#}',no);head.innerHTML=head.innerHTML.replace('{#}',no);
+    }else if(!toc&&head?.innerHTML.includes('{#}')){sec++;item=0;NUM[e.id]={no:`${sec}`,full:`第 ${sec} 節`};head.innerHTML=head.innerHTML.replace('{#}',sec)}
+  }
+}
+for(const[id,d]of PAGES){
+  for(const a of d.querySelectorAll('a[href^="#"]'))if(/\{##?\}/.test(a.innerHTML)){
+    const h=a.getAttribute('href').slice(1),t=PAGES.find(([k])=>h.startsWith(k+'-'))?.[1].querySelector('#'+CSS.escape(h)),x=NUM[h]||NUM[t?.closest('[data-toc]')?.id];
+    if(!x)console.error('連結的目標沒有編號：#'+h);
+    a.innerHTML=a.innerHTML.replace('{##}',x?.full??'？').replace('{#}',x?.no??'？');
+  }
+  CH[id].html=d.innerHTML;
+}
 const tex=el=>window.renderMathInElement?.(el,{throwOnError:false,delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});
 $('subjects').innerHTML=NOTES.map(n=>{
   const d=document.createElement('div');d.innerHTML=CH[n.id].html;
