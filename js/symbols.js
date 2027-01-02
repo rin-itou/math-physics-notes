@@ -91,7 +91,7 @@ window.SYMBOLS = (() => {
     const arg = ([a, b]) => '{' + walk(strip(s.slice(a, b)), f) + '}';
     while (i < s.length) {
       const raw =
-        /^(?:\\(?:begin|end)\{[a-z*]+\}|\\text\{[^{}]*\}|\\\\\[[^\]]*\]|\\(?:left|right|[bB]igg?[lr]?)\s*(?:\\[A-Za-z]+|\\?[^]))/.exec(
+        /^(?:\\(?:begin|end)\{[a-z*]+\}|\\text\{[^{}]*\}|\\\\\[[^\]]*\]|\\(?:left|right|[bB]igg?[lr]?)(?![A-Za-z])\s*(?:\\[A-Za-z]+|\\?[^]))/.exec(
           s.slice(i),
         );
       if (raw) {

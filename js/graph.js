@@ -22,6 +22,7 @@ window.TERMS = (DOC) => {
   };
   // 沒有在筆記中定義、直接使用的名詞。
   const BASE = {
+    la: ['模'],
     dg: ['光滑流形', '子流形', '光滑曲線', '向量場', '座標卡'],
     gr: ['物體', '物質', '時鐘', '星體'],
   };
@@ -466,6 +467,7 @@ window.TERMS_PAGE = (root, { DOC, tex, num, note }) => {
     seg.innerHTML =
       (cur ? b('mode', 'near', '直接相關') + b('mode', 'up', '所有前提') : '') +
       b('note', 'all', '全部名詞') +
+      b('note', 'la', '線性代數') +
       b('note', 'dg', '微分幾何') +
       b('note', 'gr', '廣義相對論') +
       (cur && S.mode === 'near'

@@ -3,6 +3,7 @@
   // 每份筆記的內容寫在 chapters/<id>.js，在 index.html 載入，並在這裡加一行。每個 <section id> 是一章，各自一頁；
   // <section class="part"> 是篇名，章內的 <h3 id> 是小節。第一個沒有 id 的 section 放在筆記的首頁，後面接自動產生的章節列表。
   const NOTES = [
+    { id: 'la', name: '線性代數', en: 'Linear algebra' },
     { id: 'dg', name: '微分幾何', en: 'Differential geometry' },
     { id: 'gr', name: '廣義相對論', en: 'General relativity' },
   ];
@@ -47,6 +48,13 @@
       }
   }
   const DOC = Object.fromEntries(PAGES);
+  // 搬到別處的段落：舊網址對應到新的位置。
+  const MOVED = {
+    'dg-tensor-1': 'la-tensor',
+    'dg-def-tensor': 'la-def-tensor',
+    'dg-tensor-examples': 'la-tensor-examples',
+    'dg-ex-det': 'la-ex-det',
+  };
   const noteOf = (h) => NOTES.find((n) => h === n.id || h.startsWith(n.id + '-'));
   const at = (h) => {
     const n = noteOf(h);
@@ -253,7 +261,9 @@
   let open = null,
     page = null;
   function route() {
-    const h = decodeURIComponent(location.hash.slice(1)),
+    const raw = decodeURIComponent(location.hash.slice(1));
+    if (MOVED[raw]) history.replaceState(history.state, '', '#' + MOVED[raw]);
+    const h = MOVED[raw] || raw,
       id = noteOf(h)?.id,
       key = id && pageOf(h);
     const terms = /^terms(?:\/|$)/.test(h);
@@ -448,7 +458,8 @@
     if (x.nuc === '\\mathfrak{X}') return { key: '#dg-sym-fields' };
     if (x.nuc === '\\boldsymbol{\\partial}' || x.nuc === '\\partial')
       return { key: '#dg-sym-chart' };
-    if (x.nuc === '\\delta' && /^[a-l]/.test(x.sub)) return { key: '#dg-sym-delta' };
+    if (x.nuc === '\\delta' && /^[a-l]/.test(x.sub))
+      return { key: note === 'la' ? '#la-sym-delta' : '#dg-sym-delta' };
     if (note === 'gr' && !x.sub && (x.nuc === 'c' || x.nuc === 'G'))
       return { key: '#gr-sym-' + x.nuc };
     if (note === 'gr' && x.nuc === '\\mu' && x.sub === '0') return { key: '#gr-sym-mu0' };
