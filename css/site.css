@@ -323,6 +323,22 @@ section[id$='related'] ul {
   margin: 0 auto 10px;
   border: 1px solid var(--line);
 }
+.metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin: 12px 0 22px;
+}
+.metric > svg {
+  display: block;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.metric .h {
+  cursor: grab;
+  touch-action: none;
+}
 @media (min-width: 900px) {
   body {
     font-size: 18px;

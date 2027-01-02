@@ -83,6 +83,347 @@ const geodesicFig = () => {
   }
   return `<svg viewBox="0 0 340 340" role="img" aria-label="球面上的赤道、緯圈，以及緯圈切向量場沿緯圈的共變導數">${o}</svg>`;
 };
+// 度規例題的圖：座標平面上各點的 {v : g_p(v,v)=±1 或 0}。點 p 可以拖曳，html 先畫好初始狀態，init 再接上拖曳。
+// x、y：座標範圍；lim：p 的範圍；at：淺色曲線的位置；g：p ↦ [g11, g12, g22]；X：到 R³（或平面）的嵌入
+const PI = Math.PI,
+  range = (a, b, d) => Array.from({ length: Math.round((b - a) / d) + 1 }, (_, i) => a + i * d),
+  grid = (xs, ys) => xs.flatMap((x) => ys.map((y) => [x, y])),
+  UNIT5 = grid(range(-2, 2, 1), range(-2, 2, 1)),
+  plane = { x: [-2.5, 2.5], y: [-2.5, 2.5], u: 62, at: UNIT5, p: [1, 1] },
+  hill = (a, b) => 2 * Math.exp(-(a * a + b * b) / 2);
+const METRIC = {
+  euclid: { ...plane, g: () => [1, 0, 1], label: '歐氏平面' },
+  polar: {
+    x: [0, 4],
+    y: [0, 2 * PI],
+    lim: [0.2, 3.95, 0.02, 6.26],
+    u: 54,
+    at: grid(range(0.5, 3.5, 1), range(PI / 6, 2 * PI, PI / 3)),
+    p: [1.5, PI / 6],
+    g: (r) => [1, 0, r * r],
+    names: ['r', 'φ'],
+    X: (r, t) => [r * Math.cos(t), r * Math.sin(t), 0],
+    flat: 36,
+    lines: [range(1, 4, 1), range(0, 2 * PI - 0.1, PI / 6)],
+    label: '極座標下的歐氏平面',
+  },
+  sphere: {
+    x: [0, PI],
+    y: [0, 2 * PI],
+    lim: [0.12, PI - 0.12, 0.02, 6.26],
+    u: 54,
+    at: grid(range(PI / 6, (5 * PI) / 6, PI / 3), range(PI / 6, 2 * PI, PI / 3)),
+    p: [PI / 3, PI / 2],
+    g: (t) => [1, 0, Math.sin(t) ** 2],
+    names: ['θ', 'φ'],
+    X: (t, f) => [Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)],
+    ball: 120,
+    lines: [range(PI / 6, (5 * PI) / 6, PI / 6), range(0, 2 * PI - 0.1, PI / 6)],
+    label: '球面',
+  },
+  graph: {
+    ...plane,
+    g: (a, b) => {
+      const f = hill(a, b);
+      return [1 + a * a * f * f, a * b * f * f, 1 + b * b * f * f];
+    },
+    X: (a, b) => [a, b, hill(a, b) - 0.7],
+    scale: 41,
+    lines: [range(-2.5, 2.5, 0.5), range(-2.5, 2.5, 0.5)],
+    label: '函數圖形',
+  },
+  half: {
+    x: [-2.5, 2.5],
+    y: [0, 3.2],
+    lim: [-2.5, 2.5, 0.12, 3.2],
+    u: 62,
+    at: [0.25, 0.5, 1, 2].flatMap((y) => range(-2, 2, y).map((x) => [x, y])),
+    p: [0, 1],
+    g: (x, y) => [1 / (y * y), 0, 1 / (y * y)],
+    label: '上半平面',
+  },
+  minus: { ...plane, g: () => [-1, 0, 1], label: '對角線上有負數的度規' },
+  zero: { ...plane, g: () => [0, 1, 0], label: '對角線上都是零的度規' },
+  turn: {
+    ...plane,
+    g: (x) => [-Math.cos(x), Math.sin(x), Math.cos(x)],
+    label: '由矩陣值函數給出的度規',
+  },
+  rank1: { ...plane, g: () => [1, 0, 0], sym: 'A', label: '在每一點都退化的張量場' },
+  skew: { ...plane, at: [], p: [1, 0.5], sym: 'A', axes: ['w¹', 'w²'], label: '不對稱的張量場' },
+  line: {
+    ...plane,
+    at: [],
+    p: [1, 0],
+    sym: 'A',
+    axes: ['x¹', 'v¹'],
+    label: '只在一點退化的張量場',
+  },
+};
+const metricFig = (key, [px, py] = METRIC[key].p) => {
+  const F = METRIC[key],
+    u = F.u,
+    K = 0.35, // 向量的縮小倍數
+    [m, top, b] = [36, 20, 26],
+    w = (F.x[1] - F.x[0]) * u,
+    h = (F.y[1] - F.y[0]) * u,
+    f = (n) => n.toFixed(1),
+    sx = (x) => (x - F.x[0]) * u,
+    sy = (y) => (F.y[1] - y) * u,
+    line = (d, c, s, x = '') =>
+      `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`,
+    seg = (A, B) => `M${A.map(f)}L${B.map(f)}`,
+    text = (x, y, s, a = 'middle') =>
+      `<text x="${f(x)}" y="${f(y)}" text-anchor="${a}" fill="var(--ink)" font-size="14" font-style="${/[a-zφθ]/.test(s) ? 'italic' : 'normal'}">${s}</text>`,
+    arrow = (A, B) => {
+      const d = Math.atan2(B[1] - A[1], B[0] - A[0]),
+        l = Math.min(8, Math.hypot(B[0] - A[0], B[1] - A[1]) / 2);
+      return line(
+        seg(A, B) +
+          [2.6, -2.6]
+            .map((t) => seg(B, [B[0] + l * Math.cos(d + t), B[1] + l * Math.sin(d + t)]))
+            .join(''),
+        'ink',
+        2.2,
+      );
+    };
+  // 二次型 a v1² + 2b v1 v2 + c v2² = s 的點；正定時整條畫出，否則只畫長度不超過 cap 的部分
+  const curves = ([a, b, c], s, cap, N) => {
+    const out = [];
+    let q = [];
+    const far = a * c - b * b > 1e-9 ? Infinity : cap;
+    for (let i = 0; i <= N; i++) {
+      const t = (2 * PI * i) / N,
+        C = Math.cos(t),
+        S = Math.sin(t),
+        Q = (a * C * C + 2 * b * C * S + c * S * S) * s,
+        r = Q > 0 ? 1 / Math.sqrt(Q) : Infinity;
+      if (r < far) q.push([r * C, r * S]);
+      else if (q.length) q = (out.push(q), []);
+    }
+    if (q.length) out.push(q);
+    return out;
+  };
+  const nulls = ([a, b, c]) => {
+    const R = Math.hypot((a - c) / 2, b),
+      z = -(a + c) / 2 / R;
+    if (!(Math.abs(z) <= 1)) return [];
+    const o = Math.atan2(b, (a - c) / 2),
+      t = Math.acos(z);
+    return t % PI < 1e-6 || t > PI - 1e-6 ? [(o + t) / 2] : [(o + t) / 2, (o - t) / 2];
+  };
+  const shape = (G, pt, cap, N, main) => {
+    const d = (s) =>
+      curves(G, s, cap, N)
+        .map((q) => 'M' + q.map((v) => pt(v).map(f)).join('L'))
+        .join('');
+    const n = nulls(G)
+      .map((t) =>
+        seg(
+          pt([cap * Math.cos(t), cap * Math.sin(t)]),
+          pt([-cap * Math.cos(t), -cap * Math.sin(t)]),
+        ),
+      )
+      .join('');
+    const o = main ? '' : 'opacity=".4"',
+      [P, M] = [d(1), d(-1)];
+    return (
+      (n && line(n, 'soft', main ? 1.8 : 1, `stroke-dasharray="4 5" ${o}`)) +
+      (P && line(P, 'blue', main ? 3 : 1.4, o)) +
+      (M && line(M, 'red', main ? 3 : 1.4, o))
+    );
+  };
+  const at = (x, y) => (v) => [sx(x + K * v[0]), sy(y + K * v[1])];
+  let o = '',
+    info;
+  const P = [sx(px), sy(py)],
+    num = (n) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
+  const [N1, N2] = F.names ?? F.axes ?? ['x¹', 'x²'];
+  // 座標格線、刻度與軸的名稱
+  const ints = ([a, b]) =>
+      range(Math.ceil(a), Math.floor(b), 1).map((n) => [`${n}`.replace('-', '−'), n]),
+    angles = [
+      ['0', 0],
+      ['π/2', PI / 2],
+      ['π', PI],
+      ['3π/2', (3 * PI) / 2],
+      ['2π', 2 * PI],
+    ],
+    tx = key === 'sphere' ? angles.slice(0, 3) : ints(F.x),
+    ty = F.names ? angles : ints(F.y);
+  for (const [s, n] of tx) o += line(seg([sx(n), 0], [sx(n), h]), 'line', s === '0' ? 1.4 : 0.6);
+  for (const [s, n] of ty) o += line(seg([0, sy(n)], [w, sy(n)]), 'line', s === '0' ? 1.4 : 0.6);
+  const marks =
+    tx.map(([s, n]) => text(m + sx(n), top + h + 17, s)).join('') +
+    ty.map(([s, n]) => text(m - 6, top + sy(n) + 5, s, 'end')).join('') +
+    text(m + w + 4, top + h + 5, N1, 'start') +
+    text(m, 13, N2);
+  if (key === 'skew') {
+    // A(v,w)=1 與 A(w,v)=1 的 w：兩條平行於 v 的直線
+    const n = px * px + py * py;
+    if (n > 1e-4)
+      for (const [s, c] of [
+        [1, 'blue'],
+        [-1, 'red'],
+      ]) {
+        const A = [(-py * s) / n, (px * s) / n],
+          l = 9 / Math.sqrt(n);
+        o += line(
+          seg([sx(A[0] - l * px), sy(A[1] - l * py)], [sx(A[0] + l * px), sy(A[1] + l * py)]),
+          c,
+          3,
+        );
+      }
+    o += arrow([sx(0), sy(0)], P);
+    info = `{\\mathbf v}=\\begin{pmatrix}${num(px)}\\\\${num(py)}\\end{pmatrix}`;
+  } else if (key === 'line') {
+    for (const [s, c] of [
+      [1, 'blue'],
+      [-1, 'red'],
+    ])
+      for (const t of [1, -1])
+        o += line(
+          'M' +
+            range(0.1, 2.5, 0.05)
+              .map((x) => [sx(s * x), sy(t / Math.sqrt(x))].map(f))
+              .join('L'),
+          c,
+          1.6,
+          'opacity=".5"',
+        );
+    o += line(seg([P[0], 0], [P[0], h]), 'soft', 1.8);
+    if (Math.abs(px) > 1e-9)
+      for (const t of [1, -1])
+        o += `<circle cx="${f(P[0])}" cy="${f(sy(t / Math.sqrt(Math.abs(px))))}" r="5" fill="var(--${px > 0 ? 'blue' : 'red'})"/>`;
+    info = `\\big(A_{ij}(p)\\big)=\\begin{pmatrix}${num(px)}\\end{pmatrix}`;
+  } else {
+    for (const [x, y] of F.at) o += shape(F.g(x, y), at(x, y), 1.4, 240, 0);
+    const G = F.g(px, py);
+    o += shape(G, at(px, py), 2.6, 1440, 1);
+    for (const v of [
+      [1, 0],
+      [0, 1],
+    ])
+      o += arrow(P, at(px, py)(v));
+    info = `\\big(${F.sym ?? 'g'}_{ij}(p)\\big)=\\begin{pmatrix}${num(G[0])}&${num(G[1])}\\\\${num(G[1])}&${num(G[2])}\\end{pmatrix}`;
+  }
+  o += `<g class="h"><circle cx="${f(P[0])}" cy="${f(P[1])}" r="22" fill="transparent"/><circle cx="${f(P[0])}" cy="${f(P[1])}" r="5" fill="var(--ink)"/></g>`;
+  const W = w + m + 24,
+    H = h + top + b;
+  let out = `<svg class="chart" tabindex="0" role="img" aria-label="${F.label}，可用方向鍵移動點 p" viewBox="0 0 ${f(W)} ${f(H)}" style="max-width:${Math.round(W)}px"><svg x="${m}" y="${top}" width="${f(w)}" height="${f(h)}">${o}</svg><rect x="${m}" y="${top}" width="${f(w)}" height="${f(h)}" fill="none" stroke="var(--line)"/>${marks}</svg>`;
+  if (F.X) {
+    // 同一組曲線畫在 R³（或平面）中的切平面上
+    const Z = 300,
+      az = 35 * (PI / 180),
+      el = (key === 'graph' ? 38 : 28) * (PI / 180),
+      [sa, ca, se, ce] = [Math.sin(az), Math.cos(az), Math.sin(el), Math.cos(el)],
+      r = F.flat ?? F.ball ?? F.scale,
+      pr = F.flat
+        ? (v) => [150 + r * v[0], 150 - r * v[1], 1]
+        : (v) => [
+            150 + r * (ca * v[1] - sa * v[0]),
+            150 - r * (ce * v[2] - se * ca * v[0] - se * sa * v[1]),
+            F.ball ? ce * ca * v[0] + ce * sa * v[1] + se * v[2] : 1,
+          ],
+      e = 1e-4,
+      dX = (x, y) => {
+        const A = F.X(x, y),
+          B = F.X(x + e, y),
+          C = F.X(x, y + e);
+        return [A, A.map((n, i) => (B[i] - n) / e), A.map((n, i) => (C[i] - n) / e)];
+      },
+      tan = (x, y) => {
+        const [A, B, C] = dX(x, y);
+        return (v) => pr(A.map((n, i) => n + K * (v[0] * B[i] + v[1] * C[i])));
+      },
+      back = (x, y) => pr(F.X(x, y))[2] < 0,
+      run = (q) => {
+        let s = '';
+        for (const z of [0, 1]) {
+          let d = '',
+            on = false;
+          for (const a of q) {
+            const c = pr(F.X(...a)),
+              k = c[2] < 0 === !!z;
+            d += k ? (on ? 'L' : 'M') + c.slice(0, 2).map(f) : '';
+            on = k;
+          }
+          s += line(d, 'line', 1, z ? 'opacity=".45"' : '');
+        }
+        return s;
+      };
+    let q = F.ball ? `<circle cx="150" cy="150" r="${r}" fill="none" stroke="var(--soft)"/>` : '';
+    for (const x of F.lines[0])
+      q += run(range(F.y[0], F.y[1], (F.y[1] - F.y[0]) / 72).map((y) => [x, y]));
+    for (const y of F.lines[1])
+      q += run(range(F.x[0], F.x[1], (F.x[1] - F.x[0]) / 48).map((x) => [x, y]));
+    const part = (x, y, main) => {
+      const s = shape(F.g(x, y), (v) => tan(x, y)(v).slice(0, 2), 1.4, main ? 180 : 60, main);
+      return back(x, y) ? `<g opacity=".35">${s}</g>` : s;
+    };
+    for (const [x, y] of F.at) q += part(x, y, 0);
+    q += part(px, py, 1);
+    const T = tan(px, py),
+      O = T([0, 0]);
+    q += `<g${back(px, py) ? ' opacity=".35"' : ''}>${arrow(O.slice(0, 2), T([1, 0]).slice(0, 2)) + arrow(O.slice(0, 2), T([0, 1]).slice(0, 2))}<circle cx="${f(O[0])}" cy="${f(O[1])}" r="5" fill="var(--ink)"/></g>`;
+    out += `<svg role="img" aria-label="${F.label}與各點切平面上的曲線" viewBox="0 0 ${Z} ${Z}" style="max-width:${Z}px">${q}</svg>`;
+  }
+  return { out, info };
+};
+const metricBox = (key) => {
+  const { out, info } = metricFig(key);
+  return `<div class="metric" data-metric="${key}">${out}<div class="read">\\(${info}\\)</div></div>`;
+};
+// 拖曳（或用方向鍵移動）點 p
+const metricDrag = (box) => {
+  const key = box.dataset.metric,
+    F = METRIC[key],
+    lim = F.lim ?? [...F.x, ...F.y];
+  let p = [...F.p],
+    on = false;
+  const svg = box.querySelector('.chart'),
+    read = box.querySelector('.read'),
+    clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const move = (x, y) => {
+    p = [clamp(x, lim[0], lim[1]), key === 'line' ? 0 : clamp(y, lim[2], lim[3])];
+    const { out, info } = metricFig(key, p),
+      t = document.createElement('div');
+    t.innerHTML = out;
+    box
+      .querySelectorAll(':scope > svg')
+      .forEach((s, i) => s.replaceChildren(...t.children[i].childNodes));
+    window.katex?.render(info, read);
+  };
+  const to = (e) => {
+    const r = svg.getBoundingClientRect(),
+      k = svg.viewBox.baseVal.width / r.width;
+    move(
+      F.x[0] + ((e.clientX - r.left) * k - 36) / F.u,
+      F.y[1] - ((e.clientY - r.top) * k - 20) / F.u,
+    );
+  };
+  svg.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.h')) return;
+    on = true;
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    svg.focus({ preventScroll: true });
+  });
+  svg.addEventListener('pointermove', (e) => on && to(e));
+  for (const n of ['pointerup', 'pointercancel']) svg.addEventListener(n, () => (on = false));
+  svg.addEventListener('click', to);
+  svg.addEventListener('keydown', (e) => {
+    const d = {
+      ArrowLeft: [-0.1, 0],
+      ArrowRight: [0.1, 0],
+      ArrowUp: [0, 0.1],
+      ArrowDown: [0, -0.1],
+    }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    move(p[0] + d[0], p[1] + d[1]);
+  });
+};
 (window.CHAPTERS ??= {}).dg = {
   html: String.raw`
 <section><h1>微分幾何</h1>
@@ -128,19 +469,19 @@ const geodesicFig = () => {
 <div class="def" id="dg-def-metric" data-toc="定義 {#}　度規"><p><b>定義 {#}（度規）</b>　設 \(M\) 為 \(n\) 維<span data-dep="+">光滑流形</span>。\(M\) 上的<b>度規</b>（metric）定義為 \((0,2)\)-<a href="#dg-def-tensor-field" data-dep="~">張量場</a> \(g\)，使得對每一點 \(p\in M\)，雙線性形式 \(g_p:T_pM\times T_pM\to\mathbb R\) 滿足下列兩個條件。</p><ol>
 <li>對稱：對所有 \({\mathbf v},{\mathbf w}\in T_pM\)，\(g_p({\mathbf v},{\mathbf w})=g_p({\mathbf w},{\mathbf v})\)。</li>
 <li>非退化：設 \({\mathbf v}\in T_pM\)。若對所有 \({\mathbf w}\in T_pM\)，\(g_p({\mathbf v},{\mathbf w})=0\)，則 \({\mathbf v}=0\)。</li></ol><p>\(g\) 在<a href="#dg-sym-chart" data-dep="-">座標卡</a> \((U,(x^1,\dots,x^n))\) 中的分量為 \(g_{ij}:U\to\mathbb R,\ g_{ij}(p)=g_p\!\left(\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p,\frac{\boldsymbol\partial}{\boldsymbol\partial x^j}\big|_p\right)\)。</p></div>
-<div class="ex" id="dg-ex-metric" data-toc="例 {#}　各種流形上的度規" data-sym="\(M\) 為光滑流形；\(n\) 為 \(M\) 的維數；\(x^1,\dots,x^n\) 為該項座標卡的座標函數"><p><b>例 {#}（各種流形上的度規）</b>　以下各項的 \(g\) 都是光滑流形 \(M\) 上的<a href="#dg-def-metric">度規</a>，其中 \(p\in M\)，\({\mathbf v},{\mathbf w}\in T_pM\)。在<a href="#dg-sym-chart">座標卡</a> \((U,(x^1,\dots,x^n))\) 中，\(v^i\) 與 \(w^i\) 是滿足 \({\mathbf v}=\sum_{i=1}^nv^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 與 \({\mathbf w}=\sum_{i=1}^nw^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 的實數，\((g_{ij})\) 是 \(g\) 的分量排成的矩陣。</p><ul>
-<li>歐氏空間：\(M=\mathbb R^n\)，\((x^1,\dots,x^n)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=\sum_{i=1}^nv^iw^i, \] \[ (g_{ij})=\begin{pmatrix}1&0&\cdots&0\\0&1&\cdots&0\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&1\end{pmatrix} \]</li>
-<li>極座標下的歐氏平面：\(M=\mathbb R^2\)，\(g\) 與前一項 \(n=2\) 時相同。在極座標 \((x^1,x^2)=(r,\varphi)\)、\(r>0\)、\(0\lt\varphi\lt2\pi\) 中， \[ (g_{ij})=\begin{pmatrix}1&0\\0&r^2\end{pmatrix} \]</li>
-<li>半徑 \(R>0\) 的球面：\(M=\{{\mathbf x}\in\mathbb R^3:|{\mathbf x}|=R\}\)，\(g_p({\mathbf v},{\mathbf w})\) 是 \({\mathbf v},{\mathbf w}\in T_pM\subset\mathbb R^3\) 的歐氏內積。在球座標 \((x^1,x^2)=(\theta,\varphi)\)、\(0\lt\theta\lt\pi\)、\(0\lt\varphi\lt2\pi\) 中， \[ (g_{ij})=\begin{pmatrix}R^2&0\\0&R^2\sin^2\theta\end{pmatrix} \]</li>
-<li>函數圖形：\(f\in C^\infty(\mathbb R^2)\)，\(M=\{(a,b,f(a,b)):a,b\in\mathbb R\}\)，\(g_p({\mathbf v},{\mathbf w})\) 是 \({\mathbf v},{\mathbf w}\in T_pM\subset\mathbb R^3\) 的歐氏內積。在座標 \((x^1,x^2)=(a,b)\) 中， \[ (g_{ij})=\begin{pmatrix}1+\left(\frac{\partial f}{\partial x^1}\right)^2&\frac{\partial f}{\partial x^1}\frac{\partial f}{\partial x^2}\\\frac{\partial f}{\partial x^1}\frac{\partial f}{\partial x^2}&1+\left(\frac{\partial f}{\partial x^2}\right)^2\end{pmatrix}, \] \[ \det(g_{ij})=1+\left(\frac{\partial f}{\partial x^1}\right)^2+\left(\frac{\partial f}{\partial x^2}\right)^2 \]</li>
-<li>上半平面：\(M=\{(x^1,x^2)\in\mathbb R^2:x^2>0\}\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=\frac{v^1w^1+v^2w^2}{x^2(p)^2}, \] \[ (g_{ij})=\begin{pmatrix}\frac1{(x^2)^2}&0\\0&\frac1{(x^2)^2}\end{pmatrix} \]</li>
-<li>對角線上有負數的度規：\(M=\mathbb R^2\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=-v^1w^1+v^2w^2, \] \[ (g_{ij})=\begin{pmatrix}-1&0\\0&1\end{pmatrix} \]</li>
-<li>對角線上都是零的度規：\(M=\mathbb R^2\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=v^1w^2+v^2w^1, \] \[ (g_{ij})=\begin{pmatrix}0&1\\1&0\end{pmatrix} \] 取 \({\mathbf v}=\frac{\boldsymbol\partial}{\boldsymbol\partial x^1}\big|_p\) 與 \({\mathbf w}=\frac{\boldsymbol\partial}{\boldsymbol\partial x^2}\big|_p\)，則 \(g_p({\mathbf v},{\mathbf v})=0\)，而 \(g_p({\mathbf v},{\mathbf w})=1\)。</li>
-<li>由矩陣值函數給出的度規：\(M\subseteq\mathbb R^n\) 為開集，\((x^1,\dots,x^n)\) 為標準座標，函數 \(a_{ij}\in C^\infty(M)\) 使矩陣 \((a_{ij}(p))\) 在每一點 \(p\in M\) 都對稱且可逆， \[ g_p({\mathbf v},{\mathbf w})=\sum_{i=1}^n\sum_{j=1}^na_{ij}(p)\,v^iw^j, \] \[ g_{ij}=a_{ij} \]</li></ul></div>
+<div class="ex" id="dg-ex-metric" data-toc="例 {#}　各種流形上的度規" data-sym="\(M\) 為光滑流形；\(n\) 為 \(M\) 的維數；\(x^1,\dots,x^n\) 為該項座標卡的座標函數"><p><b>例 {#}（各種流形上的度規）</b>　以下各項的 \(g\) 都是光滑流形 \(M\) 上的<a href="#dg-def-metric">度規</a>，其中 \(p\in M\)，\({\mathbf v},{\mathbf w}\in T_pM\)。在<a href="#dg-sym-chart">座標卡</a> \((U,(x^1,\dots,x^n))\) 中，\(v^i\) 與 \(w^i\) 是滿足 \({\mathbf v}=\sum_{i=1}^nv^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 與 \({\mathbf w}=\sum_{i=1}^nw^i\frac{\boldsymbol\partial}{\boldsymbol\partial x^i}\big|_p\) 的實數，\((g_{ij})\) 是 \(g\) 的分量排成的矩陣。</p><p>每一項的圖是座標平面，點 \(p\) 可以拖曳。向量 \({\mathbf v}\in T_pM\) 畫成從 \(p\) 出發、位移為 \(0.35\,(v^1,v^2)\) 的箭頭。圖中的兩個箭頭是 \(\frac{\boldsymbol\partial}{\boldsymbol\partial x^1}\big|_p\) 與 \(\frac{\boldsymbol\partial}{\boldsymbol\partial x^2}\big|_p\)。藍色、紅色曲線與虛線由箭頭的終點組成，對應的 \({\mathbf v}\) 依序滿足 \(g_p({\mathbf v},{\mathbf v})=1\)、\(g_p({\mathbf v},{\mathbf v})=-1\)、\(g_p({\mathbf v},{\mathbf v})=0\)，其中無界的曲線只畫出一段。較淡的曲線是其他點的同樣曲線。</p><ul>
+<li>歐氏空間：\(M=\mathbb R^n\)，\((x^1,\dots,x^n)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=\sum_{i=1}^nv^iw^i, \] \[ (g_{ij})=\begin{pmatrix}1&0&\cdots&0\\0&1&\cdots&0\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&1\end{pmatrix} \]<p>圖中 \(n=2\)。</p>${metricBox('euclid')}</li>
+<li>極座標下的歐氏平面：\(M=\mathbb R^2\)，\(g\) 與前一項 \(n=2\) 時相同。在極座標 \((x^1,x^2)=(r,\varphi)\)、\(r>0\)、\(0\lt\varphi\lt2\pi\) 中， \[ (g_{ij})=\begin{pmatrix}1&0\\0&r^2\end{pmatrix} \]<p>第二張圖把同樣的向量畫在標準座標中，藍色曲線都是同樣大小的圓。</p>${metricBox('polar')}</li>
+<li>半徑 \(R>0\) 的球面：\(M=\{{\mathbf x}\in\mathbb R^3:|{\mathbf x}|=R\}\)，\(g_p({\mathbf v},{\mathbf w})\) 是 \({\mathbf v},{\mathbf w}\in T_pM\subset\mathbb R^3\) 的歐氏內積。在球座標 \((x^1,x^2)=(\theta,\varphi)\)、\(0\lt\theta\lt\pi\)、\(0\lt\varphi\lt2\pi\) 中， \[ (g_{ij})=\begin{pmatrix}R^2&0\\0&R^2\sin^2\theta\end{pmatrix} \]<p>圖中 \(R=1\)。第二張圖是 \(\mathbb R^3\) 中的球面，向量畫在切平面上，藍色曲線都是同樣大小的圓。</p>${metricBox('sphere')}</li>
+<li>函數圖形：\(f\in C^\infty(\mathbb R^2)\)，\(M=\{(a,b,f(a,b)):a,b\in\mathbb R\}\)，\(g_p({\mathbf v},{\mathbf w})\) 是 \({\mathbf v},{\mathbf w}\in T_pM\subset\mathbb R^3\) 的歐氏內積。在座標 \((x^1,x^2)=(a,b)\) 中， \[ (g_{ij})=\begin{pmatrix}1+\left(\frac{\partial f}{\partial x^1}\right)^2&\frac{\partial f}{\partial x^1}\frac{\partial f}{\partial x^2}\\\frac{\partial f}{\partial x^1}\frac{\partial f}{\partial x^2}&1+\left(\frac{\partial f}{\partial x^2}\right)^2\end{pmatrix}, \] \[ \det(g_{ij})=1+\left(\frac{\partial f}{\partial x^1}\right)^2+\left(\frac{\partial f}{\partial x^2}\right)^2 \]<p>圖中 \(f(a,b)=2e^{-(a^2+b^2)/2}\)。第二張圖是 \(\mathbb R^3\) 中的 \(M\)，向量畫在切平面上，藍色曲線都是同樣大小的圓。</p>${metricBox('graph')}</li>
+<li>上半平面：\(M=\{(x^1,x^2)\in\mathbb R^2:x^2>0\}\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=\frac{v^1w^1+v^2w^2}{x^2(p)^2}, \] \[ (g_{ij})=\begin{pmatrix}\frac1{(x^2)^2}&0\\0&\frac1{(x^2)^2}\end{pmatrix} \]${metricBox('half')}</li>
+<li>對角線上有負數的度規：\(M=\mathbb R^2\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=-v^1w^1+v^2w^2, \] \[ (g_{ij})=\begin{pmatrix}-1&0\\0&1\end{pmatrix} \]${metricBox('minus')}</li>
+<li>對角線上都是零的度規：\(M=\mathbb R^2\)，\((x^1,x^2)\) 為標準座標， \[ g_p({\mathbf v},{\mathbf w})=v^1w^2+v^2w^1, \] \[ (g_{ij})=\begin{pmatrix}0&1\\1&0\end{pmatrix} \] 取 \({\mathbf v}=\frac{\boldsymbol\partial}{\boldsymbol\partial x^1}\big|_p\) 與 \({\mathbf w}=\frac{\boldsymbol\partial}{\boldsymbol\partial x^2}\big|_p\)，則 \(g_p({\mathbf v},{\mathbf v})=0\)，而 \(g_p({\mathbf v},{\mathbf w})=1\)。${metricBox('zero')}</li>
+<li>由矩陣值函數給出的度規：\(M\subseteq\mathbb R^n\) 為開集，\((x^1,\dots,x^n)\) 為標準座標，函數 \(a_{ij}\in C^\infty(M)\) 使矩陣 \((a_{ij}(p))\) 在每一點 \(p\in M\) 都對稱且可逆， \[ g_p({\mathbf v},{\mathbf w})=\sum_{i=1}^n\sum_{j=1}^na_{ij}(p)\,v^iw^j, \] \[ g_{ij}=a_{ij} \]<p>圖中 \(M=\mathbb R^2\)， \[ (a_{ij})=\begin{pmatrix}-\cos x^1&\sin x^1\\\sin x^1&\cos x^1\end{pmatrix}, \] \[ \det(a_{ij})=-1 \]</p>${metricBox('turn')}</li></ul></div>
 <div class="ex" id="dg-ex-not-metric" data-toc="例 {#}　不是度規的張量場" data-sym="\(M\) 為光滑流形"><p><b>例 {#}（不是度規的張量場）</b>　以下各項的 \(A\) 都是光滑流形 \(M\) 上的 \((0,2)\)-<a href="#dg-def-tensor-field">張量場</a>，但不是<a href="#dg-def-metric">度規</a>。座標都是標準座標，\(p\in M\)，\({\mathbf v},{\mathbf w}\in T_pM\)，\(v^i\) 與 \(w^i\) 是 \({\mathbf v}\) 與 \({\mathbf w}\) 在座標向量場下的分量。</p><ul>
-<li>非退化但不對稱：\(M=\mathbb R^2\)，\(A_p({\mathbf v},{\mathbf w})=v^1w^2-v^2w^1\)，分量矩陣為 \(\begin{pmatrix}0&1\\-1&0\end{pmatrix}\)。</li>
-<li>對稱但在每一點都退化：\(M=\mathbb R^2\)，\(A_p({\mathbf v},{\mathbf w})=v^1w^1\)，分量矩陣為 \(\begin{pmatrix}1&0\\0&0\end{pmatrix}\)。\({\mathbf v}=\frac{\boldsymbol\partial}{\boldsymbol\partial x^2}\big|_p\ne0\) 對所有 \({\mathbf w}\in T_pM\) 滿足 \(A_p({\mathbf v},{\mathbf w})=0\)。</li>
-<li>對稱但只在一點退化：\(M=\mathbb R\)，\(A_p({\mathbf v},{\mathbf w})=x^1(p)\,v^1w^1\)，分量矩陣為 \(\begin{pmatrix}x^1\end{pmatrix}\)。\(A_p\) 在 \(x^1(p)=0\) 時恆為零，在其他點非退化。</li></ul></div>
+<li>非退化但不對稱：\(M=\mathbb R^2\)，\(A_p({\mathbf v},{\mathbf w})=v^1w^2-v^2w^1\)，分量矩陣為 \(\begin{pmatrix}0&1\\-1&0\end{pmatrix}\)。<p>圖是 \(T_pM\)，箭頭是 \({\mathbf v}\)，它的終點可以拖曳。藍色直線由滿足 \(A_p({\mathbf v},{\mathbf w})=1\) 的 \({\mathbf w}\) 組成，紅色直線由滿足 \(A_p({\mathbf w},{\mathbf v})=1\) 的 \({\mathbf w}\) 組成。</p>${metricBox('skew')}</li>
+<li>對稱但在每一點都退化：\(M=\mathbb R^2\)，\(A_p({\mathbf v},{\mathbf w})=v^1w^1\)，分量矩陣為 \(\begin{pmatrix}1&0\\0&0\end{pmatrix}\)。\({\mathbf v}=\frac{\boldsymbol\partial}{\boldsymbol\partial x^2}\big|_p\ne0\) 對所有 \({\mathbf w}\in T_pM\) 滿足 \(A_p({\mathbf v},{\mathbf w})=0\)。<p>圖的畫法與<a href="#dg-ex-metric">{##}</a> 相同，\(g\) 換成 \(A\)。</p>${metricBox('rank1')}</li>
+<li>對稱但只在一點退化：\(M=\mathbb R\)，\(A_p({\mathbf v},{\mathbf w})=x^1(p)\,v^1w^1\)，分量矩陣為 \(\begin{pmatrix}x^1\end{pmatrix}\)。\(A_p\) 在 \(x^1(p)=0\) 時恆為零，在其他點非退化。<p>圖的橫軸是 \(x^1\)，縱軸是 \(v^1\)，點 \(p\) 可以拖曳，直線是 \(T_pM\)。藍色曲線由滿足 \(A_p({\mathbf v},{\mathbf v})=1\) 的 \({\mathbf v}\) 組成，紅色曲線由滿足 \(A_p({\mathbf v},{\mathbf v})=-1\) 的 \({\mathbf v}\) 組成。</p>${metricBox('line')}</li></ul></div>
 <div class="thm" id="dg-prop-sylvester" data-toc="命題 {#}　慣性定理"><p><b>命題 {#}（慣性定理）</b>　設 \(g\) 為 \(n\) 維光滑流形 \(M\) 上的<a href="#dg-def-metric">度規</a>，\(p\in M\)。存在 \(T_pM\) 的基底 \(\{{\mathbf b}_1,\dots,{\mathbf b}_n\}\) 與整數 \(0\le\nu\le n\)，使得 \[ g_p({\mathbf b}_i,{\mathbf b}_j)=\begin{cases}-1,&i=j\le\nu\\+1,&i=j>\nu\\0,&i\ne j\end{cases} \] 且 \(\nu\) 與基底的選擇無關［<a href="#dg-ref-1">1</a>，Prop. 1.1.14］。</p></div>
 <div class="def" id="dg-def-signature" data-toc="定義 {#}　號差與指標"><p><b>定義 {#}（號差與指標）</b>　設 \(g\) 為 \(n\) 維光滑流形 \(M\) 上的<a href="#dg-def-metric" data-dep="+">度規</a>，\(p\in M\)，\(\nu\) 為<a href="#dg-prop-sylvester">{##}</a> 的整數。\(\nu\) 稱為 \(g_p\) 的<b data-one>指標</b>（index），正負號組 \((\underbrace{-,\dots,-}_{\nu},\underbrace{+,\dots,+}_{n-\nu})\) 稱為 \(g_p\) 的<b data-one>號差</b>（signature）。</p></div>
 <div class="thm" id="dg-prop-constant-signature" data-toc="命題 {#}　連通流形上號差為常數"><p><b>命題 {#}（連通流形上號差為常數）</b>　設 \(g\) 為連通光滑流形 \(M\) 上的度規。在<a href="#dg-sym-chart">座標卡</a>中，\(g\) 的分量矩陣 \((g_{ij}(p))\) 對 \(p\) 連續且可逆，特徵值不會越過零，所以 \(g_p\) 的<a href="#dg-def-signature">號差</a>與 \(p\in M\) 無關。</p></div>
@@ -334,6 +675,7 @@ const geodesicFig = () => {
 `,
 
   init(root) {
+    root.querySelectorAll('.metric').forEach(metricDrag);
     this.ro?.disconnect();
     if (!root.querySelector('#sp')) return;
     const $ = (i) => root.querySelector('#' + i),
