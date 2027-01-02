@@ -323,64 +323,6 @@ section[id$='related'] ul {
   margin: 0 auto 10px;
   border: 1px solid var(--line);
 }
-.metric {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 28px;
-  margin: 12px 0 22px;
-}
-.metric > svg {
-  display: block;
-  flex: 1 1 260px;
-  min-width: 0;
-}
-.globe figure {
-  flex: 1 1 260px;
-  min-width: 0;
-  margin: 0;
-}
-.globe figure + figure {
-  flex: 2 1 320px;
-}
-.globe figure svg {
-  display: block;
-  width: 100%;
-  margin: 0 auto;
-}
-.globe figcaption {
-  text-align: center;
-}
-.globe .ball {
-  cursor: crosshair;
-  touch-action: none;
-}
-.globe .same {
-  color: var(--strong);
-  font-weight: 700;
-}
-.globe td {
-  padding-left: 10px;
-}
-.globe .on {
-  color: var(--strong);
-}
-.globe .on th {
-  font-weight: 700;
-}
-.globe th {
-  white-space: nowrap;
-}
-.globe {
-  margin: 12px 0 22px;
-}
-.globe .metric {
-  margin-bottom: 4px;
-}
-.metric .h {
-  cursor: grab;
-  touch-action: none;
-}
 @media (min-width: 900px) {
   body {
     font-size: 18px;
