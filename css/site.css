@@ -38,3 +38,9 @@ section.part{padding-block:40px 20px}section.part h2{font-size:28px;margin:0}sec
 h2 small{font-weight:400}
 /* 手機：每行約 22 個字 */
 @media(max-width:599px){body{font-size:15px;line-height:1.8}h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}section.part h2{font-size:23px}small{font-size:13px}button{font-size:15px}.assume,#pop,#toc{font-size:14px}#pop h2{font-size:15px}}
+/* 被引用清單 */
+:is(.ax,.def,.thm,.ex):has(>.uses)>:nth-last-child(2){margin-bottom:0}
+.uses{font-size:14px;line-height:1.6;margin-top:2px}.uses summary{width:fit-content;min-height:0;margin-left:auto;padding:6px 0;font-weight:400;color:var(--soft);list-style:none}.uses summary::-webkit-details-marker{display:none}.uses summary::after{content:" ▸"}.uses[open] summary::after{content:" ▾"}.uses summary:hover{color:var(--ink)}
+.uses ul,.ex .uses ul,.def .uses ul{list-style:none;margin:0;padding:0}.uses li{margin:0}.uses a{display:inline-block;padding:4px 0}
+#pop .hit{background:color-mix(in srgb,var(--sun) 40%,transparent)}
+@media(pointer:coarse){.uses summary{padding:10px 0}.uses a{padding:8px 0}}

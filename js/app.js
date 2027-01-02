@@ -25,6 +25,24 @@ function related(id){
   const s=row('引用本筆記的段落',inn)+row('本筆記引用的段落',out);
   return s&&`<section id="${id}-related"><h2>與其他筆記的關聯</h2>${s}</section>`;
 }
+// 被引用：每個定義、定理、公理、例子的最下面，列出用到它的段落。由站內連結自動算出，不用手動維護。
+const ITEM='.def[id],.thm[id],.ax[id],.ex[id]';
+const itemOf=id=>{const n=NOTES.find(x=>id.startsWith(x.id+'-'));return n&&DOC[n.id].querySelector('#'+CSS.escape(id))?.closest(ITEM)};
+const USES={};
+for(const n of NOTES)for(const a of DOC[n.id].querySelectorAll('a[href^="#"]')){
+  const to=itemOf(a.getAttribute('href').slice(1)),box=a.closest('[data-toc][id]')||a.closest('section[id]');
+  if(!to||!box||box.contains(to))continue;
+  ((USES[to.id]??={})[n.id]??=new Map()).set(box.id,box.dataset.toc||box.querySelector('h2').innerHTML);
+}
+function addUses(id){
+  for(const e of $('chapter').querySelectorAll(ITEM)){
+    const u=USES[e.id];if(!u)continue;
+    const row=n=>u[n.id]?`<ul${n.id===id?'':` aria-label="${n.name}"`}>${[...u[n.id]].map(([h,t])=>`<li><a href="#${h}" data-uses="${e.id}">${n.id===id?'':n.name+' '}${t}</a></li>`).join('')}</ul>`:'';
+    const count=Object.values(u).reduce((k,m)=>k+m.size,0),d=document.createElement('details');
+    d.className='uses';d.innerHTML=`<summary>被 ${count} 處引用</summary>`+[...NOTES].sort((x,y)=>(y.id===id)-(x.id===id)).map(row).join('');
+    e.append(d);
+  }
+}
 // 目錄：列出每節與帶有 data-toc 的段落；寬螢幕固定在側邊，窄螢幕是頂端可展開的一列。
 const toc=$('toc'),list=toc.querySelector('nav'),wide=matchMedia('(min-width:1100px)');
 function buildToc(id){
@@ -50,7 +68,7 @@ let open=null;
 function route(){
   const h=decodeURIComponent(location.hash.slice(1)),id=Object.keys(CH).find(k=>h===k||h.startsWith(k+'-'));
   $('home').hidden=!!id;$('chapter').hidden=!id;
-  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);tex($('chapter'));CH[id].init?.($('chapter'));buildToc(id);fold()}
+  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);addUses(id);tex($('chapter'));CH[id].init?.($('chapter'));buildToc(id);fold()}
   toc.hidden=!id;
   for(const a of $('nav').children)a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const t=h&&h!=='home'&&h!==id&&$(h);t?t.scrollIntoView():scrollTo(0,0);mark();
@@ -65,6 +83,8 @@ function hide(){clearTimeout(timer);pop.hidden=true;cur?.removeAttribute('aria-d
 function preview(a){
   const t=target(a);if(!t)return;hide();cur=a;a.setAttribute('aria-describedby','pop');
   t.removeAttribute('id');t.querySelectorAll('svg,label,input,table').forEach(e=>e.remove());t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  // 從「被引用」清單開的預覽：標出用到的地方。
+  if(a.dataset.uses)for(const x of t.querySelectorAll('a[href^="#"]'))if(itemOf(x.getAttribute('href').slice(1))?.id===a.dataset.uses)x.className='hit';
   const box=document.createElement(t.tagName==='LI'?'div':t.tagName);box.className=t.className;box.innerHTML=t.innerHTML;
   pop.replaceChildren(box);if(touch){const g=document.createElement('a');g.className='go';g.href=a.getAttribute('href');g.textContent='前往';pop.append(g)}
   tex(pop);pop.hidden=false;pop.scrollTop=0;
@@ -75,6 +95,11 @@ function preview(a){
   const above=h<=up||up>=180||up>=down;
   pop.style.maxHeight=Math.min(h,above?up:down)+'px';
   pop.style.top=(above?r.top-6-pop.offsetHeight:r.bottom+6)+'px';
+  // 「被引用」清單右邊夠寬時開在右邊，不擋住清單。
+  const side=a.closest('.uses')&&Math.max(...[...a.closest('.uses').querySelectorAll('a')].map(x=>x.getBoundingClientRect().right))+16;
+  if(side&&side+pop.offsetWidth+12<=W){pop.style.maxHeight='';pop.style.left=side+'px';pop.style.top=Math.max(12,Math.min(r.top-20,innerHeight-pop.offsetHeight-12))+'px'}
+  const hit=pop.querySelector('.hit');
+  if(hit){const y=hit.getBoundingClientRect().bottom-pop.getBoundingClientRect().top;if(y>pop.clientHeight-50)pop.scrollTop=y-pop.clientHeight/2}
 }
 const link=e=>e.target.closest?.('#chapter a[href^="#"]');
 addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse';if(!pop.hidden&&!pop.contains(e.target)&&!link(e))hide()},true);
