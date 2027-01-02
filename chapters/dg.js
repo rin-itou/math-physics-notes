@@ -137,13 +137,18 @@ html:String.raw`
 <div class="thm" id="dg-thm-penrose" data-toc="定理 8.10　潘洛斯奇異點定理"><p><b>定理 8.10（潘洛斯奇異點定理）</b>　設 \(M\) 為四維連通光滑流形，\(g\) 為 \(M\) 上的<a href="#dg-def-lorentz">勞侖茲度規</a>，並取定一個<a href="#dg-def-future">時間定向</a>。設 \(g\) 滿足<a href="#dg-def-convergence">類光收斂條件</a>，\(M\) 有非緊緻的<a href="#dg-def-cauchy">柯西曲面</a>，且 \(M\) 中存在<a href="#dg-def-trapped">陷俘曲面</a>。則 \(M\) 中存在<a href="#dg-def-complete">往未來不完備</a>的<a href="#dg-causal">類光</a><a href="#dg-geodesic">測地線</a>［<a href="#dg-ref-6">6</a>，Thm. 2］。</p></div>
 <p>這兩個定理的結論只有測地線不完備，沒有指出曲率在測地線的盡頭是否無界［<a href="#dg-ref-6">6</a>，§4.1］。</p></section>
 
+<section id="dg-horizon"><h2>9　視界的面積</h2>
+<div class="def" id="dg-def-horizon" data-toc="定義 9.1　非時序集合與未來視界"><p><b>定義 9.1（非時序集合與未來視界）</b>　設 \(M\) 為 \(n\) 維光滑流形，\(g\) 為 \(M\) 上的<a href="#dg-def-lorentz">勞侖茲度規</a>，並取定一個<a href="#dg-def-future">時間定向</a>。設 \(n\ge3\)。集合 \(B\subseteq M\) 中任兩點之間都沒有<a href="#dg-causal">類時</a>曲線連接時，\(B\) 稱為<b>非時序集合</b>（achronal set）。<b>未來視界</b>（future horizon）定義為 \(M\) 中滿足下列條件的閉集合 \(H\)：\(H\) 是 \(n-1\) 維拓撲子流形，是非時序集合，且每個 \(p\in H\) 都有<a href="#dg-def-future">未來指向</a>的<a href="#dg-causal">類光</a><a href="#dg-geodesic">測地線</a> \(\gamma:[0,b)\to M\)，滿足 \(\gamma(0)=p\)、\(\gamma([0,b))\subseteq H\)，並且往未來無法再延伸為測地線。這些 \(\gamma\) 稱為 \(H\) 的<b>生成線</b>（generator）。</p></div>
+<div class="thm" id="dg-thm-area" data-toc="定理 9.2　面積定理"><p><b>定理 9.2（面積定理）</b>　設 \(H\) 為光滑流形 \(M\) 上<a href="#dg-def-lorentz">勞侖茲度規</a> \(g\) 的<a href="#dg-def-horizon">未來視界</a>，每條生成線的定義域都是 \([0,\infty)\)，且在 \(H\) 的每一點 \(p\)，對所有<a href="#dg-causal">類光</a>的 \({\mathbf k}\in T_pM\)，\(\mathrm{Ric}_p({\mathbf k},{\mathbf k})\ge0\)。設 \(N_1,N_2\subseteq M\) 為 \(n-1\) 維子流形，都是非時序集合，\(g\) 在兩者上的<a href="#dg-def-restriction">限制</a>都是黎曼度規。若對每個 \(p\in N_1\cap H\)，都存在 \(q\in N_2\cap H\)，使得 \(q\in J^+(p)\)，其中 <a href="#dg-def-future">\(J^+(p)\)</a> 是 \(p\) 的因果未來，則 \(N_1\cap H\) 的面積不大於 \(N_2\cap H\) 的面積［<a href="#dg-ref-7">7</a>，Thm. 1.1］。</p></div></section>
+
 <section id="dg-refs"><h2>參考文獻</h2><ol>
 <li id="dg-ref-1">M. Kunzinger, R. Steinbauer, <i>Riemannian Geometry</i>, lecture notes, University of Vienna, 2021, <a href="https://www.mat.univie.ac.at/~stein/lehre/skripten/rg.pdf">PDF</a>。</li>
 <li id="dg-ref-2">D. Lindemann, <i>Differential Geometry</i>, lecture notes, University of Hamburg, 2020, <a href="https://www.math.uni-hamburg.de/home/lindemann/material/dg_lindemann_ss2020_WIP14.pdf">PDF</a>。</li>
 <li id="dg-ref-3">I. T. Couto, <i>Topics in Lorentz Geometry</i>, <a href="https://arxiv.org/abs/1908.01710">arXiv:1908.01710</a>。</li>
 <li id="dg-ref-4">S. M. Carroll, <i>Lecture Notes on General Relativity</i>, 1997, <a href="https://arxiv.org/abs/gr-qc/9712019">arXiv:gr-qc/9712019</a>。</li>
 <li id="dg-ref-5">J. Natário, <i>Relativity and Singularities – A Short Introduction for Mathematicians</i>, 2006, <a href="https://arxiv.org/abs/math/0603190">arXiv:math/0603190</a>。</li>
-<li id="dg-ref-6">J. M. M. Senovilla, D. Garfinkle, <i>The 1965 Penrose singularity theorem</i>, 2014, <a href="https://arxiv.org/abs/1410.5226">arXiv:1410.5226</a>。</li></ol></section>`,
+<li id="dg-ref-6">J. M. M. Senovilla, D. Garfinkle, <i>The 1965 Penrose singularity theorem</i>, 2014, <a href="https://arxiv.org/abs/1410.5226">arXiv:1410.5226</a>。</li>
+<li id="dg-ref-7">P. T. Chruściel, E. Delay, G. J. Galloway, R. Howard, <i>Regularity of Horizons and The Area Theorem</i>, 2000, <a href="https://arxiv.org/abs/gr-qc/0001003">arXiv:gr-qc/0001003</a>。</li></ol></section>`,
 
 init(root){
   const $=i=>root.querySelector('#'+i),L=window.LAB=Object.assign({th:60,ph:150},window.LAB),R=Math.PI/180;
