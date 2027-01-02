@@ -267,6 +267,51 @@ html:String.raw`
 <label for="ko-p"><span>俯角</span><output id="ko-po"></output></label><input type="range" id="ko-p" min="-90" max="90" step="1">
 <table><tbody><tr><th>\(E/c\)</th><td id="ko-e"></td></tr><tr><th>\(L/(c\,r_s)\)</th><td id="ko-l"></td></tr><tr><th>\(Q/(c\,r_s)^2\)</th><td id="ko-q"></td></tr><tr><th>相鄰兩次最接近黑洞之間轉過的角度</th><td id="ko-r"></td></tr><tr><th>相鄰兩次往上穿過 \(\theta=\frac\pi2\) 之間轉過的角度</th><td id="ko-t"></td></tr></tbody></table></div></div></div></section>
 
+<section id="gr-kerr-inside"><h2>{#}　克爾時空的內部</h2>
+
+<h3 id="gr-kerr-inside-1">穿過外視界的延伸</h3>
+<div class="def" id="gr-def-kerr-ext" data-toc="定義 {#}　延伸克爾時空" data-sym="\(r_s\) 為延伸克爾時空的參數；\(\alpha\) 為延伸克爾時空的參數"><p><b>定義 {#}（延伸克爾時空）</b>　設 \(0&lt;\alpha&lt;\frac{r_s}2\)，單位都是長度。參數為 \(r_s,\alpha\) 的<b>延伸克爾時空</b>（extended Kerr spacetime）定義為 \(\mathbb R\times\mathbb R\times S^2\) 去掉 \(r=0\) 且 \(\theta=\frac\pi2\) 的點所得的 \(\widetilde M\)，並帶有下列度規 \(\widetilde g\)：在座標 \((x^0,x^1,x^2,x^3)=(w,r,\theta,\psi)\) 下，其中 \(w,r\in\mathbb R\) 的單位是長度，\((\theta,\psi)\) 是 \(S^2\) 的球座標，令 \(\Sigma=r^2+\alpha^2\cos^2\theta\)，分量矩陣是 \[ (\widetilde g_{\mu\nu})=\begin{pmatrix}-\left(1-\frac{r_sr}\Sigma\right)&1&0&\widetilde g_{03}\\[4pt]1&0&0&-\alpha\sin^2\theta\\[4pt]0&0&\Sigma&0\\[4pt]\widetilde g_{03}&-\alpha\sin^2\theta&0&\widetilde g_{33}\end{pmatrix} \] \[ \widetilde g_{03}=-\frac{r_sr\alpha\sin^2\theta}\Sigma,\qquad\widetilde g_{33}=\left(r^2+\alpha^2+\frac{r_sr\alpha^2\sin^2\theta}\Sigma\right)\sin^2\theta \] 時間定向定義為使 \(-\frac{\boldsymbol\partial}{\boldsymbol\partial r}\) <a href="#dg-def-future">未來指向</a>的那一個。</p></div>
+<div class="def" id="gr-def-kerr-horizons" data-toc="定義 {#}　外視界、內視界與環狀奇異點"><p><b>定義 {#}（外視界、內視界與環狀奇異點）</b>　設 \(\widetilde M\) 為參數為 \(r_s,\alpha\) 的<a href="#gr-def-kerr-ext">延伸克爾時空</a>。令 \[ r_+=\frac{r_s}2+\sqrt{\frac{r_s^2}4-\alpha^2},\qquad r_-=\frac{r_s}2-\sqrt{\frac{r_s^2}4-\alpha^2} \] \(\widetilde M\) 中 \(r=r_+\) 的部分稱為<b>外視界</b>（outer horizon），\(r=r_-\) 的部分稱為<b>內視界</b>（inner horizon），\(r\to0\) 且 \(\theta\to\frac\pi2\) 的一端稱為<b>環狀奇異點</b>（ring singularity）。</p></div>
+<div class="thm" id="gr-thm-kerr-ext" data-toc="定理 {#}　延伸到外視界以內" data-sym="\(R_{\mu\nu\sigma\lambda}\) 為曲率的分量"><p><b>定理 {#}（延伸到外視界以內）</b>　設 \((\widetilde M,\widetilde g)\) 為參數為 \(r_s,\alpha\) 的<a href="#gr-def-kerr-ext">延伸克爾時空</a>，\(\Sigma\) 如<a href="#gr-def-kerr-ext">{##}</a>，\(r_+,r_-\) 如<a href="#gr-def-kerr-horizons">{##}</a>。</p><ol>
+<li>\(\widetilde g\) 在整個 \(\widetilde M\) 上是光滑的<a href="#dg-def-lorentz">勞侖茲度規</a>，<a href="#dg-def-ricci">里奇曲率</a>為零［<a href="#gr-ref-36">36</a>，§3］。</li>
+<li>令 \[ w=ct+r+\frac{r_s}{r_+-r_-}\left(r_+\ln\!\left(\frac r{r_+}-1\right)-r_-\ln\!\left(\frac r{r_-}-1\right)\right) \] \[ \psi=\varphi+\frac{\alpha}{r_+-r_-}\ln\frac{r-r_+}{r-r_-} \] 則 \(\widetilde M\) 中 \(r>r_+\) 的部分<a href="#dg-def-isometry">等距</a>於參數為 \(r_s,\alpha\) 的<a href="#gr-def-kerr">克爾時空</a>。</li>
+<li>設 \(R_{\mu\nu\sigma\lambda}\) 為 \(\widetilde g\) 的<a href="#dg-curvature">曲率</a>的分量，\(R^{\mu\nu\sigma\lambda}\) 為用 \(\widetilde g\) 的逆矩陣升指標所得的分量，則［<a href="#gr-ref-36">36</a>，Eq. (9)］ \[ \sum_{\mu,\nu,\sigma,\lambda=0}^3R_{\mu\nu\sigma\lambda}R^{\mu\nu\sigma\lambda}=\frac{12r_s^2}{\Sigma^6}\,(r^2-\alpha^2\cos^2\theta)\left(\Sigma^2-16r^2\alpha^2\cos^2\theta\right) \] 在 \(\theta=\frac\pi2\) 上，右邊等於 \(\frac{12r_s^2}{r^6}\)，所以 \(r\to0\) 時趨近無窮大，度規無法光滑地延伸到<a href="#gr-def-kerr-horizons">環狀奇異點</a>。在 \(r=0\)、\(\theta\ne\frac\pi2\) 的點，右邊是有限的。</li></ol></div>
+
+<h3 id="gr-kerr-inside-2">兩個視界與環狀奇異點</h3>
+<div class="thm" id="gr-prop-kerr-oneway" data-toc="命題 {#}　外視界與內視界只能單向穿過" data-sym="\(\Sigma=r^2+\alpha^2\cos^2\theta\)"><p><b>命題 {#}（外視界與內視界只能單向穿過）</b>　設 \((\widetilde M,\widetilde g)\) 為參數為 \(r_s,\alpha\) 的<a href="#gr-def-kerr-ext">延伸克爾時空</a>，\(r_+,r_-\) 如<a href="#gr-def-kerr-horizons">{##}</a>。\(\widetilde g\) 的逆矩陣滿足 \[ \widetilde g^{11}=\frac{(r-r_+)(r-r_-)}\Sigma \]</p><ol>
+<li>\(r_-&lt;r&lt;r_+\) 時 \(\widetilde g^{11}&lt;0\)，所以<a href="#dg-def-future">未來指向</a>的向量的 \(r\) 分量都是負的，質點與光的 \(r\) 座標只能減少。</li>
+<li>\(r=r_+\) 或 \(r=r_-\) 時，未來指向的向量的 \(r\) 分量小於或等於零。所以 \(p\in\widetilde M\) 滿足 \(r(p)\le r_+\) 時，<a href="#dg-def-future">\(J^+(p)\)</a> 中的點都滿足 \(r\le r_+\)。\(r(p)\le r_-\) 時，\(J^+(p)\) 中的點都滿足 \(r\le r_-\)。</li>
+<li>\(r&lt;r_-\) 時 \(\widetilde g^{11}>0\)，未來指向的類時向量的 \(r\) 分量可以是正的，也可以是負的，所以質點不一定會到達<a href="#gr-def-kerr-horizons">環狀奇異點</a>。</li></ol></div>
+<div class="thm" id="gr-prop-kerr-ring" data-toc="命題 {#}　自由落體到達環狀奇異點的條件" data-sym="\(\Sigma=r^2+\alpha^2\cos^2\theta\)；\(\tau\) 為自由落體的固有時間；\(E=-\widetilde g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial w}\right)\)；\(L=\widetilde g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial\psi}\right)\)；\(Q\) 為卡特常數"><p><b>命題 {#}（自由落體到達環狀奇異點的條件）</b>　設 \(\gamma\) 為參數為 \(r_s,\alpha\) 的<a href="#gr-def-kerr-ext">延伸克爾時空</a>中<a href="#gr-def-freefall">自由落體</a>的世界線，以<a href="#gr-def-proper-time">固有時間</a> \(\tau\) 為參數。令 \(E=-\widetilde g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial w}\right)\)、\(L=\widetilde g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial\psi}\right)\)，並用<a href="#gr-def-carter">{##}</a> 的式子定義 \(Q\)。則<a href="#gr-prop-kerr-orbit">{##}</a> 的前兩個方程式仍然成立，\(E,L,Q\) 是常數。在 \(r=0\) 的點， \[ \left(\Sigma\,\frac{dr}{d\tau}\right)^2=-\alpha^2Q \]</p><ol>
+<li>\(Q>0\) 時，\(\gamma\) 不會到達 \(r=0\)。</li>
+<li>\(\gamma\) 趨近<a href="#gr-def-kerr-horizons">環狀奇異點</a>時，必有 \(Q=0\)。</li>
+<li>\(\gamma\) 穿過 \(r=0\) 進入 \(r&lt;0\) 時，必有 \(Q\le0\)。</li></ol></div>
+<div class="ex" id="gr-ex-kerr-shape" data-toc="例 {#}　內部各區域的形狀" data-sym="\(\alpha\) 為延伸克爾時空的參數；\(x=\sqrt{r^2+\alpha^2}\,\sin\theta\)；\(z=r\cos\theta\)"><p><b>例 {#}（內部各區域的形狀）</b>　設 \(r_s,\alpha\) 為<a href="#gr-def-kerr-ext">延伸克爾時空</a>的參數，\(r_+,r_-\) 如<a href="#gr-def-kerr-horizons">{##}</a>。圖是通過自轉軸的剖面，橫向的位置是 \(x=\sqrt{r^2+\alpha^2}\,\sin\theta\)，縱向的位置是 \(z=r\cos\theta\)，左右兩半相差半圈。上圖是 \(r\ge0\)，下圖是 \(r\le0\)。</p><ul>
+<li>藍線是外視界，黃線是內視界，著色的區域 \(r_-&lt;r&lt;r_+\) 中 \(r\) 只能減少。</li>
+<li>\(r=0\) 在這個畫法中是半徑 \(\alpha\) 的圓盤，剖面是橫線，兩端的紅點是環狀奇異點。</li>
+<li>上圖與下圖沿圓盤相接。箭頭是沿自轉軸落下的質點，它從上圖穿過圓盤，到達下圖。</li>
+<li>下圖紅色的區域是 \(\widetilde g_{33}&lt;0\) 的部分，它的意義見<a href="#gr-prop-kerr-negative">{##}</a>。</li></ul>
+<div class="fig"><svg id="ki-svg" role="img" aria-label="延伸克爾時空通過自轉軸的剖面"></svg><div>
+<label for="ki-a"><span>\(\alpha/r_s\)</span><output id="ki-o"></output></label><input type="range" id="ki-a" min="0.1" max="0.49" step="0.01"><table><tbody><tr><th>\(r_+/r_s\)</th><td id="ki-p"></td></tr><tr><th>\(r_-/r_s\)</th><td id="ki-m"></td></tr></tbody></table></div></div></div>
+
+<h3 id="gr-kerr-inside-3">徑向座標為負的區域</h3>
+<div class="thm" id="gr-prop-kerr-negative" data-toc="命題 {#}　徑向座標為負的區域的性質" data-sym="\(m\) 為克爾時空的質量"><p><b>命題 {#}（徑向座標為負的區域的性質）</b>　設 \((\widetilde M,\widetilde g)\) 為參數為 \(r_s,\alpha\) 的<a href="#gr-def-kerr-ext">延伸克爾時空</a>，\(m=\frac{c^2r_s}{2G}\)。</p><ol>
+<li>令 \(\rho=-r\)。在 \(\rho>0\) 的部分，\(\widetilde g\) <a href="#dg-def-isometry">等距</a>於把<a href="#gr-def-kerr">克爾時空</a>的度規中的 \(r\) 換成 \(\rho\)、\(r_s\) 換成 \(-r_s\) 所得的度規，相當於質量是 \(-m\)。\(\rho\to\infty\) 時，它的分量趨近<a href="#gr-def-minkowski">閔考斯基時空</a>的度規在球座標下的分量。</li>
+<li>\(r&lt;0\) 時 \(\widetilde g^{11}>0\)，所以這個區域中沒有像<a href="#gr-def-kerr-horizons">外視界與內視界</a>那樣 \(\widetilde g^{11}=0\) 的曲面。</li>
+<li>\(r&lt;0\) 且 \((r^2+\alpha^2)(r^2+\alpha^2\cos^2\theta)&lt;r_s|r|\alpha^2\sin^2\theta\) 時，\(\widetilde g_{33}&lt;0\)。這時 \(w,r,\theta\) 為常數的圓是<a href="#dg-causal">封閉類時曲線</a>。滿足這個條件的點存在，例如 \(\theta=\frac\pi2\) 而 \(|r|\) 足夠小的點。</li>
+<li>由 (3) 與<a href="#gr-ex-godel-cauchy">{##}</a> 的論證，\(\widetilde M\) 沒有<a href="#dg-def-cauchy">柯西曲面</a>。</li></ol></div>
+<div class="ex" id="gr-ex-kerr-axis" data-toc="例 {#}　沿自轉軸落下的質點" data-sym="\(\tau\) 為質點的固有時間；\(v\) 為質點在無窮遠處的速率；\(\alpha\) 為延伸克爾時空的參數；\(E=-\widetilde g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial w}\right)\)"><p><b>例 {#}（沿自轉軸落下的質點）</b>　設<a href="#gr-def-freefall">自由落體</a>在參數為 \(r_s,\alpha\) 的<a href="#gr-def-kerr-ext">延伸克爾時空</a>中沿 \(\theta=0\) 從無窮遠處落下，在無窮遠處的<a href="#gr-def-velocity">速率</a>是 \(v\)。令 \(E=-\widetilde g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial w}\right)\)，則 \(E=\frac c{\sqrt{1-v^2/c^2}}\)，而且 \[ \frac1{c^2}\left(\frac{dr}{d\tau}\right)^2=\frac{E^2}{c^2}-1+\frac{r_sr}{r^2+\alpha^2} \] 最後一項在 \(r>0\) 時是正的，在 \(r&lt;0\) 時是負的，最小值是 \(r=-\alpha\) 處的 \(-\frac{r_s}{2\alpha}\)。</p><ul>
+<li>\(\frac{E^2}{c^2}-1>\frac{r_s}{2\alpha}\) 時，質點穿過 \(r=0\)，越過 \(r=-\alpha\)，到達 \(r\to-\infty\)。越過 \(r=-\alpha\) 後 \(\left|\frac{dr}{d\tau}\right|\) 逐漸增加，質點被推離。</li>
+<li>\(\frac{E^2}{c^2}-1&lt;\frac{r_s}{2\alpha}\) 時，質點在某個 \(r\in(-\alpha,0]\) 轉向，\(r\) 開始增加。它在有限的固有時間內趨近 \(r=r_-\)，這時 \(w\to\infty\)，世界線離開 \(\widetilde M\)。要描述之後的運動，必須把 \(\widetilde M\) 再延伸。</li></ul>
+<p>圖的橫軸是 \(r/r_s\)。藍線是 \(-\frac{r_sr}{r^2+\alpha^2}\)，紅線的高度是 \(\frac{E^2}{c^2}-1\)，畫出的範圍是質點從右邊落下時經過的 \(r\)。兩條直立的虛線是 \(r_-\) 與 \(r_+\)。</p>
+<div class="fig"><svg id="kx-svg" role="img" aria-label="沿自轉軸落下的質點經過的徑向座標範圍"></svg><div>
+<label for="kx-a"><span>\(\alpha/r_s\)</span><output id="kx-ao"></output></label><input type="range" id="kx-a" min="0.2" max="0.49" step="0.01">
+<label for="kx-v"><span>\(v/c\)</span><output id="kx-vo"></output></label><input type="range" id="kx-v" min="0" max="0.87" step="0.01"><table><tbody><tr><th>結果</th><td id="kx-r"></td></tr><tr><th>到達 \(r\to-\infty\) 所需的 \(v/c\)</th><td id="kx-m"></td></tr></tbody></table></div></div></div>
+<div class="ex" id="gr-ex-kerr-real" data-toc="例 {#}　實際黑洞的內部"><p><b>例 {#}（實際黑洞的內部）</b>　<a href="#gr-def-kerr-ext">延伸克爾時空</a>是沒有其他物質與輻射的理想情形。實際的黑洞由星體塌縮形成，之後還有物質與輻射落入。</p><ul>
+<li>1989 年對帶有電荷、不自轉的黑洞的計算指出，落入的輻射會使內部的曲率無限增長，位置相當於<a href="#gr-def-kerr-horizons">內視界</a>。這種黑洞的內部構造與延伸克爾時空相似［<a href="#gr-ref-38">38</a>］。</li>
+<li>2017 年證明了：內部的初始資料趨近克爾時空時，時空可以延伸到內視界的一部分，度規在那裡是連續的。證明的方法顯示，那裡一般仍然是一種較弱的奇異點［<a href="#gr-ref-37">37</a>］。</li></ul>
+<p>因此一般預期實際的黑洞在內視界以內與延伸克爾時空不同，沒有 \(r&lt;0\) 的區域［<a href="#gr-ref-36">36</a>，§10］。</p></div></section>
+
 <section id="gr-thermo"><h2>{#}　黑洞熱力學</h2>
 
 <h3 id="gr-thermo-1">視界的面積與表面重力</h3>
@@ -400,7 +445,10 @@ html:String.raw`
 <li id="gr-ref-32">D. Tong, <i>Electromagnetism</i>, Ch. 5: Electromagnetism and Relativity, lecture notes, University of Cambridge, <a href="https://www.damtp.cam.ac.uk/user/tong/em/em4.pdf">PDF</a>。</li>
 <li id="gr-ref-33"><i>The CERN Large Hadron Collider: Accelerator and Experiments</i>, Ch. 3: Magnets, JINST 3, S08001 (2008), <a href="https://jinst.sissa.it/LHC/LHCmachine/ch03.pdf">PDF</a>。</li>
 <li id="gr-ref-34">CERN, <i>LHC Vital Statistics</i>, <a href="https://lhc-machine-outreach.web.cern.ch/lhc-vital-statistics.htm">網頁</a>。</li>
-<li id="gr-ref-35">NIST, <i>Ampere: Introduction</i>, <a href="https://www.nist.gov/si-redefinition/ampere-introduction">網頁</a>；<i>NIST Guide to the SI, Appendix A: Definitions of the SI Base Units</i>, <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-definitions-si-base-units">網頁</a>。</li></ol></section>
+<li id="gr-ref-35">NIST, <i>Ampere: Introduction</i>, <a href="https://www.nist.gov/si-redefinition/ampere-introduction">網頁</a>；<i>NIST Guide to the SI, Appendix A: Definitions of the SI Base Units</i>, <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-definitions-si-base-units">網頁</a>。</li>
+<li id="gr-ref-36">M. Visser, <i>The Kerr spacetime: A brief introduction</i>, 2007, <a href="https://arxiv.org/abs/0706.0622">arXiv:0706.0622</a>。</li>
+<li id="gr-ref-37">M. Dafermos, J. Luk, <i>The interior of dynamical vacuum black holes I: The C<sup>0</sup>-stability of the Kerr Cauchy horizon</i>, 2017, <a href="https://arxiv.org/abs/1710.01722">arXiv:1710.01722</a>。</li>
+<li id="gr-ref-38">E. Poisson, W. Israel, <i>Inner-horizon instability and mass inflation in black holes</i>, Physical Review Letters 63, 1663–1666 (1989), <a href="https://doi.org/10.1103/PhysRevLett.63.1663">doi:10.1103/PhysRevLett.63.1663</a>。</li></ol></section>
 `,
 
 init(root){
@@ -544,6 +592,22 @@ init(root){
     for(const x of[.5,1,1.5,2,2.5,3])o+=lab(P(x,0)[0]-(x>2.9?6:0),P(0,-.4)[1]+18,x);
     o+=`<path d="${pl([...up,...dn.reverse()])}Z" fill="color-mix(in srgb,var(--blue) 25%,var(--bg))" stroke="var(--blue)" stroke-width="2.5"/>`+svg('soft',1.5,pl([P(1,-.4),P(1,1)]),'stroke-dasharray="5 5"');
     fig('ke-svg',o);$('ke-o').textContent=a.toFixed(3);$('ke-r').textContent=rp.toFixed(3)});
+  slide('ki-a','kia',.4,a=>{
+    const q=Math.sqrt(.25-a*a),rp=.5+q,rm=.5-q,K=80,P=(r,t,y)=>[180+K*Math.sqrt(r*r+a*a)*Math.sin(t),y-K*r*Math.cos(t)],ell=(r,y)=>pl(Array.from({length:97},(_,i)=>P(r,i*Math.PI/48,y)))+'Z',A=94,B=270;
+    const disc=y=>svg('ink',2.5,pl([[180-K*a,y],[180+K*a,y]]))+dot([180-K*a,y],4.5,'red')+dot([180+K*a,y],4.5,'red'),arrow=(y0,y1)=>svg('soft',1.8,`M180 ${y0}V${y1}M176 ${y1-7}L180 ${y1}L184 ${y1-7}`);
+    const inn=[],out=[];for(let i=0;i<=120;i++){const t=.02+(Math.PI-.04)*i/120,s=Math.sin(t)**2,F=u=>(u*u+a*a)*(u*u+a*a*(1-s))-u*a*a*s;let l=null,h=null;for(let n=1;n<=800;n++)if(F(n/800)<0){l??=(n-1)/800;h=n/800}if(h){inn.push([l,t]);out.push([h,t])}}
+    const half=s=>pl([...out,...inn.reverse().slice()].map(([u,t])=>P(-u,s*t,B)))+'Z';const right=half(1);inn.reverse();const left=half(-1);
+    fig('ki-svg',`<path d="${ell(rp,A)}${ell(rm,A)}" fill-rule="evenodd" fill="color-mix(in srgb,var(--blue) 14%,var(--bg))"/>`+svg('blue',2.5,ell(rp,A))+svg('sun',2.5,ell(rm,A))+arrow(4,A-5)+disc(A)+lab(354,20,'r ≥ 0','end')+svg('line',1,'M6 182H354')+`<path d="${right}${left}" fill="color-mix(in srgb,var(--red) 30%,var(--bg))"/>`+arrow(B+5,352)+disc(B)+lab(354,202,'r ≤ 0','end'));
+    $('ki-o').textContent=a.toFixed(2);$('ki-p').textContent=rp.toFixed(3);$('ki-m').textContent=rm.toFixed(3)});
+  if($('kx-svg')){L.kxa??=.3;L.kxv??=.6;const go=()=>{
+    const a=L.kxa,v=L.kxv,e=v*v/(1-v*v),q=Math.sqrt(.25-a*a),P=(x,y)=>[190+x*54,188-y*50],V=r=>-r/(r*r+a*a),top=1/(2*a),pass=e>top,turn=pass?-3:e<1e-9?0:(-1+Math.sqrt(Math.max(0,1-4*e*e*a*a)))/(2*e);let o='';
+    for(const y of[-2,-1,0,1,2,3])o+=svg(y?'line':'ink',1,pl([P(-3,y),P(3,y)]))+lab(24,P(0,y)[1]+4,(y<0?'−':'')+Math.abs(y),'end');
+    for(const x of[-3,-2,-1,0,1,2,3])o+=lab(P(x,0)[0],336,(x<0?'−':'')+Math.abs(x));
+    o+=svg('line',1,pl([P(0,-2.6),P(0,3.3)]));for(const r of[.5-q,.5+q])o+=svg('soft',1.5,pl([P(r,-2.6),P(r,3.3)]),'stroke-dasharray="5 5"');
+    o+=svg('blue',2.5,pl(Array.from({length:301},(_,i)=>-3+i/50).map(r=>P(r,V(r)))))+svg('red',3,pl([P(3,e),P(turn,e)]));
+    const z=P(turn,e);o+=pass?svg('red',3,`M${z[0]+9} ${z[1]-7}L${z[0]} ${z[1]}L${z[0]+9} ${z[1]+7}`):dot(z,5,'red');fig('kx-svg',o);
+    $('kx-a').value=a;$('kx-v').value=v;$('kx-ao').textContent=a.toFixed(2);$('kx-vo').textContent=v.toFixed(2);$('kx-r').textContent=pass?'到達 r → −∞':`在 r = ${f(turn,3)} r_s 轉向`.replace('r_s','rₛ');$('kx-m').textContent='大於 '+Math.sqrt(top/(1+top)).toFixed(3)};
+    for(const[i,key]of[['kx-a','kxa'],['kx-v','kxv']])$(i).addEventListener('input',x=>{L[key]=+x.target.value;go()});go()}
   slide('go-r','gor',.6,R=>{
     const s=Math.sinh(R),q=Math.sqrt(1+s*s),d=(x,y)=>{const n=150/Math.hypot(x,y);return[180+n*x,180-n*y]},l=d(-1,Math.SQRT2*s+q),r=d(1,q-Math.SQRT2*s),g=s*s-s**4,t=Math.abs(g)<.01?'近似類光':g<0?'類時':'類空';
     fig('go-svg',`<path d="M180 180L${pt(l)}A150 150 0 0 1 ${pt(r)}Z" fill="color-mix(in srgb,var(--sun) 35%,var(--bg))"/>`+svg('line',1,'M10 180H350M180 10V350')+svg('sun',3,pl([l,[180,180],r]))+svg('red',3.5,'M180 180H290M279 173L290 180L279 187')+lab(296,198,'γ 的切向量','middle','red')+lab(190,20,'∂/∂x⁰','start')+lab(348,170,'∂/∂φ','end'));
