@@ -275,7 +275,6 @@
     if (terms) {
       graph ??= window.TERMS_PAGE($('terms'), {
         DOC,
-        Y: window.SYMBOLS,
         tex,
         num: (x) => NUM[x]?.full || '',
         note: (x) => NOTES.find((n) => n.id === x).name,

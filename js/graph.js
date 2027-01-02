@@ -1,401 +1,93 @@
-// 名詞的依賴關係：直接從定義的原文算出，沒有另外維護的資料。
-// 節點：每個 .def 裡的粗體名詞（標題除外）。名稱取 <b data-term="…"> 或粗體文字。
-// 依賴分三種：
-//   give  X 有很多個，要先給定其中一個，名詞才有所指（「設 g 為度規」→ g 的列維-奇維塔聯絡）
-//   the   X 只有一個，或已由給定的東西決定，沒得選；用到的是那一個 X 本身（愛因斯坦場方程式 → 能量動量張量）
-//   use   只用到 X 這個概念（「定義為……的張量場」；或名詞本身就是某種 X，例如勞侖茲度規是一種度規）
-// 名詞在前提給定後是否只有一個，記在 one；指向它的依賴一律是 the。判斷不對時加 data-one="名詞、-名詞"。
-// 判斷不對時，在 .def 加 data-dep="名詞：+給定的名詞、~用到的名詞、-不算依賴的名詞；名詞：……"。
-window.TERMS = (DOC, Y) => {
-  const nodes = [],
-    byDef = {},
-    warn = [];
-  // 沒有在筆記中定義的名詞。光滑流形、曲線等是數學的背景；物體、時鐘等是物理的未定義名詞。
-  const BASE = [
-    ['光滑流形', /光滑流形/],
-    ['子流形', /子流形/],
-    ['光滑曲線', /光滑曲線|曲線/],
-    ['向量場', /向量場/],
-    ['座標卡', /座標卡/],
-    ['物體', /物體/],
-    ['物質', /物質/],
-    ['時鐘', /時鐘/],
-    ['星體', /星體/],
-  ];
-  for (const [name] of BASE)
-    nodes.push({
-      id: 'base:' + name,
-      name,
-      plain: name,
-      base: true,
-      note: /物|時鐘|星/.test(name) ? 'gr' : 'dg',
-      dep: new Map(),
-    });
-  const clean = (s) => s.replace(/[\u0001]\d+\u0002|[\u0003-\u0005]/g, '');
-  const defs = [];
+// 名詞的依賴關係：全部寫在定義敘述裡用到名詞的地方，這裡只讀取與檢查，不猜測。
+// 名詞是 .def 裡的粗體（標題除外），名稱取 <b data-term="…"> 或粗體文字；
+// 前提給定後只有一個的加上 data-one，沒寫表示有很多個，或是一種性質。
+// 敘述用到名詞 X 時，在那幾個字、那條連結或那個式子上寫 data-dep="種類X"：
+//   +X  X 有很多個，要先給定其中一個，名詞才有所指
+//   =X  X 只有一個，或已由給定的東西決定，沒得選；用到的是那一個 X 本身
+//   ~X  只用到 X 這個概念，或名詞本身就是某種 X
+//   -X  提到 X，但不算依賴（只給 tools/terms.js 檢查漏標用）
+// X 就是那幾個字，或是連到的定義裡名稱以那幾個字結尾的名詞時，省略 X。
+// 一處用到好幾個時用「；」分開。依賴屬於同一個 .def 的所有名詞，只屬於其中幾個時寫「+X→甲、乙」。
+window.TERMS = (DOC) => {
+  const KIND = { '+': 'give', '=': 'the', '~': 'use' },
+    nodes = [],
+    warn = [],
+    defs = [],
+    name = {};
+  const add = (n) => {
+    if (name[n.name])
+      warn.push(`名稱重複：${n.name}（${name[n.name].id}、${n.id}），請加 data-term`);
+    else name[n.name] = n;
+    nodes.push(n);
+  };
+  // 沒有在筆記中定義、直接使用的名詞。
+  const BASE = {
+    dg: ['光滑流形', '子流形', '光滑曲線', '向量場', '座標卡'],
+    gr: ['物體', '物質', '時鐘', '星體'],
+  };
+  for (const note in BASE)
+    for (const x of BASE[note])
+      add({ id: 'base:' + x, name: x, plain: x, base: true, note, dep: new Map() });
   for (const note in DOC)
     for (const el of DOC[note].querySelectorAll('.def[id]')) {
-      const bs = [...el.querySelectorAll('b')],
-        title = bs[0].textContent.replace(/^[^（]*（|）$/g, ''),
-        d = { el, note, title, terms: [] };
-      bs.slice(1).forEach((b, i) => {
-        const name = b.dataset.term || b.textContent;
-        let t = d.terms.find((x) => x.name === name);
+      const d = { el, note, terms: [], skip: new Set() };
+      for (const b of [...el.querySelectorAll('b')].slice(1)) {
+        const x = b.dataset.term || b.textContent,
+          en = /^（([A-Za-z][^）]*)）/
+            .exec(b.nextSibling?.data || '')?.[1]
+            .replace(/\\\(|\\\)/g, '');
+        let t = d.terms.find((y) => y.name === x);
         if (!t) {
           t = {
-            id: el.id + (d.terms.length ? ':' + d.terms.length : ''),
-            name,
+            id: el.id + ':' + x,
+            name: x,
             plain: b.textContent,
             def: el.id,
             note,
             el,
-            at: [],
+            one: 'one' in b.dataset,
             dep: new Map(),
           };
           d.terms.push(t);
-          nodes.push(t);
+          add(t);
         }
-        t.at.push(i + 1);
-        const en = /^（([A-Za-z][^）]*)）/.exec(b.nextSibling?.data || '');
-        if (en) t.en = en[1].replace(/\\\(|\\\)/g, '');
-      });
-      byDef[el.id] = d.terms;
+        t.en ??= en;
+      }
       defs.push(d);
     }
-  const seen = {};
-  for (const n of nodes) {
-    if (seen[n.name])
-      warn.push(`名稱重複：${n.name}（${seen[n.name].id}、${n.id}），請加 data-term`);
-    else seen[n.name] = n;
-  }
-  // 沒有連結的名詞用文字比對，長的優先；一個字的只認連結。
-  const words = [];
-  for (const n of nodes) if (!n.base) if (n.name.length > 1) words.push([n.name, n]);
-  words.sort((a, b) => b[0].length - a[0].length);
-  // 一段文字裡提到的名詞：[名詞, 開始, 結束]
-  function mentions(s, links, self) {
-    const o = [],
-      mask = [...s];
-    for (const m of s.matchAll(/\u0001(\d+)\u0002([^\u0003]*)\u0003/g)) {
-      const h = links[m[1]].slice(1),
-        txt = clean(m[2]),
-        ts = byDef[h];
-      if (ts) {
-        let hit = ts.filter((t) => txt.includes(t.plain) || txt.includes(t.name));
-        hit = hit.filter(
-          (t) =>
-            !hit.some(
-              (u) =>
-                u !== t &&
-                u.plain.length > t.plain.length &&
-                u.plain.includes(t.plain) &&
-                txt.split(u.plain).join('').indexOf(t.plain) < 0,
-            ),
-        );
-        for (const t of hit.length
-          ? hit
-          : /\{#/.test(txt)
-            ? /如\s*$/.test(s.slice(0, m.index))
-              ? ts.filter((t) => t.el.querySelector('b').textContent.includes(t.plain)).slice(0, 1)
-              : []
-            : ts.slice(0, 1))
-          o.push([t, m.index, m.index + m[0].length]);
-      } else if (h) o.push([{ ref: h }, m.index, m.index + m[0].length]);
-      if (ts) for (let i = m.index; i < m.index + m[0].length; i++) mask[i] = '\u0000';
-    }
-    let r = mask.join('');
-    for (const [w, t] of words)
-      for (let i = r.indexOf(w); i >= 0; i = r.indexOf(w, i + 1)) {
-        o.push([t, i, i + w.length]);
-        r = r.slice(0, i) + '\u0000'.repeat(w.length) + r.slice(i + w.length);
-      }
-    for (const [name, re] of BASE) {
-      const g = new RegExp(re, 'g');
-      for (const m of r.matchAll(g)) {
-        if (name === '光滑曲線' && /[時光空]$/.test(r.slice(0, m.index))) continue;
-        o.push([seen[name], m.index, m.index + m[0].length]);
-      }
-    }
-    return o.filter((x) => x[0] !== self).sort((a, b) => a[1] - b[1]);
-  }
-  // 句子：以句號與段落分開，括號內不分；清單的每一項只看得到清單之前的句子。
-  function sentences(el) {
-    const { out, math, links } = Y.flat(el),
-      o = [];
-    let cur = '',
-      d = 0,
-      b = 0;
-    const push = () => {
-      if (cur.trim()) o.push({ s: cur.trim() });
-      cur = '';
-    };
-    for (const ch of out) {
-      if (/[（「]/.test(ch)) d++;
-      if (/[）」]/.test(ch)) d--;
-      if (ch === '\n') {
-        d = 0;
-        push();
-        continue;
-      }
-      cur += ch;
-      if (ch === '。' && !d) push();
-    }
-    push();
-    for (const x of o) {
-      x.bold = [...x.s].filter((c) => c === '\u0004').map(() => b++);
-      x.syms = new Set();
-      x.math = [...x.s.matchAll(/\u0006(\d+)\u0007/g)].map((m) => math[m[1]].tex);
-      for (const t of x.math) syms(t).forEach((k) => x.syms.add(k));
-    }
-    return { list: o, links, math };
-  }
-  const syms = (t) => {
-    const o = new Set();
-    Y.walk(t, (x) => {
-      if (
-        /^(?:[A-Za-z]|\\)/.test(x.nuc) &&
-        !/\\mathbb|^\\(?:partial|boldsymbol\{\\partial|mathfrak|mathrm)|^[i-l]$|^\\(?:mu|nu)$/.test(
-          x.nuc,
-        )
-      )
-        o.add(
-          x.nuc.replace(/^\\boldsymbol\{(\\gamma)\}$/, '$1') +
-            (x.sub && !/^(?:[i-l]|\\[a-z]+|[pq]|[\d ]+|.*[ij\\].*)$/.test(x.sub)
-              ? '_' + x.sub
-              : ''),
-        );
-      return null;
-    });
-    return o;
+  // 省略名稱時，那幾個字指的是哪一個名詞。
+  const named = (el) => {
+    const text = el.textContent,
+      to = (el.getAttribute('href') || '').slice(1),
+      hit = nodes.filter((n) => to && n.def === to && n.name.endsWith(text));
+    return name[text] || (hit.length === 1 ? hit[0] : null);
   };
-  // 定義以外的段落（定理、命題）提到的名詞，用於「定理 4.6 的聯絡稱為……」。
-  const refs = {};
-  function inside(h) {
-    if (refs[h]) return refs[h];
-    let el;
-    for (const n in DOC) el ??= DOC[n].querySelector('#' + CSS.escape(h));
-    const box = el?.closest('.thm');
-    if (!box) return (refs[h] = []);
-    const { out, links } = Y.flat(box),
-      body = out
-        .replace(/\u0004[^\u0005]*\u0005/, '')
-        .split(/(?<=。)|\n/)
-        .filter((x) => !/^\s*設/.test(x))
-        .join('\n');
-    return (refs[h] = [
-      ...new Set(
-        mentions(body, links)
-          .map((m) => m[0])
-          .filter((t) => !t.ref),
-      ),
-    ]);
-  }
-  for (const d of defs) {
-    const { list, links, math } = sentences(d.el);
-    if (list[0])
-      list[0].s = list[0].s.replace(/^\s*\u0004[^\u0005]*\u0005/, (m) => ' '.repeat(m.length));
-    const bound = {}; // 在這個定義裡命名的符號，例如「S 稱為純量曲率」
-    const own = (m, x) =>
-      x.s.slice(0, m[1]).lastIndexOf('\u0004') > x.s.slice(0, m[1]).lastIndexOf('\u0005'); // 名詞自己的粗體，不算提到
-    let prev;
-    for (const t of d.terms) {
-      const add = (x, kind, why) => {
-        if (x === t) return;
-        const o = t.dep.get(x);
-        if (!o || (o.kind === 'use' && kind === 'give')) t.dep.set(x, { kind, why });
-      };
-      for (const at of t.at) {
-        const i = list.findIndex((x) => x.bold.includes(at)),
-          main = list[i];
-        if (!main) continue;
-        // 一句定義好幾個名詞時，只看這個名詞自己的那一段。
-        const bs = [...main.s.matchAll(/\u0004/g)].map((m) => m.index),
-          own1 = main.bold.filter((b) => b),
-          k = own1.indexOf(at),
-          cut = (n) => Math.max(...['，', '；', '。'].map((c) => main.s.lastIndexOf(c, bs[n]))) + 1;
-        let from = k ? cut(k) : 0;
-        const to = k + 1 < bs.length ? cut(k + 1) : main.s.length,
-          pos = bs[k];
-        if (to <= from || (k && cut(k) <= bs[k - 1])) from = 0;
-        const seg = main.s.slice(from, Math.max(to, pos + 1)),
-          symsIn = (q) => {
-            const o = new Set();
-            for (const m of q.matchAll(/\u0006(\d+)\u0007/g))
-              syms(math[m[1]].tex).forEach((x) => o.add(x));
-            return o;
-          };
-        if (!/\u0006/.test(seg) || /^(?:它|其)/.test(clean(seg).trim())) from = 0;
-        // 名詞用來描述的對象（「g 稱為勞侖茲度規」「稱 ∇ 無撓」）：名詞是它的一種，不是要另外給定它。
-        const head = main.s.slice(from, pos).replace(/\u0001\d+\u0002|\u0003/g, ''),
-          sub =
-            /稱\s*\u0006(\d+)\u0007\s*(?:為|滿足|沿\s*\u0006\d+\u0007|與\s*\u0006\d+\u0007)?\s*$/.exec(
-              head,
-            ) || /\u0006(\d+)\u0007\s*稱為(?:它的|其)?\s*$/.exec(head);
-        // 前提給定後是否只有一個：「g 的 X」「觀察者量得的 X」，以及寫明的方程式。
-        if (/方程式$/.test(t.name) || (!sub && /(?<![上中])的\s*$/.test(head))) t.one = true;
-        let subject = sub ? symsIn(sub[0]) : new Set();
-        if (sub && /與\s*\u0006\d+\u0007\s*$/.test(head)) subject = syms(math[sub[1]].tex);
-        if (!sub && k && /^[^\u0005]*時稱為|則稱\s*$/.test(head) && prev) subject = prev;
-        prev = subject;
-        const after = /^[^\u0005]*\u0005(?:（[^）]*）)?\s*\u0006(\d+)\u0007/.exec(
-          main.s.slice(pos),
-        );
-        const intro = new Set(list.slice(0, i).flatMap((x) => [...x.syms]));
-        for (const q of [
-          ...subject,
-          ...(after ? syms(math[after[1]].tex.split(/=|\\in(?![a-z])|:/)[0]) : []),
-        ])
-          if (!intro.has(q)) bound[q] ??= t;
-        // 由符號往回找：用到的符號在哪一句引入，那一句就是名詞的前提。
-        const need = new Set([i]),
-          queue = [...symsIn(main.s.slice(from, Math.max(to, pos + 1)))],
-          done = new Set();
-        while (queue.length) {
-          const q = queue.pop();
-          if (done.has(q)) continue;
-          done.add(q);
-          if (bound[q]) {
-            if (bound[q] !== t)
-              add(bound[q], new RegExp('\u0007\\s*的\\s*$').test(head) ? 'give' : 'use', main);
-            continue;
-          }
-          const j = list.findIndex((x, n) => n < i && x.syms.has(q));
-          if (j >= 0 && !need.has(j)) {
-            need.add(j);
-            queue.push(...list[j].syms);
-          }
-        }
-        // 「方程式稱為 A，T 稱為它的 B」：B 屬於 A。「A 為 a 的 B 定義為……」：A 是 B 的參數。
-        if (/稱為它的\s*$/.test(head)) {
-          const o = d.terms.find(
-            (x) =>
-              x.at.some((n) => main.bold.includes(n)) ||
-              (own1.length === 1 && x !== t && list[i - 1]?.bold.some((n) => x.at.includes(n))),
-          );
-          if (o) add(o, 'give', main);
-        }
-        const par =
-          /^\u0004[^\u0005]*\u0005(?:（[^）]*）)?\s*為\s*\u0006\d+\u0007\s*的\s*\u0004/.test(
-            main.s.slice(pos),
-          ) && d.terms.find((x) => x.at.includes(own1[k + 1]));
-        if (par) add(par, 'give', main);
-        for (const j of [...need].sort((a, b) => a - b)) {
-          const x = list[j],
-            ms = mentions(x.s, links, t);
-          for (const m of ms) {
-            const [y, a, b] = m;
-            if ((j === i && (a < from || a >= Math.max(to, pos + 1))) || own(m, x)) continue;
-            const pre = x.s.slice(0, a),
-              post = x.s.slice(b),
-              clause = clean(
-                pre.slice(
-                  Math.max(pre.lastIndexOf('，'), pre.lastIndexOf('。'), pre.lastIndexOf('；')) + 1,
-                ),
-              );
-            if (y.ref) {
-              if (/見\s*$/.test(pre) || (j !== i && !/如\s*$/.test(pre))) continue;
-              for (const z of inside(y.ref))
-                if (z !== t && !z.base && !d.terms.includes(z) && !t.dep.has(z))
-                  t.dep.set(z, { kind: 'use', why: x, ref: y.ref });
-              continue;
-            }
-            if (
-              (y.plain === '分量' && /^矩陣/.test(post)) ||
-              d.terms.indexOf(y) > d.terms.indexOf(t)
-            )
-              continue;
-            // 前提中的「設 X 為 <名詞>」是給定；「X 為其 <名詞>」「X 為 g 的 <名詞>」由別的東西決定，只是用到概念。
-            const setup = /^\s*(?:設|令)/.test(clean(x.s)) && !(j === i && a > pos);
-            const named =
-              /(?:^|設|令|、)\s*(?:\u0006\d+\u0007\s*(?:與|、)?\s*)+(?:分別)?為[^\u0006]*(?:\u0006\d+\u0007[^\u0006]*)*$/.test(
-                clause,
-              ) || /設[^為]*$/.test(clause);
-            const derived =
-                /(?:其|\u0007\s*的|\u0003\s*的|給出)\s*(?:\u0001\d+\u0002)?$/.test(pre) &&
-                !/為\s*\u0006\d+\u0007(?:、\u0006\d+\u0007)*\s*的\s*(?:\u0001\d+\u0002)?$/.test(
-                  pre,
-                ),
-              like = setup && /如\s*$/.test(pre) && /\{##?\}/.test(x.s.slice(a, b));
-            const last = /^\s*(?:\u0003)?\s*(?:$|[，。、]|\u0006|中|上|通過|的|在)/.test(post);
-            const lhs = /\u0006(\d+)\u0007/.exec(clause),
-              isSub = lhs && [...syms(math[lhs[1]].tex)].some((q) => subject.has(q));
-            const before =
-              j === i &&
-              b <= pos &&
-              /^\s*(?:\u0006\d+\u0007\s*)?的\s*$/.test(clean(x.s.slice(b, pos))) &&
-              !isSub;
-            const first =
-                setup && /^\s*設?\s*$/.test(clause) && !/^\s*(?:\u0006|為)/.test(clean(post)),
-              chosen = setup && /取定一個\s*(?:\u0001\d+\u0002)?$/.test(pre);
-            add(
-              y,
-              (first && !isSub) ||
-                chosen ||
-                like ||
-                (y.name === '觀察者' &&
-                  j === i &&
-                  b <= pos &&
-                  /^\s*(?:在|量得)/.test(clean(post))) ||
-                (setup && named && !derived && last && !isSub) ||
-                before
-                ? 'give'
-                : 'use',
-              x,
-            );
-          }
-        }
-      }
-    }
-    // 度規等都已經帶著它所在的流形，只有沒有別的前提時才列出。
-    const mfd = seen['光滑流形'];
-    for (const t of d.terms)
-      if (
-        (t.dep.size > 1 &&
-          t.dep.get(mfd)?.kind !== 'use' &&
-          [...t.dep].some(([x, v]) => v.kind === 'give' && x !== mfd)) ||
-        ([...t.dep].some(([x]) => x !== mfd) &&
-          t.dep.get(mfd)?.kind === 'use' &&
-          !/光滑流形/.test(
-            clean(t.dep.get(mfd).why.s)
-              .split('稱為')[0]
-              .replace(/^設[^，]*，/, '')
-              .split('定義為')[1] || '',
-          ))
-      )
-        t.dep.delete(mfd);
-    // 手動更正
-    for (const part of (d.el.dataset.dep || '').split('；').filter(Boolean)) {
-      const [n, l] = part.split('：'),
-        ts = n === '*' ? d.terms : d.terms.filter((t) => t.name === n);
-      if (!ts.length || !l) {
-        warn.push(`data-dep 找不到名詞：${d.el.id} ${part}`);
-        continue;
-      }
-      for (const w of l.split('、')) {
-        const y = seen[w.slice(1)];
-        if (!y || !/[-+~]/.test(w[0])) {
-          warn.push(`data-dep 看不懂：${d.el.id} ${w}`);
-          continue;
-        }
-        for (const t of ts)
-          if (t !== y) {
-            if (w[0] === '-') {
-              if (!t.dep.has(y)) warn.push(`data-dep 多餘：${d.el.id} ${t.name} ${w}`);
-              t.dep.delete(y);
-            } else t.dep.set(y, { kind: w[0] === '+' ? 'give' : 'use', fixed: true });
-          }
-      }
-    }
-  }
   for (const d of defs)
-    for (const w of (d.el.dataset.one || '').split('、').filter(Boolean)) {
-      const no = w[0] === '-',
-        t = d.terms.find((x) => x.name === (no ? w.slice(1) : w));
-      if (!t || !!t.one === !no) warn.push(`data-one 找不到名詞或多餘：${d.el.id} ${w}`);
-      else t.one = !no;
-    }
-  // X 只有一個時沒得選，用到的就是那一個 X 本身。
-  for (const n of nodes) for (const [x, v] of n.dep) if (x.one) n.dep.set(x, { ...v, kind: 'the' });
+    for (const el of d.el.querySelectorAll('[data-dep]'))
+      for (const part of el.dataset.dep.split('；')) {
+        const bad = (m) => warn.push(`${d.el.id}：「${el.textContent}」的標記「${part}」${m}`),
+          [, k, x, list] = /^([-+=~])([^→]*)(?:→(.+))?$/.exec(part) || [],
+          y = x ? name[x] : k && named(el),
+          own = list ? list.split('、').map((o) => d.terms.find((t) => t.name === o)) : d.terms;
+        if (!k) bad('看不懂，要以 +、=、~ 或 - 開頭');
+        else if (!y) bad(x ? '寫的名詞不存在' : '看不出是哪個名詞，請寫出名稱');
+        else if (k === '-') d.skip.add(y);
+        else if (own.includes(undefined)) bad('的「→」後面有不在這個定義裡的名詞');
+        else if (own.includes(y)) bad('讓名詞用到自己，請用「→」寫明是哪個名詞用到它');
+        else
+          for (const t of own) {
+            const old = t.dep.get(y);
+            if (old && old.kind !== KIND[k]) bad(`和「${t.name}」的另一個標記種類不同`);
+            else t.dep.set(y, { kind: KIND[k] });
+          }
+      }
+  // 「唯一」與依賴的種類要一致：X 唯一時只能用 =，不唯一時不能用 =。
+  for (const n of nodes)
+    for (const [x, v] of n.dep)
+      if (!!x.one !== (v.kind === 'the'))
+        warn.push(
+          `${n.def}：「${n.name}」對「${x.name}」要用 ${x.one ? '=（它是唯一的）' : '+ 或 ~（它不是唯一的）'}`,
+        );
   // 循環：名詞直接或間接用到自己，代表定義或判斷有錯。
   const state = new Map(),
     walk = (n, path) => {
@@ -411,12 +103,12 @@ window.TERMS = (DOC, Y) => {
       state.set(n, 2);
     };
   for (const n of nodes) walk(n, []);
-  return { nodes, warn, byDef };
+  return { nodes, warn, defs, name };
 };
 
 // 名詞關係頁：#terms 是全圖，#terms/<名詞> 選定一個名詞。箭頭由前提指向用到它的名詞。
-window.TERMS_PAGE = (root, { DOC, Y, tex, num, note }) => {
-  const { nodes, warn } = window.TERMS(DOC, Y),
+window.TERMS_PAGE = (root, { DOC, tex, num, note }) => {
+  const { nodes, warn } = window.TERMS(DOC),
     name = Object.fromEntries(nodes.map((n) => [n.name, n]));
   for (const w of warn) console.error(w);
   for (const n of nodes) n.out = new Map();
