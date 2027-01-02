@@ -10,6 +10,23 @@ const deflection=b=>{const h=Math.PI/720,F=u=>1.5*u*u-u,path=[];let u=0,v=1/b,f=
   return{path,angle:f-Math.PI}};
 // 地球附近：高度 H（公尺）的靜止時鐘、圓軌道時鐘每天比地面時鐘多走幾微秒
 const earthClock=H=>{const s=2*3.986004418e14/299792458**2,R=6.371e6,g=Math.sqrt(1-s/R),d=x=>(Math.sqrt(1-x)/g-1)*86400e6;return{still:d(s/(R+H)),orbit:d(1.5*s/(R+H))}};
+// 克爾時空中質點的軌跡：長度以 r_s/2 為單位，c=1，質點質量為 1。由兩個轉向點 r1<=r2 與最大緯度決定守恆量，再對 dλ=dτ/Σ 積分。
+const kerrOrbit=(a,kind)=>{
+  const D=r=>r*r-2*r+a*a,rp=1+Math.sqrt(1-a*a),[r1,r2,lat,sg,len]={circle:[7,7.6,50,1,14],ellipse:[8,20,50,1,14],pro:[10,24,0,1,8],retro:[10,24,0,-1,8],fly:[5,0,35,1,0],fall:[6,0,30,0,0]}[kind];
+  const z=Math.sin(lat*Math.PI/180)**2,F=r=>[(r*r+a*a*z)*D(r),r**4+a*a*(r*(r+2)+z*D(r)),2*a*r,r*(r-2)+z/(1-z)*D(r)];
+  const [d1,f1,g1,h1]=F(r1);let E,L,Q,th=Math.PI/2,r=r1;
+  if(kind==='fall'){L=0;th=Math.PI/2-lat*Math.PI/180;E=Math.sqrt(d1/f1);Q=z*a*a*(1-E*E)}
+  else{
+    if(r2){const[d2,f2,g2,h2]=F(r2),k=d1*h2-h1*d2,e=d1*g2-g1*d2,p=f1*h2-h1*f2,n=f1*g2-g1*f2,s=g1*h2-h1*g2;E=Math.sqrt((k*p+2*e*s-sg*2*Math.sqrt(Math.max(0,s*(s*e*e+p*e*k-n*k*k))))/(p*p+4*n*s))}
+    else E=1.05;
+    L=(-g1*E+sg*Math.sqrt(g1*g1*E*E+(f1*E*E-d1)*h1))/h1;Q=z*(a*a*(1-E*E)+L*L/(1-z))}
+  // R(r) 與 Θ(θ) 的導數；用二階方程式就不必處理轉向點的正負號
+  const K=(L-a*E)**2+Q,f=([r,v,t,w])=>{const P=E*(r*r+a*a)-a*L,s=Math.sin(t),c=Math.cos(t),s2=s*s,b=a*a*(1-E*E);
+    return[v,2*E*r*P-(r-1)*(r*r+K)-r*D(r),w,c*s*b+(s2>1e-12?L*L*c/(s2*s):0),L===0?a*P/D(r)-a*E:a*P/D(r)-a*E+L/s2]};
+  const run=(dir,stop)=>{let y=[r,0,th,dir*Math.sqrt(Math.max(0,Q-Math.cos(th)**2*(a*a*(1-E*E)+(L?L*L/Math.sin(th)**2:0)))),0],o=[[y[0],y[2],y[4]]];
+    for(let i=0;i<6000;i++){const h=dir*(kind==='fall'?.01:kind==='fly'?.015:.05)/Math.max(1,Math.sqrt(Math.abs(f(y)[4]))) / Math.max(1,Math.sqrt(y[0]/1.5)),A=f(y),q=(u,m)=>y.map((x,j)=>x+m*u[j]),B=f(q(A,h/2)),C=f(q(B,h/2)),G=f(q(C,h));y=y.map((x,j)=>x+h/6*(A[j]+2*B[j]+2*C[j]+G[j]));if(!(y[0]>rp*1.0005))break;o.push([y[0],y[2],y[4]]);if(stop(y))break}return o};
+  const path=kind==='fly'?[...run(-1,y=>y[0]>26).reverse(),...run(1,y=>y[0]>26).slice(1)]:run(1,y=>len&&Math.abs(y[4])>2*Math.PI*len);
+  return{path,E,L,Q,rp}};
 (window.CHAPTERS??={}).gr={
 html:String.raw`
 <section><h1>廣義相對論</h1>
@@ -207,7 +224,18 @@ html:String.raw`
 <p>以 LAGEOS 來說，軌道與赤道面的交點每年移動約 \(1.8\ \mathrm m\)。2019 年合併三顆衛星的雷射測距資料，扣除地球扁率的影響後，測得的轉動是理論值的 \(0.991\pm0.02\) 倍［<a href="#gr-ref-18">18</a>］。</p></div>
 <div class="ex" id="gr-ex-ergo" data-toc="例 {#}　無法停在原地的區域"><p><b>例 {#}（無法停在原地的區域）</b>　設 \(r_s,\alpha,r_+,g\) 如<a href="#gr-def-kerr">{##}</a>，\(\alpha>0\)。質點停在原地時，世界線的切向量與 \(\frac{\boldsymbol\partial}{\boldsymbol\partial x^0}\) 平行，所以必須 \(g_{00}&lt;0\)。在 \(\theta=\frac\pi2\) 上，\(g_{00}=-1+\frac{r_s}r\)，因此 \(r_+&lt;r\le r_s\) 時沒有任何質點能停在原地。在 \(r,\theta\) 不變的世界線上，令 \(w=\frac{d\varphi}{dx^0}\)，類時的條件是 \(g_{00}+2g_{03}w+g_{33}w^2&lt;0\)，即 \[ \frac{-g_{03}-\sqrt{g_{03}^2-g_{00}g_{33}}}{g_{33}}&lt;w&lt;\frac{-g_{03}+\sqrt{g_{03}^2-g_{00}g_{33}}}{g_{33}} \] \(r&lt;r_s\) 時下限是正的，質點必定順著自轉的方向轉。圖的橫軸是 \(r/r_s\)，縱軸是 \(r_sw\)，著色的區域是 \(\theta=\frac\pi2\) 上容許的值，直立的虛線是 \(r=r_s\)。</p>
 <div class="fig"><svg id="ke-svg" role="img" aria-label="克爾時空赤道面上質點容許的角速度範圍"></svg><div>
-<label for="ke-a"><span>\(\alpha/r_s\)</span><output id="ke-o"></output></label><input type="range" id="ke-a" min="0" max="0.495" step="0.005"><table><tbody><tr><th>\(r_+/r_s\)</th><td id="ke-r"></td></tr></tbody></table></div></div></div></section>
+<label for="ke-a"><span>\(\alpha/r_s\)</span><output id="ke-o"></output></label><input type="range" id="ke-a" min="0" max="0.495" step="0.005"><table><tbody><tr><th>\(r_+/r_s\)</th><td id="ke-r"></td></tr></tbody></table></div></div></div>
+<h3 id="gr-kerr-orbits">質點的軌跡</h3>
+<div class="def" id="gr-def-carter" data-toc="定義 {#}　卡特常數" data-sym="\(\alpha\) 為克爾時空的參數，\(J=mc\alpha\)；\(\Sigma=r^2+\alpha^2\cos^2\theta\)；\(Q\) 為卡特常數"><p><b>定義 {#}（卡特常數）</b>　設 \(\alpha,\Sigma,g\) 如<a href="#gr-def-kerr">{##}</a>，\(\gamma\) 為<a href="#gr-def-freefall">自由落體</a>的世界線，以<a href="#gr-def-proper-time">固有時間</a> \(\tau\) 為參數，\(E=-g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial x^0}\right)\)，\(L=g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial\varphi}\right)\)。\(\gamma\) 的<b>卡特常數</b>（Carter constant）定義為 \[ Q=\left(\Sigma\,\frac{d\theta}{d\tau}\right)^2+\cos^2\theta\left(\alpha^2(c^2-E^2)+\frac{L^2}{\sin^2\theta}\right) \]</p></div>
+<div class="thm" id="gr-prop-kerr-orbit" data-toc="命題 {#}　克爾時空的軌道方程式" data-sym="\(r_s\) 為克爾時空的參數，\(m=\frac{c^2r_s}{2G}\)；\(\alpha\) 為克爾時空的參數，\(J=mc\alpha\)；\(\Sigma=r^2+\alpha^2\cos^2\theta\)；\(\Delta=r^2-r_sr+\alpha^2\)；\(E=-g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial x^0}\right)\)；\(L=g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial\varphi}\right)\)；\(Q\) 為卡特常數"><p><b>命題 {#}（克爾時空的軌道方程式）</b>　設 \(r_s,\alpha,\Sigma,\Delta\) 如<a href="#gr-def-kerr">{##}</a>，\(\gamma,\tau,E,L,Q\) 如<a href="#gr-def-carter">{##}</a>。</p><ol><li>\(E,L,Q\) 沿 \(\gamma\) 是常數，而且［<a href="#gr-ref-30">30</a>，§2］ \[ \left(\Sigma\,\frac{dr}{d\tau}\right)^2=\left(E(r^2+\alpha^2)-\alpha L\right)^2-\Delta\left(c^2r^2+(L-\alpha E)^2+Q\right) \] \[ \left(\Sigma\,\frac{d\theta}{d\tau}\right)^2=Q-\cos^2\theta\left(\alpha^2(c^2-E^2)+\frac{L^2}{\sin^2\theta}\right) \] \[ \Sigma\,\frac{d\varphi}{d\tau}=\frac{\alpha}{\Delta}\left(E(r^2+\alpha^2)-\alpha L\right)-\alpha E+\frac{L}{\sin^2\theta} \]</li><li>\(E&lt;c\) 且 \(L\ne0\) 時，存在唯一的 \(\theta_0\in(0,\frac\pi2]\)，使得第二式的右邊在 \(\theta=\theta_0\) 為零。\(\theta\) 沿 \(\gamma\) 滿足 \(\theta_0\le\theta\le\pi-\theta_0\)。</li><li>\(E&lt;c\)、\(L\ne0\) 且 \(Q=0\) 時，\(\gamma\) 落在 \(\theta=\frac\pi2\) 上。</li></ol></div>
+<div class="ex" id="gr-ex-kerr-orbits" data-toc="例 {#}　克爾時空中自由落體的軌跡" data-sym="\(E=-g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial x^0}\right)\)；\(L=g\!\left(\boldsymbol\gamma',\frac{\boldsymbol\partial}{\boldsymbol\partial\varphi}\right)\)；\(Q\) 為卡特常數；\(\alpha\) 為克爾時空的參數，\(J=mc\alpha\)"><p><b>例 {#}（克爾時空中自由落體的軌跡）</b>　設 \(r_s,\alpha,r_+\) 如<a href="#gr-def-kerr">{##}</a>，\(E,L,Q\) 如<a href="#gr-def-carter">{##}</a>。圖是由<a href="#gr-prop-kerr-orbit">{##}</a>數值計算出的軌跡，把 \((r,\theta,\varphi)\) 當成 \(\mathbb R^3\) 的球座標畫出。灰色的球是 \(r=r_+\)，直立的線是自轉軸，箭頭是自轉的方向，圓在 \(\theta=\frac\pi2\) 上。紅點是軌跡的終點。</p><ol><li>傾斜的近圓軌道：\(r\) 在 \(3.5r_s\) 與 \(3.8r_s\) 之間。\(\alpha=0\) 時軌跡落在一個平面上。\(\alpha>0\) 時軌道面繞自轉軸轉動，傾斜的程度不變，軌跡填滿一條環狀的帶。</li><li>傾斜的橢圓軌道：\(r\) 在 \(4r_s\) 與 \(10r_s\) 之間。除了軌道面轉動之外，離黑洞最近的位置也逐漸轉動，和<a href="#gr-ex-perihelion">{##}</a>的近日點一樣。</li><li>水平的軌道：\(\theta=\frac\pi2\)，\(r\) 在 \(5r_s\) 與 \(12r_s\) 之間。順轉時 \(L>0\)，逆轉時 \(L&lt;0\)。\(\alpha>0\) 時，逆轉的軌道每次來回轉過的角度比較大。</li><li>飛掠：\(E=1.05c\)，從遠處來，在 \(r=2.5r_s\) 最接近黑洞，再回到遠處。</li><li>落入黑洞：從 \(r=3r_s\) 落下，\(L=0\)。\(\alpha=0\) 時軌跡是直線。\(\alpha>0\) 時軌跡被帶往自轉的方向（<a href="#gr-prop-angular">{##}</a>），越接近 \(r_+\) 繞得越快。</li></ol>
+<div class="seg" id="ko-k" role="group" aria-label="軌跡的種類"><button type="button" data-k="circle">傾斜、近圓</button><button type="button" data-k="ellipse">傾斜、橢圓</button><button type="button" data-k="pro">水平、順轉</button><button type="button" data-k="retro">水平、逆轉</button><button type="button" data-k="fly">飛掠</button><button type="button" data-k="fall">落入黑洞</button></div>
+<div class="fig"><svg id="ko-svg" role="img" aria-label="克爾時空中自由落體的三維軌跡，可拖曳旋轉" style="cursor:grab;touch-action:pan-y"></svg><div>
+<label for="ko-a"><span>\(\alpha/r_s\)</span><output id="ko-ao"></output></label><input type="range" id="ko-a" min="0" max="0.49" step="0.01">
+<label for="ko-n"><span>畫出的長度</span><output id="ko-no"></output></label><input type="range" id="ko-n" min="2" max="100" step="1">
+<label for="ko-y"><span>旋轉</span><output id="ko-yo"></output></label><input type="range" id="ko-y" min="-180" max="180" step="1">
+<label for="ko-p"><span>俯角</span><output id="ko-po"></output></label><input type="range" id="ko-p" min="-90" max="90" step="1">
+<table><tbody><tr><th>\(E/c\)</th><td id="ko-e"></td></tr><tr><th>\(L/(c\,r_s)\)</th><td id="ko-l"></td></tr><tr><th>\(Q/(c\,r_s)^2\)</th><td id="ko-q"></td></tr><tr><th>相鄰兩次最接近黑洞之間轉過的角度</th><td id="ko-r"></td></tr><tr><th>相鄰兩次往上穿過 \(\theta=\frac\pi2\) 之間轉過的角度</th><td id="ko-t"></td></tr></tbody></table></div></div></div></section>
 
 <section id="gr-thermo"><h2>{#}　黑洞熱力學</h2>
 
@@ -336,7 +364,8 @@ html:String.raw`
 <li id="gr-ref-26">S. Carlip, <i>Black Hole Thermodynamics</i>, 2014, <a href="https://arxiv.org/abs/1410.1486">arXiv:1410.1486</a>。</li>
 <li id="gr-ref-27">LIGO Scientific Collaboration, Virgo Collaboration, KAGRA Collaboration, <i>GW250114: testing Hawking's area law and the Kerr nature of black holes</i>, 2025, <a href="https://arxiv.org/abs/2509.08054">arXiv:2509.08054</a>。</li>
 <li id="gr-ref-28">Fermi-LAT Collaboration, <i>Search for Gamma-Ray Emission from Local Primordial Black Holes with the Fermi Large Area Telescope</i>, 2018, <a href="https://arxiv.org/abs/1802.00100">arXiv:1802.00100</a>。</li>
-<li id="gr-ref-29">Z. Andrade, R. H. Price, <i>Head-on collisions of unequal mass black holes: close-limit predictions</i>, 1996, <a href="https://arxiv.org/abs/gr-qc/9611022">arXiv:gr-qc/9611022</a>。</li></ol></section>
+<li id="gr-ref-29">Z. Andrade, R. H. Price, <i>Head-on collisions of unequal mass black holes: close-limit predictions</i>, 1996, <a href="https://arxiv.org/abs/gr-qc/9611022">arXiv:gr-qc/9611022</a>。</li>
+<li id="gr-ref-30">W. Schmidt, <i>Celestial mechanics in Kerr spacetime</i>, 2002, <a href="https://arxiv.org/abs/gr-qc/0202090">arXiv:gr-qc/0202090</a>。</li></ol></section>
 `,
 
 init(root){
@@ -445,6 +474,35 @@ init(root){
     fig('gw-svg',svg('line',1,'M10 180H350M180 10V350')+svg('soft',1.5,pl(C(1,1)),'stroke-dasharray="5 5"')+svg('blue',1.5,pl(C(x,y)))+C(x,y).slice(0,72).filter((_,i)=>i%6<1).map(p=>dot(p,6,'blue')).join('')+lab(346,172,'x²','end')+lab(190,20,'x³','start'));
     $('gw-p').value=L.gwp;$('gw-a').value=L.gwa;$('gw-po').textContent=L.gwp+'°';$('gw-ao').textContent=L.gwa.toFixed(2);$('gw-x').textContent=x.toFixed(3);$('gw-y').textContent=y.toFixed(3)};
   if($('gw-svg'))for(const[i,k]of[['gw-p','gwp'],['gw-a','gwa']])$(i).addEventListener('input',e=>{L[k]=+e.target.value;wave()});if($('gw-svg'))wave();
+  // 克爾時空中的軌跡：依深度分成幾層由遠到近畫，黑洞的球在中間
+  if($('ko-svg')){
+  L.kok??='circle';L.koa??=.45;L.kon??=100;L.koy??=-30;L.kop??=22;let memo={};
+  const go=()=>{
+    const id=L.kok+L.koa;if(memo.id!==id){const o=kerrOrbit(2*L.koa,L.kok),p=o.path,peri=[],node=[];
+      for(let i=1;i<p.length-1;i++)if(p[i][0]<p[i-1][0]&&p[i][0]<=p[i+1][0]){const A=p[i-1],B=p[i],C=p[i+1],w=(A[0]-C[0])/(A[0]-2*B[0]+C[0])/2;peri.push(B[2]+w*(C[2]-A[2])/2)}
+      for(let i=1;i<p.length;i++)if(p[i-1][1]>Math.PI/2&&p[i][1]<=Math.PI/2){const w=(p[i-1][1]-Math.PI/2)/(p[i-1][1]-p[i][1]);node.push(p[i-1][2]+w*(p[i][2]-p[i-1][2]))}
+      const mean=a=>a.length>1?(Math.abs(a.at(-1)-a[0])/(a.length-1)*180/Math.PI).toFixed(1)+'°':'—';
+      memo={id,o,peri:mean(peri),node:mean(node),max:Math.max(...p.map(v=>v[0])),xyz:p.map(([r,t,f])=>[r*Math.sin(t)*Math.cos(f),r*Math.sin(t)*Math.sin(f),r*Math.cos(t)])}}
+    const{o,xyz,max}=memo,k=158/max,a=L.koy*Math.PI/180,q=L.kop*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cq=Math.cos(q),sq=Math.sin(q);
+    const P=([x,y,z])=>{const X=ca*x-sa*y,Y=sa*x+ca*y;return[180+k*X,180-k*(sq*Y+cq*z),sq*z-cq*Y]},N=8,bins=Array.from({length:2*N},()=>({}));
+    const add=(v,c,w)=>{for(let i=1;i<v.length;i++){const A=v[i-1],B=v[i],d=(A[2]+B[2])/2/max,n=Math.max(0,Math.min(2*N-1,Math.floor((d+1)*N))),s=bins[n][c+'/'+w]??=[],l=s.at(-1);l&&l[1]===i-1&&l[2]===v?(l[0].push(B),l[1]=i):s.push([[A,B],i,v])}};
+    const ring=(r,z,f=1)=>Array.from({length:97},(_,i)=>{const t=i*f*Math.PI/48;return P([r*Math.cos(t),r*Math.sin(t),z])}),R=o.rp;
+    add(ring(max,0),'line',1.5);for(const s of[1,-1])add([0,1,2,3,4,5,6].map(i=>P([0,0,s*(R+i*(max*.95-R)/6)])),'soft',1.5);
+    if(L.koa){const z=max*.8,r=max*.13,t=1.5*Math.PI,v=ring(r,z,.75),e=P([r*Math.cos(t),r*Math.sin(t),z]);add(v,'ink',2);for(const s of[.72,1.28])add([P([r*s*Math.cos(t-.55),r*s*Math.sin(t-.55),z]),e],'ink',2)}
+    const line=xyz.slice(0,Math.max(2,Math.round(xyz.length*L.kon/100))).map(P);add(line,'blue',2.2);
+    const draw=(b,n)=>Object.entries(b).map(([key,s])=>{const[c,w]=key.split('/'),t=n/(2*N-1);return`<path d="${s.map(x=>pl(x[0])).join('')}" fill="none" stroke="color-mix(in srgb,var(--${c}) ${(45+55*t).toFixed(0)}%,var(--bg))" stroke-width="${(w*(.6+.6*t)).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`}).join('');
+    const e=line.at(-1),hide=e[2]<0&&Math.hypot(e[0]-180,e[1]-180)<k*R,end=dot(e,5,'red');
+    fig('ko-svg','<defs><radialGradient id="ko-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="var(--soft)"/><stop offset="1" stop-color="var(--ink)"/></radialGradient></defs>'+bins.slice(0,N).map(draw).join('')+(hide?end:'')+`<circle cx="180" cy="180" r="${(k*R).toFixed(1)}" fill="url(#ko-g)"/>`+bins.slice(N).map((b,i)=>draw(b,i+N)).join('')+(hide?'':end));
+    const deg=n=>(n<0?'−':'')+Math.abs(n)+'°';for(const b of $('ko-k').children)b.setAttribute('aria-pressed',b.dataset.k===L.kok);
+    $('ko-a').value=L.koa;$('ko-ao').textContent=L.koa.toFixed(2);$('ko-n').value=L.kon;$('ko-no').textContent=L.kon+'%';$('ko-y').value=L.koy;$('ko-yo').textContent=deg(L.koy);$('ko-p').value=L.kop;$('ko-po').textContent=deg(L.kop);
+    $('ko-e').textContent=o.E.toFixed(3);$('ko-l').textContent=f(o.L/2,3);$('ko-q').textContent=f(o.Q/4,3);$('ko-r').textContent=memo.peri;$('ko-t').textContent=memo.node};
+  for(const b of $('ko-k').children)b.addEventListener('click',()=>{L.kok=b.dataset.k;go()});
+  for(const[i,key]of[['ko-a','koa'],['ko-n','kon'],['ko-y','koy'],['ko-p','kop']])$(i).addEventListener('input',e=>{L[key]=+e.target.value;go()});
+  const sv=$('ko-svg');let from=null;
+  sv.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY,L.koy,L.kop];sv.setPointerCapture(e.pointerId)});
+  sv.addEventListener('pointermove',e=>{if(!from)return;L.koy=((Math.round(from[2]+(e.clientX-from[0])*.5)+180)%360+360)%360-180;if(e.pointerType==='mouse')L.kop=Math.max(-90,Math.min(90,Math.round(from[3]+(e.clientY-from[1])*.4)));go()});
+  for(const n of['pointerup','pointercancel'])sv.addEventListener(n,()=>from=null);
+  go()}
   slide('ke-a','kea',.45,a=>{
     const rp=.5+Math.sqrt(.25-a*a),P=(x,y)=>[45+(x-.5)*120,232-y*212],w=(r,s)=>{const g0=-1+1/r,g3=r*r+a*a+a*a/r,g=-a/r;return(-g+s*Math.sqrt(Math.max(0,g*g-g0*g3)))/g3},xs=Array.from({length:241},(_,i)=>rp+(3-rp)*(i/240)**2),up=xs.map(r=>P(r,w(r,1))),dn=xs.map(r=>P(r,w(r,-1)));let o='';
     for(const y of[-.4,-.2,0,.2,.4,.6,.8,1])o+=svg(y?'line':'ink',1,pl([P(.5,y),P(3,y)]))+lab(38,P(0,y)[1]+4,(y<0?'−':'')+Math.abs(y).toFixed(1),'end');
