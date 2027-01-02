@@ -72,6 +72,63 @@
         { left: '\\(', right: '\\)', display: false },
       ],
     });
+  // 交換圖：<div class="cd" data-cd="甲|上|乙|斜|丙|直">，甲在左上、乙在右上、丙在右下，其餘是甲→乙、甲→丙、乙→丙
+  // 的名稱（TeX，可以空白）。乙→丙畫成虛線，class 加上 solid 時畫成實線。先放進節點與名稱，排版後再依節點的位置畫箭頭。
+  const cdSize = new ResizeObserver((es) => {
+    for (const d of new Set(es.map((e) => e.target.closest('.cd')))) if (d) arrows(d);
+  });
+  function diagrams(root) {
+    for (const d of root.querySelectorAll('.cd[data-cd]')) {
+      const [a, top, b, slant, c, down] = d.dataset.cd.split('|'),
+        box = (k, t) => `<span class="${k}">${t && `\\(${t}\\)`}</span>`;
+      d.setAttribute('role', 'group');
+      d.setAttribute('aria-label', '交換圖');
+      d.innerHTML =
+        '<svg aria-hidden="true"></svg>' +
+        box('a', a) +
+        box('top', top) +
+        box('b', b) +
+        box('slant', slant) +
+        box('c', c) +
+        box('down', down);
+      for (const e of d.querySelectorAll('span')) cdSize.observe(e);
+    }
+  }
+  function arrows(d) {
+    const at = (k) => {
+        const e = d.querySelector('.' + k);
+        return {
+          e,
+          x: e.offsetLeft + e.offsetWidth / 2,
+          y: e.offsetTop + e.offsetHeight / 2,
+          w: e.offsetWidth / 2,
+          h: e.offsetHeight / 2,
+        };
+      },
+      [A, B, C] = ['a', 'b', 'c'].map(at);
+    if (!A.w) return;
+    const arrow = (p, q, dash) => {
+      const t = Math.atan2(q[1] - p[1], q[0] - p[0]),
+        h = [2.6, -2.6].map(
+          (k) => `L${q[0] + 9 * Math.cos(t + k)},${q[1] + 9 * Math.sin(t + k)}M${q}`,
+        );
+      return `<path d="M${p}L${q}"${dash ? ' stroke-dasharray="6 4"' : ''}/><path d="M${q}${h.join('')}"/>`;
+    };
+    // 斜的箭頭從甲的下緣到丙的左緣
+    const p = [A.x + Math.min(A.w, 14), A.y + A.h + 2],
+      q = [C.x - C.w - 6, C.y - 4];
+    d.querySelector('svg').innerHTML =
+      arrow([A.x + A.w + 6, A.y], [B.x - B.w - 6, B.y]) +
+      arrow([B.x, B.y + B.h + 2], [C.x, C.y - C.h - 2], !d.classList.contains('solid')) +
+      arrow(p, q);
+    const put = (k, x, y) => {
+      const { e, h } = at(k);
+      e.style.left = x(e) + 'px';
+      e.style.top = y - h + 'px';
+    };
+    put('down', () => B.x + 8, (B.y + C.y) / 2);
+    put('slant', (e) => (p[0] + q[0]) / 2 - e.offsetWidth - 8, (p[1] + q[1]) / 2 + 10);
+  }
   $('subjects').innerHTML = NOTES.map(
     (n) =>
       `<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...DOC[n.id].querySelectorAll('section[id]:not([id$=refs])')].map((s) => (s.matches('.part') ? `<li class="part">${title(s)}</li>` : `<li><a href="#${s.id}">${title(s)}</a></li>`)).join('')}</ul></section>`,
@@ -275,6 +332,8 @@
       page = key;
       $('chapter').innerHTML = build(id, key);
       addUses(id);
+      cdSize.disconnect();
+      diagrams($('chapter'));
       tex($('chapter'));
       watch($('chapter'));
       CH[id].init?.($('chapter'));
@@ -353,6 +412,7 @@
       g.textContent = '前往';
       pop.append(g);
     }
+    diagrams(pop);
     tex(pop);
     pop.hidden = false;
     pop.scrollTop = 0;
