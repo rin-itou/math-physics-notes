@@ -9,6 +9,7 @@
   --sun2: light-dark(#e8ecea, #2b3136);
   --blue: light-dark(#35647f, #8fb8cf);
   --red: light-dark(#b04f3c, #d98c78);
+  --green: light-dark(#4d7f46, #9cc48d);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -671,7 +672,7 @@ h2 small {
   pointer-events: auto;
 }
 
-/* 名詞關係圖：實線是要先給定的，虛線是只用到概念的 */
+/* 名詞關係圖：實線是要先給定的，長虛線是用到特定那一個的，短虛線是只用到概念的 */
 .find {
   display: flex;
   gap: 12px;
@@ -721,6 +722,13 @@ h2 small {
 .e {
   fill: none;
   stroke-width: 1.6;
+}
+.e.the {
+  stroke: var(--green);
+  stroke-dasharray: 12 3;
+}
+.h.the {
+  fill: var(--green);
 }
 .e.give {
   stroke: var(--blue);
@@ -813,4 +821,18 @@ h2 small {
 }
 .term a:hover {
   text-decoration: underline;
+}
+
+.map .skip:not(.on) {
+  display: none;
+}
+.map .wait {
+  margin: 0;
+  padding: 24px;
+  color: var(--soft);
+}
+@media (max-width: 899px) {
+  #terms [data-fit] {
+    display: none;
+  }
 }

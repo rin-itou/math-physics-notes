@@ -1,4 +1,4 @@
-// 列出每個名詞的依賴（+ 要先給定一個，~ 只用到概念，* 經由定理），並檢查名稱重複、循環定義與寫錯的更正。
+// 列出每個名詞的依賴（+ 要先給定一個，= 用到特定的那一個，~ 只用到概念，* 經由定理），並檢查名稱重複、循環定義與寫錯的更正。
 // 用法：node tools/terms.js [定義的 id ……]
 const fs = require('fs'),
   path = require('path'),
@@ -39,7 +39,7 @@ const root = path.join(__dirname, '..'),
         .filter((n) => !n.base)
         .map((n) => ({
           def: n.def,
-          text: `${n.name}\n  + ${list(n, 'give')}\n  ~ ${list(n, 'use')}`,
+          text: `${n.name}${n.one ? '（只有一個）' : ''}\n  + ${list(n, 'give')}\n  = ${list(n, 'the')}\n  ~ ${list(n, 'use')}`,
         })),
     };
   });
