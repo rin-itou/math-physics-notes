@@ -10,6 +10,16 @@ const deflection=b=>{const h=Math.PI/720,F=u=>1.5*u*u-u,path=[];let u=0,v=1/b,f=
   return{path,angle:f-Math.PI}};
 // 地球附近：高度 H（公尺）的靜止時鐘、圓軌道時鐘每天比地面時鐘多走幾微秒
 const earthClock=H=>{const s=2*3.986004418e14/299792458**2,R=6.371e6,g=Math.sqrt(1-s/R),d=x=>(Math.sqrt(1-x)/g-1)*86400e6;return{still:d(s/(R+H)),orbit:d(1.5*s/(R+H))}};
+// 史瓦西時空中自由落體的軌跡：r_s=c=1，r''=-V'(r)/2、φ'=L/r²。E<1 時從最外側的轉向點出發，E>=1 時從 r=30 往內出發
+const schwOrbit=(E,L)=>{
+  const V=r=>(1-1/r)*(1+L*L/r/r),F=([r,v])=>[v,-.5*(1/r**2-2*L*L/r**3+3*L*L/r**4),L/r/r];let r0=30;
+  if(E<1){let a=1,b=2000;for(let i=0;i<4000;i++){const r=2000**(1-i/4000);if(V(r)<=E*E){a=r;break}b=r}for(let i=0;i<50;i++){const m=(a+b)/2;V(m)<=E*E?a=m:b=m}r0=a}
+  let y=[r0,E<1?0:-Math.sqrt(E*E-V(r0)),0],n=0,end='stay';const path=[[y[0],0]],peri=[];
+  while(path.length<2e4){const h=.02*y[0]**1.5,q=(u,m)=>y.map((x,j)=>x+m*u[j]),A=F(y),B=F(q(A,h/2)),C=F(q(B,h/2)),D=F(q(C,h)),z=y.map((x,j)=>x+h/6*(A[j]+2*B[j]+2*C[j]+D[j]));
+    if(y[1]<0&&z[1]>=0)peri.push([y[0],y[2]+(z[2]-y[2])*y[1]/(y[1]-z[1])]);if(y[1]>0&&z[1]<=0)n++;
+    if(z[0]<=1){const w=(y[0]-1)/(y[0]-z[0]);path.push([1,y[2]+w*(z[2]-y[2])]);end='in';break}
+    y=z;path.push([y[0],y[2]]);if(E>=1&&y[0]>30){end='out';break}if(n>3||y[2]>24*Math.PI)break}
+  return{path,peri,end,V,r0}};
 // 克爾時空中質點的軌跡：長度以 r_s/2 為單位，c=1，質點質量為 1。由兩個轉向點 r1<=r2 與最大緯度決定守恆量，再對 dλ=dτ/Σ 積分。
 const kerrOrbit=(a,kind)=>{
   const D=r=>r*r-2*r+a*a,rp=1+Math.sqrt(1-a*a),[r1,r2,lat,sg,len]={circle:[7,7.6,50,1,14],ellipse:[8,20,50,1,14],pro:[10,24,0,1,8],retro:[10,24,0,-1,8],fly:[5,0,35,1,0],fall:[6,0,30,0,0]}[kind];
@@ -193,7 +203,21 @@ html:String.raw`
 <li>銀河系中心黑洞旁的恆星 S2：\(m=4.26\times10^6\) 倍太陽質量，\(a=1.54\times10^{14}\ \mathrm m\)，\(e=0.885\)，算出每圈 \(12'\)。2020 年的觀測值是理論值的 \(1.10\pm0.19\) 倍［<a href="#gr-ref-6">6</a>］。</li></ul>
 <p>圖為方程式在 \(e=0.5\) 時的數值解，共六圈，紅點是每一圈的近日點。水星的 \(\frac{r_s}p\) 只有 \(5\times10^{-8}\)，圖中的值是放大後的。</p>
 <div class="fig"><svg id="pr-svg" role="img" aria-label="近日點逐圈前進的軌道"></svg><div>
-<label for="pr-k"><span>\(r_s/p\)</span><output id="pr-o"></output></label><input type="range" id="pr-k" min="0" max="0.1" step="0.002"><table><tbody><tr><th>每圈進動（數值解）</th><td id="pr-n"></td></tr><tr><th>每圈進動（一階公式 \(3\pi r_s/p\)）</th><td id="pr-a"></td></tr></tbody></table></div></div></div></section>
+<label for="pr-k"><span>\(r_s/p\)</span><output id="pr-o"></output></label><input type="range" id="pr-k" min="0" max="0.1" step="0.002"><table><tbody><tr><th>每圈進動（數值解）</th><td id="pr-n"></td></tr><tr><th>每圈進動（一階公式 \(3\pi r_s/p\)）</th><td id="pr-a"></td></tr></tbody></table></div></div></div>
+
+<h3 id="gr-orbits-4">自由落體的軌跡</h3>
+<div class="ex" id="gr-ex-orbits" data-toc="例 {#}　史瓦西時空中自由落體的軌跡" data-sym="\(E=\left(1-\frac{r_s}r\right)c\,\frac{dt}{d\tau}\)；\(L=r^2\,\frac{d\varphi}{d\tau}\)；\(\tau\) 為質點的固有時間"><p><b>例 {#}（史瓦西時空中自由落體的軌跡）</b>　設 \(r_s,E,L\) 如<a href="#gr-prop-orbit">{##}</a>，質點以固有時間 \(\tau\) 為參數。令 \[ V(r)=\left(1-\frac{r_s}r\right)\left(1+\frac{L^2}{c^2r^2}\right) \] 則 \(\left(\frac{dr}{d\tau}\right)^2=E^2-c^2V(r)\)，所以質點只能到達 \(V(r)\le\frac{E^2}{c^2}\) 的 \(r\)，而 \(\frac{dr}{d\tau}=0\) 的充分必要條件是等號成立。圖是數值計算的結果，按鈕依序對應下列六種軌跡。</p><ol>
+<li>近圓軌道：\(r\) 在 \(3.7r_s\) 與 \(4.4r_s\) 之間來回，靠近 \(V\) 的極小值。每來回一次，質點繞中心約兩圈。</li>
+<li>橢圓軌道：\(r\) 在 \(5.1r_s\) 與 \(14.7r_s\) 之間來回。離中心最近的位置逐圈前進，和<a href="#gr-ex-perihelion">{##}</a>的近日點一樣。</li>
+<li>繞圈後遠離再回來：\(\frac{E^2}{c^2}\) 略小於 \(V\) 的極大值。質點到達極大值附近時 \(r\) 變化得很慢，所以在 \(r=2.2r_s\) 附近繞圈後才遠離。相鄰兩次最接近中心之間，質點共繞了約三圈。</li>
+<li>飛掠：\(E=1.05c\)，從遠處來，在 \(r=3.6r_s\) 最接近中心，再回到遠處。</li>
+<li>繞圈後飛離：\(E=1.05c\)，\(L\) 比前一種小，\(\frac{E^2}{c^2}\) 更接近 \(V\) 的極大值，所以先繞過中心一圈多才回到遠處。</li>
+<li>繞圈後落入：\(E=c\)，\(\frac{E^2}{c^2}\) 大於 \(V\) 的極大值，質點一直往內，到達 \(r=r_s\)。</li></ol><p>\(L\le\sqrt3\,c\,r_s\) 時，\(V\) 沒有極小值，質點不能在兩個 \(r\) 之間來回。牛頓力學中對應的函數是 \(1-\frac{r_s}r+\frac{L^2}{c^2r^2}\)，少了 \(-\frac{r_sL^2}{c^2r^3}\) 這一項。它在 \(L\ne0\) 且 \(r\to0\) 時趨近 \(+\infty\)，所以 \(L\ne0\) 的質點不會落到中心。</p>
+<div class="seg" id="so-k" role="group" aria-label="軌跡的種類"><button type="button" data-e="0.949" data-l="1.79">近圓</button><button type="button" data-e="0.976" data-l="2.19">橢圓</button><button type="button" data-e="0.976" data-l="1.9">繞圈後遠離再回來</button><button type="button" data-e="1.05" data-l="2.6">飛掠</button><button type="button" data-e="1.05" data-l="2.2">繞圈後飛離</button><button type="button" data-e="1" data-l="1.99">繞圈後落入</button></div>
+<div class="figs"><figure><svg id="so-svg" role="img" aria-label="質點在平面上的軌跡" viewBox="0 0 360 360"></svg><figcaption>軌跡，把 \((r,\varphi)\) 當成平面的極座標。圓盤是 \(r\le r_s\)，圓圈標出 \(r/r_s\)，紅點是軌跡的終點。</figcaption></figure><figure><svg id="sv-svg" role="img" aria-label="函數 V 與質點到達的範圍" viewBox="0 0 360 360"></svg><figcaption>曲線是 \(V(r)\)，橫軸是 \(r/r_s\)（對數刻度）。水平線的高度是 \(E^2/c^2\)，藍色部分是質點到達的範圍，紅點是 \(\frac{dr}{d\tau}=0\) 的位置。</figcaption></figure></div>
+<label for="so-e"><span>\(E/c\)</span><output id="so-eo"></output></label><input type="range" id="so-e" min="0.9" max="1.1" step="0.001">
+<label for="so-l"><span>\(L/(c\,r_s)\)</span><output id="so-lo"></output></label><input type="range" id="so-l" min="0" max="3" step="0.01">
+<table><tbody><tr><th>結果</th><td id="so-r"></td></tr><tr><th>最接近中心時的 \(r/r_s\)</th><td id="so-p"></td></tr><tr><th>相鄰兩次最接近中心之間轉過的角度</th><td id="so-d"></td></tr></tbody></table></div></section>
 
 <section id="gr-light"><h2>{#}　光線的偏折</h2>
 
@@ -563,6 +587,24 @@ init(root){
     fig('gw-svg',svg('line',1,'M10 180H350M180 10V350')+svg('soft',1.5,pl(C(1,1)),'stroke-dasharray="5 5"')+svg('blue',1.5,pl(C(x,y)))+C(x,y).slice(0,72).filter((_,i)=>i%6<1).map(p=>dot(p,6,'blue')).join('')+lab(346,172,'x²','end')+lab(190,20,'x³','start'));
     $('gw-p').value=L.gwp;$('gw-a').value=L.gwa;$('gw-po').textContent=L.gwp+'°';$('gw-ao').textContent=L.gwa.toFixed(2);$('gw-x').textContent=x.toFixed(3);$('gw-y').textContent=y.toFixed(3)};
   if($('gw-svg'))for(const[i,k]of[['gw-p','gwp'],['gw-a','gwa']])$(i).addEventListener('input',e=>{L[k]=+e.target.value;wave()});if($('gw-svg'))wave();
+  // 史瓦西時空中的軌跡與函數 V
+  if($('so-svg')){
+  L.soe??=.949;L.sol??=1.79;
+  const go=()=>{
+    const E=L.soe,l=L.sol,{path,peri,end,V,r0}=schwOrbit(E,l),max=E<1?Math.min(30,r0)*1.06:16,k=176/max,P=([r,f])=>[180+k*r*Math.cos(f),180-k*r*Math.sin(f)],st=max>20?10:max>8?5:max>3?2:1;let o='';
+    for(let r=st;r<max;r+=st)o+=`<circle cx="180" cy="180" r="${(k*r).toFixed(1)}" fill="none" stroke="var(--line)" stroke-width="1"/>`+lab(180,180+k*r-4,r,'middle','soft');
+    o+=`<circle cx="180" cy="180" r="${k.toFixed(1)}" fill="var(--soft)"/>`+svg('blue',1.8,pl(path.map(P)))+dot(P(path.at(-1)),5,'red');fig('so-svg',o);
+    const lo=Math.min(...path.map(p=>p[0])),hi=Math.max(...path.map(p=>p[0])),y0=.8,y1=1.25,X=r=>40+Math.log(Math.min(r,30))/Math.log(30)*306,Y=v=>326-(v-y0)/(y1-y0)*306;o='<defs><clipPath id="so-c"><path d="M40 20H346V326H40Z"/></clipPath></defs>';
+    for(const v of[.8,.9,1,1.1,1.2])o+=svg('line',1,`M40 ${Y(v).toFixed(1)}H346`)+lab(34,Y(v)+4,v.toFixed(1),'end');
+    for(const r of[1,2,3,5,10,20,30])o+=svg('line',1,`M${X(r).toFixed(1)} 20V326`)+lab(X(r)-(r>20?6:0),344,r);
+    o+='<g clip-path="url(#so-c)">'+svg('ink',2.5,pl(Array.from({length:301},(_,i)=>{const r=30**(i/300);return[X(r),Math.max(-50,Math.min(400,Y(V(r))))]})))+svg('soft',1.5,`M40 ${Y(E*E).toFixed(1)}H346`,'stroke-dasharray="5 5"')+svg('blue',4,pl([[X(lo),Y(E*E)],[X(hi),Y(E*E)]]))+'</g>';
+    if(peri.length)o+=dot([X(peri[0][0]),Y(E*E)],5,'red');if(E<1&&r0<=30)o+=dot([X(r0),Y(E*E)],5,'red');fig('sv-svg',o);
+    for(const b of $('so-k').children)b.setAttribute('aria-pressed',+b.dataset.e===E&&+b.dataset.l===l);
+    $('so-e').value=E;$('so-eo').textContent=E.toFixed(3);$('so-l').value=l;$('so-lo').textContent=l.toFixed(2);
+    $('so-r').textContent={in:'落入 r ≤ r_s'.replace('r_s','rₛ'),out:'回到遠處',stay:'在兩個 r 之間來回'}[end];$('so-p').textContent=end==='in'?'—':lo.toFixed(2);$('so-d').textContent=peri.length>1?((peri[1][1]-peri[0][1])*180/Math.PI).toFixed(1)+'°':'—'};
+  for(const b of $('so-k').children)b.addEventListener('click',()=>{L.soe=+b.dataset.e;L.sol=+b.dataset.l;go()});
+  for(const[i,key]of[['so-e','soe'],['so-l','sol']])$(i).addEventListener('input',e=>{L[key]=+e.target.value;go()});
+  go()}
   // 克爾時空中的軌跡：依深度分成幾層由遠到近畫，黑洞的球在中間
   if($('ko-svg')){
   L.kok??='circle';L.koa??=.45;L.kon??=100;L.koy??=-30;L.kop??=22;let memo={};
