@@ -1,11 +1,12 @@
 {
 const $=i=>document.getElementById(i);
-// 每份筆記是獨立的一頁：在 chapters/<id>.js 寫內容、在 index.html 載入，並在這裡加一行。
+// 每份筆記的內容寫在 chapters/<id>.js，在 index.html 載入，並在這裡加一行。每個 <section id> 是一章，各自一頁；
+// <section class="part"> 是篇名，章內的 <h3 id> 是小節。第一個沒有 id 的 section 放在筆記的首頁，後面接自動產生的章節列表。
 const NOTES=[
  {id:'dg',name:'微分幾何',en:'Differential geometry'},
  {id:'gr',name:'廣義相對論',en:'General relativity'}];
 const CH=window.CHAPTERS||{};
-// 自動編號：原始檔不寫編號。節的標題、data-toc 與段落標題裡的 {#} 依出現順序換成編號；
+// 自動編號：原始檔不寫編號。章的標題、data-toc 與段落標題裡的 {#} 依出現順序換成編號；
 // 連結文字裡的 {##} 換成目標的種類與編號（例如「命題 3.9」），{#} 只換成編號。
 const NUM={},PAGES=NOTES.map(n=>{const d=document.createElement('div');d.innerHTML=CH[n.id].html;return[n.id,d]});
 for(const[,d]of PAGES){
@@ -15,7 +16,7 @@ for(const[,d]of PAGES){
     if(toc?.includes('{#}')){
       const kind=toc.split(' ')[0],no=kind==='公理'?`${++axiom}`:`${sec}.${++item}`;
       NUM[e.id]={no,full:kind+' '+no};e.dataset.toc=toc.replace('{#}',no);head.innerHTML=head.innerHTML.replace('{#}',no);
-    }else if(!toc&&head?.innerHTML.includes('{#}')){sec++;item=0;NUM[e.id]={no:`${sec}`,full:`第 ${sec} 節`};head.innerHTML=head.innerHTML.replace('{#}',sec)}
+    }else if(!toc&&head?.innerHTML.includes('{#}')){sec++;item=0;NUM[e.id]={no:`${sec}`,full:`第 ${sec} 章`};head.innerHTML=head.innerHTML.replace('{#}',sec)}
   }
 }
 for(const[id,d]of PAGES){
@@ -24,31 +25,34 @@ for(const[id,d]of PAGES){
     if(!x)console.error('連結的目標沒有編號：#'+h);
     a.innerHTML=a.innerHTML.replace('{##}',x?.full??'？').replace('{#}',x?.no??'？');
   }
-  CH[id].html=d.innerHTML;
 }
+const DOC=Object.fromEntries(PAGES);
+const noteOf=h=>NOTES.find(n=>h===n.id||h.startsWith(n.id+'-'));
+const at=h=>{const n=noteOf(h);return n&&h!==n.id?DOC[n.id].querySelector('#'+CSS.escape(h)):null};
+// 網址對應到哪一頁：章，或筆記的首頁（回傳筆記的 id）。
+const pageOf=h=>at(h)?.closest('section[id]:not(.part)')?.id||noteOf(h)?.id;
+const chapters=n=>[...DOC[n].querySelectorAll('section[id]:not(.part)')];
+const title=s=>s.querySelector('h2').innerHTML;
 const tex=el=>window.renderMathInElement?.(el,{throwOnError:false,delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});
-$('subjects').innerHTML=NOTES.map(n=>{
-  const d=document.createElement('div');d.innerHTML=CH[n.id].html;
-  return`<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...d.querySelectorAll('section[id]:not([id$=refs])')].map(s=>`<li${s.matches('.part')?' class="part"':''}><a href="#${s.id}">${s.querySelector('h2').innerHTML}</a></li>`).join('')}</ul></section>`}).join('');
+$('subjects').innerHTML=NOTES.map(n=>`<section><h2><a href="#${n.id}">${n.name}</a> <small lang="en">${n.en}</small></h2><ul>${[...DOC[n.id].querySelectorAll('section[id]:not([id$=refs])')].map(s=>s.matches('.part')?`<li class="part">${title(s)}</li>`:`<li><a href="#${s.id}">${title(s)}</a></li>`).join('')}</ul></section>`).join('');
 tex($('subjects'));
 $('nav').innerHTML=NOTES.map(n=>`<a href="#${n.id}">${n.name}</a>`).join('');
-// 頁尾的「互相引用」：掃描所有筆記的站內連結，自動列出引用本頁與本頁引用的其他筆記。
-const DOC=Object.fromEntries(NOTES.map(n=>{const d=document.createElement('div');d.innerHTML=CH[n.id].html;return[n.id,d]}));
-function related(id){
+// 每章最後的「與其他筆記的關聯」：掃描所有筆記的站內連結，自動列出引用本章與本章引用的其他筆記。
+function related(id,key){
   const row=(title,groups)=>{const g=Object.values(groups);return g.length?`<h3>${title}</h3><ul>${g.map(x=>`<li><a href="#${x.to}">${x.label}</a>：${[...x.terms].map(([h,t])=>`<a href="${h}">${t}</a>`).join('、')}</li>`).join('')}</ul>`:''};
   const inn={},out={};
   for(const n of NOTES)for(const a of DOC[n.id].querySelectorAll('a[href^="#"]')){
     const h=a.getAttribute('href'),t=NOTES.find(x=>h.startsWith('#'+x.id+'-'));if(!t||t.id===n.id)continue;
     const src=a.closest('section'),dst=DOC[t.id].querySelector(h)?.closest('section');if(!dst?.querySelector('h2')||!src.querySelector('h2'))continue;
     const add=(o,note,sec)=>{const k=sec.id,x=o[k]??={to:k,label:note.name+' '+sec.querySelector('h2').innerHTML,terms:new Map()};if(!x.terms.has(h))x.terms.set(h,a.innerHTML)};
-    if(t.id===id)add(inn,n,src);if(n.id===id)add(out,t,dst);
+    if(dst.id===key)add(inn,n,src);if(src.id===key)add(out,t,dst);
   }
-  const s=row('引用本筆記的段落',inn)+row('本筆記引用的段落',out);
-  return s&&`<section id="${id}-related"><h2>與其他筆記的關聯</h2>${s}</section>`;
+  const s=row('引用本章的段落',inn)+row('本章引用的段落',out);
+  return s&&`<section id="${key}-related"><h2>與其他筆記的關聯</h2>${s}</section>`;
 }
 // 被引用：每個定義、定理、公理、例子的最下面，列出用到它的段落。由站內連結自動算出，不用手動維護。
 const ITEM='.def[id],.thm[id],.ax[id],.ex[id]';
-const itemOf=id=>{const n=NOTES.find(x=>id.startsWith(x.id+'-'));return n&&DOC[n.id].querySelector('#'+CSS.escape(id))?.closest(ITEM)};
+const itemOf=id=>at(id)?.closest(ITEM);
 const USES={};
 for(const n of NOTES)for(const a of DOC[n.id].querySelectorAll('a[href^="#"]')){
   const to=itemOf(a.getAttribute('href').slice(1)),box=a.closest('[data-toc][id]')||a.closest('section[id]');
@@ -64,18 +68,20 @@ function addUses(id){
     e.append(d);
   }
 }
-// 目錄：列出每節與帶有 data-toc 的段落；寬螢幕固定在側邊，窄螢幕是頂端可展開的一列。
+// 目錄：列出所有的篇與章，並展開目前這一章的小節與帶有 data-toc 的段落；寬螢幕固定在側邊，窄螢幕是頂端可展開的一列。
 const toc=$('toc'),list=toc.querySelector('nav'),wide=matchMedia('(min-width:1100px)');
-function buildToc(id){
-  list.innerHTML='<ul>'+[...$('chapter').querySelectorAll('section')].map(s=>{
-    const sub=[...s.querySelectorAll('[data-toc]')].map(e=>`<li><a href="#${e.id}">${e.dataset.toc}</a></li>`).join(''),h=s.querySelector('h2');
-    return h?`<li${s.matches('.part')?' class="part"':''}><a href="#${s.id}">${h.textContent}</a>${sub&&`<ul>${sub}</ul>`}</li>`:sub}).join('')+'</ul>';
+function buildToc(id,key){
+  const sub=s=>{let o='',open=false;for(const e of s.querySelectorAll('h3[id],[data-toc]')){
+    if(e.matches('h3')){o+=(open?'</ul></li>':'')+`<li class="sub"><a href="#${e.id}">${e.innerHTML}</a><ul>`;open=true}
+    else o+=`<li><a href="#${e.id}">${e.dataset.toc}</a></li>`}
+    return o&&`<ul>${o}${open?'</ul></li>':''}</ul>`};
+  list.innerHTML=`<ul><li><a href="#${id}">${NOTES.find(n=>n.id===id).name}</a></li>`+[...DOC[id].querySelectorAll('section[id]')].map(s=>s.matches('.part')?`<li class="part">${title(s)}</li>`:`<li${s.id===key?' class="now"':''}><a href="#${s.id}">${s.querySelector('h2').textContent}</a>${s.id===key?sub(s):''}</li>`).join('')+'</ul>';
 }
 const fold=()=>{toc.open=wide.matches};
 function mark(){
-  if(toc.hidden)return;let now=null;
-  for(const a of list.querySelectorAll('a')){const t=$(a.getAttribute('href').slice(1));if(t&&t.getBoundingClientRect().top<90)now=a}
-  if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)now=[...list.querySelectorAll('a')].at(-1);
+  if(toc.hidden)return;const here=[...list.querySelectorAll('a')].filter(a=>$(a.getAttribute('href').slice(1)));let now=here[0]||list.querySelector('a');
+  for(const a of here){const t=$(a.getAttribute('href').slice(1));if(t&&t.getBoundingClientRect().top<90)now=a}
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)now=here.at(-1)||now;
   const old=list.querySelector('[aria-current]');if(old===now)return;
   old?.removeAttribute('aria-current');now?.setAttribute('aria-current','location');$('toc-now').textContent=now?now.textContent:'';
   if(now&&toc.open){const a=now.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)list.scrollTop+=a.top-b.top-b.height/3}
@@ -85,21 +91,37 @@ addEventListener('scroll',mark,{passive:true});
 toc.addEventListener('toggle',()=>{if(toc.open){const n=list.querySelector('[aria-current]');if(n)list.scrollTop+=n.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/3}});
 document.addEventListener('click',e=>{if(!wide.matches&&toc.open&&(!toc.contains(e.target)||e.target.closest('#toc a')))toc.open=false});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)toc.open=false});
-let open=null;
+// 一頁的內容：章（標題前有所屬的篇），或筆記的首頁（前言、符號與章節列表）。最後是上一章與下一章。
+function build(id,key){
+  const name=NOTES.find(n=>n.id===id).name,all=chapters(id),i=all.findIndex(s=>s.id===key),s=all[i];
+  const go=(t,label)=>t?`<a href="#${t.id||id}"><small>${label}</small>${t.id?title(t):name}</a>`:'<span></span>';
+  const turn=`<nav class="turn" aria-label="前後章">${go(s&&(all[i-1]||{}),'上一頁')}${go(all[i+1],'下一頁')}</nav>`;
+  if(!s){
+    const list=[...DOC[id].querySelectorAll('section[id]')].map(x=>{
+      if(x.matches('.part'))return`<h2>${title(x)}</h2>`;
+      const sub=[...x.querySelectorAll('h3')].map(h=>`<a href="#${h.id}">${h.innerHTML}</a>`).join('、');
+      return`<p class="entry"><a href="#${x.id}">${title(x)}</a>${sub&&`<small>${sub}</small>`}</p>`}).join('');
+    return DOC[id].querySelector('section:not([id])').outerHTML+`<section class="contents">${list}</section>`+turn}
+  let part=s;while(part&&!part.matches('.part'))part=part.previousElementSibling;
+  // 章的標題在自己的頁面上是 h1，小節是 h2。
+  const body=s.outerHTML.replace(/<(\/?)h2/g,'<$1h1').replace(/<(\/?)h3/g,'<$1h2');
+  return`<p class="crumb"><a href="#${id}">${name}</a>${part&&!/-refs$/.test(key)?'　'+title(part):''}</p>`+body+related(id,key)+turn;
+}
+let open=null,page=null;
 function route(){
-  const h=decodeURIComponent(location.hash.slice(1)),id=Object.keys(CH).find(k=>h===k||h.startsWith(k+'-'));
+  const h=decodeURIComponent(location.hash.slice(1)),id=noteOf(h)?.id,key=id&&pageOf(h);
   $('home').hidden=!!id;$('chapter').hidden=!id;
-  if(id&&open!==id){open=id;$('chapter').innerHTML=CH[id].html+related(id);addUses(id);tex($('chapter'));watch($('chapter'));CH[id].init?.($('chapter'));buildToc(id);fold()}
-  toc.hidden=!id;
+  if(id&&page!==key){open=id;page=key;$('chapter').innerHTML=build(id,key);addUses(id);tex($('chapter'));watch($('chapter'));CH[id].init?.($('chapter'));buildToc(id,key);fold()}
+  toc.hidden=!id;document.title=(id?$('chapter').querySelector('h1').textContent+'｜':'')+'數學與物理筆記';
   for(const a of $('nav').children)a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  const t=h&&h!=='home'&&h!==id&&$(h);t?t.scrollIntoView():scrollTo(0,0);mark();
+  const t=h&&h!=='home'&&h!==key&&$(h);t?t.scrollIntoView():scrollTo(0,0);mark();
 }
 addEventListener('hashchange',()=>{hide();unlight();route()});
 
 // 預覽：滑鼠停在或鍵盤聚焦於站內連結時顯示目標段落；觸控則點一下顯示，再點「前往」跳過去。
 const pop=document.createElement('div');pop.id='pop';pop.hidden=true;document.body.append(pop);
 let timer,cur=null,touch=false;
-const target=a=>{const id=a.getAttribute('href').slice(1),n=Object.keys(CH).find(k=>id.startsWith(k+'-'));if(!n)return null;const d=document.createElement('div');d.innerHTML=CH[n].html;return d.querySelector('#'+CSS.escape(id))};
+const target=a=>{const t=at(a.getAttribute('href').slice(1));return t&&!t.matches('section,h3')?t.cloneNode(true):null};
 function hide(){clearTimeout(timer);pop.hidden=true;cur?.removeAttribute('aria-describedby');cur=null}
 function preview(a){
   const t=target(a);if(!t)return;hide();cur=a;a.setAttribute('aria-describedby','pop');
@@ -131,7 +153,7 @@ addEventListener('keydown',e=>{touch=false;if(e.key==='Escape')hide()});
 addEventListener('scroll',()=>{if(cur&&!pop.matches(':hover'))hide()},{passive:true});addEventListener('resize',hide);
 
 // 符號：滑鼠停在符號上，標出同一段落內所有相同的符號，並顯示它的意義；符號表中的符號直接連到符號表。
-const Y=window.SYMBOLS,scopeOf=id=>{const n=NOTES.find(x=>id.startsWith(x.id+'-'));const e=n&&DOC[n.id].querySelector('#'+CSS.escape(id))?.closest('[data-toc]');return e&&!/-symbols$/.test(e.id)?e:null};
+const Y=window.SYMBOLS,scopeOf=id=>{const e=at(id)?.closest('[data-toc]');return e&&!/-symbols$/.test(e.id)?e:null};
 // 整份筆記中意義固定的符號；回傳它在符號表中的位置。
 function fixed(x,s,note){
   const rest=s.slice(x.end).trimStart();

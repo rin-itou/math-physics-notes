@@ -28,16 +28,20 @@ section[id$=related] ul{padding-left:1.4em;margin:0}#pop h2{font-size:17px;margi
 #toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
 #toc summary{display:flex;gap:14px;align-items:center;padding:0 clamp(16px,3vw,40px);min-height:44px;list-style:none}#toc summary::-webkit-details-marker{display:none}#toc summary::before{content:"☰"}#toc-now{font-weight:500;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toc nav{position:absolute;inset:100% 0 auto;max-height:70vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-bottom:1px solid var(--soft);box-shadow:0 12px 24px #0002;padding:4px clamp(16px,3vw,40px) 16px}
-#toc ul{list-style:none;margin:0;padding:0}#toc ul ul{padding-left:1.1em}#toc a{display:block;padding:8px 0;color:inherit;text-decoration:none}#toc nav>ul>li>a{font-weight:700}#toc a:hover{text-decoration:underline}#toc a[aria-current]{color:var(--blue);font-weight:700}
+#toc ul{list-style:none;margin:0;padding:0}#toc ul ul{padding-left:1.1em}#toc a{display:block;padding:8px 0;color:inherit;text-decoration:none}#toc nav>ul>li:first-child>a,#toc .now>a,#toc .sub>a{font-weight:700}#toc a:hover{text-decoration:underline}#toc a[aria-current]{color:var(--blue);font-weight:700}
 #chapter [id]{scroll-margin-top:56px}
 @media(min-width:1100px){#wrap:has(#toc:not([hidden])){display:grid;grid-template-columns:270px minmax(0,1fr)}#wrap #chapter{width:100%;margin:0;padding-left:28px}#toc{align-self:start;height:100vh;border:0;border-right:1px solid var(--line);font-size:14px}#toc summary{display:none}#toc nav{position:static;max-height:none;height:100vh;border:0;box-shadow:none;padding:24px 12px 24px clamp(16px,3vw,40px)}#toc a{padding:3px 0}#chapter [id]{scroll-margin-top:12px}}
 /* 粗體：比內文重兩級以上，顏色也較深；公式中的向量同樣加深 */
 b,h1,h2,h3{font-weight:900;color:var(--strong)}.katex .mathbf,.katex .boldsymbol{color:var(--strong)}a b,a .katex .mathbf,a .katex .boldsymbol{color:inherit}
-section.part{padding-block:40px 20px}section.part h2{font-size:28px;margin:0}section.part+section{border-top:0;padding-top:8px}
-#toc nav>ul>li.part,#subjects li.part{margin-top:12px}#toc nav>ul>li.part>a,#subjects li.part>a{font-weight:900;color:var(--strong)}
+/* 一章一頁：標題上方是所屬的篇，小節之間留空，最後是前後章 */
+.crumb{color:var(--soft);font-size:15px;margin:0 0 8px}#chapter>.crumb+section{border:0;padding-top:0}
+#chapter>section[id]:not([id$=related])>h2{margin:48px 0 14px}#chapter>section[id]>h1+h2{margin-top:24px}
+.contents h2{margin:36px 0 10px}.contents h2:first-child{margin-top:0}.entry{margin:0 0 12px}.entry>a{font-weight:700}.entry small{display:block}#chapter .entry small a{color:inherit}
+.turn{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:16px}.turn a{display:block;padding:6px 0;max-width:48%}.turn a:last-child{text-align:right;margin-left:auto}.turn small{display:block}
+#toc nav>ul>li.part,#subjects li.part{margin-top:12px}#toc nav>ul>li.part,#subjects li.part{font-weight:900;color:var(--strong)}
 h2 small{font-weight:400}
 /* 手機：每行約 22 個字 */
-@media(max-width:599px){body{font-size:15px;line-height:1.8}h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}section.part h2{font-size:23px}small{font-size:13px}button{font-size:15px}.assume,#pop,#toc{font-size:14px}#pop h2{font-size:15px}}
+@media(max-width:599px){body{font-size:15px;line-height:1.8}h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}.crumb{font-size:13px}small{font-size:13px}button{font-size:15px}.assume,#pop,#toc{font-size:14px}#pop h2{font-size:15px}}
 /* 被引用清單 */
 :is(.ax,.def,.thm,.ex):has(>.uses)>:nth-last-child(2){margin-bottom:0}
 .uses{font-size:14px;line-height:1.6;margin-top:2px}.uses summary{width:fit-content;min-height:0;margin-left:auto;padding:6px 0;font-weight:400;color:var(--soft);list-style:none}.uses summary::-webkit-details-marker{display:none}.uses summary::after{content:" ▸"}.uses[open] summary::after{content:" ▾"}.uses summary:hover{color:var(--ink)}
