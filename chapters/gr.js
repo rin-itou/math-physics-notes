@@ -1,44 +1,227 @@
 // 四階 Runge–Kutta：y''=F(y)，從 (y,v) 走一步 h
-const rk4=(F,y,v,h)=>{const a=F(y),b=F(y+h/2*v),c=F(y+h/2*v+h*h/4*a),d=F(y+h*v+h*h/2*b);return[y+h*v+h*h/6*(a+b+c),v+h/6*(a+2*b+2*c+d)]};
+const rk4 = (F, y, v, h) => {
+  const a = F(y),
+    b = F(y + (h / 2) * v),
+    c = F(y + (h / 2) * v + ((h * h) / 4) * a),
+    d = F(y + h * v + ((h * h) / 2) * b);
+  return [y + h * v + ((h * h) / 6) * (a + b + c), v + (h / 6) * (a + 2 * b + 2 * c + d)];
+};
 // 近日點進動：u=p/r 滿足 u''+u=1+(3/2)k u²，k=r_s/p，從近日點 u=1+e 出發走 N 圈
-const precession=(k,e=.5,N=6)=>{const h=Math.PI/360,F=u=>1+1.5*k*u*u-u,path=[],peri=[0];let u=1+e,v=0,f=0;path.push([0,u]);
-  while(peri.length<=N){const[x,w]=rk4(F,u,v,h);f+=h;if(v>0&&w<=0)peri.push(f-h+h*v/(v-w));u=x;v=w;path.push([f,u])}
-  return{path,peri,shift:peri[1]-2*Math.PI}};
+const precession = (k, e = 0.5, N = 6) => {
+  const h = Math.PI / 360,
+    F = (u) => 1 + 1.5 * k * u * u - u,
+    path = [],
+    peri = [0];
+  let u = 1 + e,
+    v = 0,
+    f = 0;
+  path.push([0, u]);
+  while (peri.length <= N) {
+    const [x, w] = rk4(F, u, v, h);
+    f += h;
+    if (v > 0 && w <= 0) peri.push(f - h + (h * v) / (v - w));
+    u = x;
+    v = w;
+    path.push([f, u]);
+  }
+  return { path, peri, shift: peri[1] - 2 * Math.PI };
+};
 // 光線偏折：u=r_s/r 滿足 u''+u=(3/2)u²，從無窮遠 u=0、u'=1/b 出發，到再次 u=0 為止；b 以 r_s 為單位
-const deflection=b=>{const h=Math.PI/720,F=u=>1.5*u*u-u,path=[];let u=0,v=1/b,f=0;
-  for(;;){const[x,w]=rk4(F,u,v,h);if(x<=0){f+=h*u/(u-x);break}f+=h;u=x;v=w;path.push([f,u])}
-  return{path,angle:f-Math.PI}};
+const deflection = (b) => {
+  const h = Math.PI / 720,
+    F = (u) => 1.5 * u * u - u,
+    path = [];
+  let u = 0,
+    v = 1 / b,
+    f = 0;
+  for (;;) {
+    const [x, w] = rk4(F, u, v, h);
+    if (x <= 0) {
+      f += (h * u) / (u - x);
+      break;
+    }
+    f += h;
+    u = x;
+    v = w;
+    path.push([f, u]);
+  }
+  return { path, angle: f - Math.PI };
+};
 // 地球附近：高度 H（公尺）的靜止時鐘、圓軌道時鐘每天比地面時鐘多走幾微秒
-const earthClock=H=>{const s=2*3.986004418e14/299792458**2,R=6.371e6,g=Math.sqrt(1-s/R),d=x=>(Math.sqrt(1-x)/g-1)*86400e6;return{still:d(s/(R+H)),orbit:d(1.5*s/(R+H))}};
+const earthClock = (H) => {
+  const s = (2 * 3.986004418e14) / 299792458 ** 2,
+    R = 6.371e6,
+    g = Math.sqrt(1 - s / R),
+    d = (x) => (Math.sqrt(1 - x) / g - 1) * 86400e6;
+  return { still: d(s / (R + H)), orbit: d((1.5 * s) / (R + H)) };
+};
 // 史瓦西時空中自由落體的軌跡：r_s=c=1，r''=-V'(r)/2、φ'=L/r²。E<1 時從最外側的轉向點出發，E>=1 時從 r=30 往內出發
-const schwOrbit=(E,L)=>{
-  const V=r=>(1-1/r)*(1+L*L/r/r),F=([r,v])=>[v,-.5*(1/r**2-2*L*L/r**3+3*L*L/r**4),L/r/r];let r0=30;
-  if(E<1){let a=1,b=2000;for(let i=0;i<4000;i++){const r=2000**(1-i/4000);if(V(r)<=E*E){a=r;break}b=r}for(let i=0;i<50;i++){const m=(a+b)/2;V(m)<=E*E?a=m:b=m}r0=a}
-  let y=[r0,E<1?0:-Math.sqrt(E*E-V(r0)),0],n=0,end='stay';const path=[[y[0],0]],peri=[];
-  while(path.length<2e4){const h=.02*y[0]**1.5,q=(u,m)=>y.map((x,j)=>x+m*u[j]),A=F(y),B=F(q(A,h/2)),C=F(q(B,h/2)),D=F(q(C,h)),z=y.map((x,j)=>x+h/6*(A[j]+2*B[j]+2*C[j]+D[j]));
-    if(y[1]<0&&z[1]>=0)peri.push([y[0],y[2]+(z[2]-y[2])*y[1]/(y[1]-z[1])]);if(y[1]>0&&z[1]<=0)n++;
-    if(z[0]<=1){const w=(y[0]-1)/(y[0]-z[0]);path.push([1,y[2]+w*(z[2]-y[2])]);end='in';break}
-    y=z;path.push([y[0],y[2]]);if(E>=1&&y[0]>30){end='out';break}if(n>3||y[2]>24*Math.PI)break}
-  return{path,peri,end,V,r0}};
+const schwOrbit = (E, L) => {
+  const V = (r) => (1 - 1 / r) * (1 + (L * L) / r / r),
+    F = ([r, v]) => [
+      v,
+      -0.5 * (1 / r ** 2 - (2 * L * L) / r ** 3 + (3 * L * L) / r ** 4),
+      L / r / r,
+    ];
+  let r0 = 30;
+  if (E < 1) {
+    let a = 1,
+      b = 2000;
+    for (let i = 0; i < 4000; i++) {
+      const r = 2000 ** (1 - i / 4000);
+      if (V(r) <= E * E) {
+        a = r;
+        break;
+      }
+      b = r;
+    }
+    for (let i = 0; i < 50; i++) {
+      const m = (a + b) / 2;
+      V(m) <= E * E ? (a = m) : (b = m);
+    }
+    r0 = a;
+  }
+  let y = [r0, E < 1 ? 0 : -Math.sqrt(E * E - V(r0)), 0],
+    n = 0,
+    end = 'stay';
+  const path = [[y[0], 0]],
+    peri = [];
+  while (path.length < 2e4) {
+    const h = 0.02 * y[0] ** 1.5,
+      q = (u, m) => y.map((x, j) => x + m * u[j]),
+      A = F(y),
+      B = F(q(A, h / 2)),
+      C = F(q(B, h / 2)),
+      D = F(q(C, h)),
+      z = y.map((x, j) => x + (h / 6) * (A[j] + 2 * B[j] + 2 * C[j] + D[j]));
+    if (y[1] < 0 && z[1] >= 0) peri.push([y[0], y[2] + ((z[2] - y[2]) * y[1]) / (y[1] - z[1])]);
+    if (y[1] > 0 && z[1] <= 0) n++;
+    if (z[0] <= 1) {
+      const w = (y[0] - 1) / (y[0] - z[0]);
+      path.push([1, y[2] + w * (z[2] - y[2])]);
+      end = 'in';
+      break;
+    }
+    y = z;
+    path.push([y[0], y[2]]);
+    if (E >= 1 && y[0] > 30) {
+      end = 'out';
+      break;
+    }
+    if (n > 3 || y[2] > 24 * Math.PI) break;
+  }
+  return { path, peri, end, V, r0 };
+};
 // 克爾時空中質點的軌跡：長度以 r_s/2 為單位，c=1，質點質量為 1。由兩個轉向點 r1<=r2 與最大緯度決定守恆量，再對 dλ=dτ/Σ 積分。
-const kerrOrbit=(a,kind)=>{
-  const D=r=>r*r-2*r+a*a,rp=1+Math.sqrt(1-a*a),[r1,r2,lat,sg,len]={circle:[7,7.6,50,1,14],ellipse:[8,20,50,1,14],pro:[10,24,0,1,8],retro:[10,24,0,-1,8],fly:[5,0,35,1,0],fall:[6,0,30,0,0]}[kind];
-  const z=Math.sin(lat*Math.PI/180)**2,F=r=>[(r*r+a*a*z)*D(r),r**4+a*a*(r*(r+2)+z*D(r)),2*a*r,r*(r-2)+z/(1-z)*D(r)];
-  const [d1,f1,g1,h1]=F(r1);let E,L,Q,th=Math.PI/2,r=r1;
-  if(kind==='fall'){L=0;th=Math.PI/2-lat*Math.PI/180;E=Math.sqrt(d1/f1);Q=z*a*a*(1-E*E)}
-  else{
-    if(r2){const[d2,f2,g2,h2]=F(r2),k=d1*h2-h1*d2,e=d1*g2-g1*d2,p=f1*h2-h1*f2,n=f1*g2-g1*f2,s=g1*h2-h1*g2;E=Math.sqrt((k*p+2*e*s-sg*2*Math.sqrt(Math.max(0,s*(s*e*e+p*e*k-n*k*k))))/(p*p+4*n*s))}
-    else E=1.05;
-    L=(-g1*E+sg*Math.sqrt(g1*g1*E*E+(f1*E*E-d1)*h1))/h1;Q=z*(a*a*(1-E*E)+L*L/(1-z))}
+const kerrOrbit = (a, kind) => {
+  const D = (r) => r * r - 2 * r + a * a,
+    rp = 1 + Math.sqrt(1 - a * a),
+    [r1, r2, lat, sg, len] = {
+      circle: [7, 7.6, 50, 1, 14],
+      ellipse: [8, 20, 50, 1, 14],
+      pro: [10, 24, 0, 1, 8],
+      retro: [10, 24, 0, -1, 8],
+      fly: [5, 0, 35, 1, 0],
+      fall: [6, 0, 30, 0, 0],
+    }[kind];
+  const z = Math.sin((lat * Math.PI) / 180) ** 2,
+    F = (r) => [
+      (r * r + a * a * z) * D(r),
+      r ** 4 + a * a * (r * (r + 2) + z * D(r)),
+      2 * a * r,
+      r * (r - 2) + (z / (1 - z)) * D(r),
+    ];
+  const [d1, f1, g1, h1] = F(r1);
+  let E,
+    L,
+    Q,
+    th = Math.PI / 2;
+  const r = r1;
+  if (kind === 'fall') {
+    L = 0;
+    th = Math.PI / 2 - (lat * Math.PI) / 180;
+    E = Math.sqrt(d1 / f1);
+    Q = z * a * a * (1 - E * E);
+  } else {
+    if (r2) {
+      const [d2, f2, g2, h2] = F(r2),
+        k = d1 * h2 - h1 * d2,
+        e = d1 * g2 - g1 * d2,
+        p = f1 * h2 - h1 * f2,
+        n = f1 * g2 - g1 * f2,
+        s = g1 * h2 - h1 * g2;
+      E = Math.sqrt(
+        (k * p +
+          2 * e * s -
+          sg * 2 * Math.sqrt(Math.max(0, s * (s * e * e + p * e * k - n * k * k)))) /
+          (p * p + 4 * n * s),
+      );
+    } else E = 1.05;
+    L = (-g1 * E + sg * Math.sqrt(g1 * g1 * E * E + (f1 * E * E - d1) * h1)) / h1;
+    Q = z * (a * a * (1 - E * E) + (L * L) / (1 - z));
+  }
   // R(r) 與 Θ(θ) 的導數；用二階方程式就不必處理轉向點的正負號
-  const K=(L-a*E)**2+Q,f=([r,v,t,w])=>{const P=E*(r*r+a*a)-a*L,s=Math.sin(t),c=Math.cos(t),s2=s*s,b=a*a*(1-E*E);
-    return[v,2*E*r*P-(r-1)*(r*r+K)-r*D(r),w,c*s*b+(s2>1e-12?L*L*c/(s2*s):0),L===0?a*P/D(r)-a*E:a*P/D(r)-a*E+L/s2]};
-  const run=(dir,stop)=>{let y=[r,0,th,Math.sqrt(Math.max(0,Q-Math.cos(th)**2*(a*a*(1-E*E)+(L?L*L/Math.sin(th)**2:0)))),0],o=[[y[0],y[2],y[4]]];
-    for(let i=0;i<6000;i++){const v=Math.abs(f(y)[4]),h=dir*Math.min((kind==='fall'?.01:kind==='fly'?.015:.05)/Math.max(1,Math.sqrt(v))/Math.max(1,Math.sqrt(y[0]/1.5)),.06/v),A=f(y),q=(u,m)=>y.map((x,j)=>x+m*u[j]),B=f(q(A,h/2)),C=f(q(B,h/2)),G=f(q(C,h));y=y.map((x,j)=>x+h/6*(A[j]+2*B[j]+2*C[j]+G[j]));if(!(y[0]>rp*1.0005))break;o.push([y[0],y[2],y[4]]);if(stop(y))break}return o};
-  const path=kind==='fly'?[...run(-1,y=>y[0]>26).reverse(),...run(1,y=>y[0]>26).slice(1)].map(([r,t,f])=>[r,t,f-2]):run(1,y=>len&&Math.abs(y[4])>2*Math.PI*len);
-  return{path,E,L,Q,rp}};
-(window.CHAPTERS??={}).gr={
-html:String.raw`
+  const K = (L - a * E) ** 2 + Q,
+    f = ([r, v, t, w]) => {
+      const P = E * (r * r + a * a) - a * L,
+        s = Math.sin(t),
+        c = Math.cos(t),
+        s2 = s * s,
+        b = a * a * (1 - E * E);
+      return [
+        v,
+        2 * E * r * P - (r - 1) * (r * r + K) - r * D(r),
+        w,
+        c * s * b + (s2 > 1e-12 ? (L * L * c) / (s2 * s) : 0),
+        L === 0 ? (a * P) / D(r) - a * E : (a * P) / D(r) - a * E + L / s2,
+      ];
+    };
+  const run = (dir, stop) => {
+    let y = [
+      r,
+      0,
+      th,
+      Math.sqrt(
+        Math.max(
+          0,
+          Q - Math.cos(th) ** 2 * (a * a * (1 - E * E) + (L ? (L * L) / Math.sin(th) ** 2 : 0)),
+        ),
+      ),
+      0,
+    ];
+    const o = [[y[0], y[2], y[4]]];
+    for (let i = 0; i < 6000; i++) {
+      const v = Math.abs(f(y)[4]),
+        h =
+          dir *
+          Math.min(
+            (kind === 'fall' ? 0.01 : kind === 'fly' ? 0.015 : 0.05) /
+              Math.max(1, Math.sqrt(v)) /
+              Math.max(1, Math.sqrt(y[0] / 1.5)),
+            0.06 / v,
+          ),
+        A = f(y),
+        q = (u, m) => y.map((x, j) => x + m * u[j]),
+        B = f(q(A, h / 2)),
+        C = f(q(B, h / 2)),
+        G = f(q(C, h));
+      y = y.map((x, j) => x + (h / 6) * (A[j] + 2 * B[j] + 2 * C[j] + G[j]));
+      if (!(y[0] > rp * 1.0005)) break;
+      o.push([y[0], y[2], y[4]]);
+      if (stop(y)) break;
+    }
+    return o;
+  };
+  const path =
+    kind === 'fly'
+      ? [...run(-1, (y) => y[0] > 26).reverse(), ...run(1, (y) => y[0] > 26).slice(1)].map(
+          ([r, t, f]) => [r, t, f - 2],
+        )
+      : run(1, (y) => len && Math.abs(y[4]) > 2 * Math.PI * len);
+  return { path, E, L, Q, rp };
+};
+(window.CHAPTERS ??= {}).gr = {
+  html: String.raw`
 <section><h1>廣義相對論</h1>
 <p>只有<a href="#dg-symbols">微分幾何的符號</a>與下列符號在整份筆記中意義固定；其他符號都只在宣告它的定義、公理組、命題、例或段落內有效。</p>
 <ul id="gr-symbols" data-toc="符號">
@@ -498,183 +681,903 @@ html:String.raw`
 <li id="gr-ref-39">A. I. Harte, <i>Gravitational lensing beyond geometric optics: I. Formalism and observables</i>, 2019, <a href="https://arxiv.org/abs/1808.06203">arXiv:1808.06203</a>。</li></ol></section>
 `,
 
-init(root){
-  const $=i=>root.querySelector('#'+i),L=window.LAB=Object.assign({u0:3,u1:1.5},window.LAB);
-  const f=(n,d=2)=>{const s=Math.abs(n).toFixed(d);return(n<0&&+s?'−':'')+s},cl=n=>Math.max(-4,Math.min(4,Math.round(n*10)/10));
-  const draw=()=>{
-    const el=$('l0');if(!el)return;const W=el.clientWidth||400,k=W/10,P=(x,t)=>[(x+5)*k,(5-t)*k],{u0,u1}=L;
-    const ln=(a,b,s,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${s})" stroke-width="${w}"/>`;
-    const tx=(p,s,c)=>`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" style="fill:var(--${c});font-size:16px">${s}</text>`;
-    const zero=!u0&&!u1,q=P(u1,u0),n=Math.hypot(u0,u1)||1;
-    let o='';for(let i=-5;i<=5;i++)o+=ln(P(i,-5),P(i,5),'line',1)+ln(P(-5,i),P(5,i),'line',1);
-    o+=ln(P(-5,0),P(5,0),'ink',1)+ln(P(0,-5),P(0,5),'ink',1)+ln(P(-5,-5),P(5,5),'sun',5)+ln(P(-5,5),P(5,-5),'sun',5);
-    if(!zero)o+=ln(P(-8*u0/n,-8*u1/n),P(8*u0/n,8*u1/n),'blue',3)+ln(P(0,0),q,'ink',4);
-    o+=tx([P(0,4.5)[0]-16,P(0,4.5)[1]],'b₀','ink')+tx([P(4.6,0)[0],P(0,0)[1]+20],'b₁','ink')+tx([q[0]+(u1<0?-20:20),q[1]+(u0<0?20:-10)],'u','ink');
-    o+=`<g class="h" style="cursor:grab;touch-action:none"><circle cx="${q[0]}" cy="${q[1]}" r="24" fill="transparent"/><circle cx="${q[0]}" cy="${q[1]}" r="9" fill="var(--red)"/></g>`;
-    el.setAttribute('viewBox',`0 0 ${W} ${W}`);el.innerHTML=o;
-    $('u0').value=u0;$('u1').value=u1;$('o0').textContent=f(u0,1);$('o1').textContent=f(u1,1);
-    const s=Math.round((u1*u1-u0*u0)*100)/100;$('uu').textContent=f(s);$('ww').textContent=f(-s);
-    $('l0s').innerHTML=zero?'<b>u</b> = 0，<b>u</b><sup>⊥</sup> 是整個平面。':s<0?'<b>u</b> 類時，<b>u</b><sup>⊥</sup> 類空。':s>0?'<b>u</b> 類空，<b>u</b><sup>⊥</sup> 在此平面內類時。':'<b>u</b> 類光，<b>u</b> ∈ <b>u</b><sup>⊥</sup>。';
-  };
-  const el=$('l0');let on=false;this.ro?.disconnect();
-  if(el){
-  el.addEventListener('pointerdown',e=>{if(e.target.closest('.h')){on=true;el.setPointerCapture(e.pointerId);e.preventDefault()}});
-  el.addEventListener('pointermove',e=>{if(!on)return;const r=el.getBoundingClientRect();L.u1=cl((e.clientX-r.left)/r.width*10-5);L.u0=cl(5-(e.clientY-r.top)/r.height*10);draw()});
-  for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>on=false);
-  for(const i of['u0','u1'])$(i).addEventListener('input',e=>{L[i]=+e.target.value;draw()});
-  this.ro=new ResizeObserver(draw);this.ro.observe(el);draw()}
-  const pt=p=>p[0].toFixed(1)+','+p[1].toFixed(1),svg=(c,w,d,x='')=>`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round" ${x}/>`,pl=a=>'M'+a.map(pt).join('L');
-  const dot=(p,r,c)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="var(--${c})"/>`,lab=(x,y,s,a='middle',c='ink')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${c});font-size:13px">${s}</text>`;
-  const fig=(id,o)=>{$(id).setAttribute('viewBox','0 0 360 360');$(id).innerHTML=o};
-  const slide=(id,key,init,fn)=>{if(!$(id))return;L[key]??=init;const go=()=>{$(id).value=L[key];fn(L[key])};$(id).addEventListener('input',e=>{L[key]=+e.target.value;go()});go()};
-  slide('mu-v','muv',.8,v=>{
-    const P=(x,t)=>[90+30*x,330-30*t],q=Math.sqrt(1-v*v),X=t=>t<5?v*t:v*(10-t);let o='';
-    for(let i=0;i<=10;i+=2)o+=svg('line',1,pl([P(-1,i),P(8,i)]))+lab(40,P(0,i)[1]+4,i);
-    o+=svg('sun',3,pl([P(0,0),P(8,8)]))+svg('ink',2.5,pl([P(0,0),P(0,10)]))+svg('blue',2.5,pl([P(0,0),P(5*v,5),P(0,10)]));
-    for(let i=0;i<=10;i++)o+=dot(P(0,i),4,'ink');for(let s=0;s<=10*q+1e-9;s++)o+=dot(P(X(s/q),s/q),4,'blue');
-    o+=lab(P(0,7)[0]-14,P(0,7)[1]+5,'甲')+lab(P(2.5*v,7.5)[0]+12,P(0,7.5)[1]-4,'乙','start','blue')+lab(P(7.4,0)[0],P(0,6.6)[1]+4,'光');
-    fig('mu-svg',o);$('mu-ov').textContent=v.toFixed(2)+' c';$('mu-1').textContent='10 年';$('mu-t').textContent=(10*q).toFixed(2)+' 年'});
-  slide('ck-h','ckh',20200,h=>{
-    const P=(x,y)=>[48+x/36000*296,210-y*3],c=k=>pl(Array.from({length:181},(_,i)=>{const H=i*200;return P(H,earthClock(H*1e3)[k])})),e=earthClock(h*1e3);let o='';
-    for(let y=-40;y<=60;y+=20)o+=svg(y?'line':'ink',1,pl([P(0,y),P(36000,y)]))+lab(42,P(0,y)[1]+4,(y<0?'−':'')+Math.abs(y),'end');
-    for(let x=0;x<=36000;x+=12000)o+=lab(P(x,0)[0]-(x>35000?8:0),350,x);
-    o+=svg('soft',2,c('still'))+svg('blue',3,c('orbit'))+dot(P(h,e.still),5,'soft')+dot(P(h,e.orbit),6,'blue');
-    const g=n=>(n<0?'−':'+')+Math.abs(n).toFixed(1)+' μs';fig('ck-svg',o);$('ck-o').textContent=h+' km';$('ck-s').textContent=g(e.still);$('ck-c').textContent=g(e.orbit)});
-  slide('pr-k','prk',.04,k=>{
-    const d=precession(k),m=165/Math.max(...d.path.map(([,u])=>1/u)),P=([f,u])=>[180+m/u*Math.cos(f),180-m/u*Math.sin(f)];
-    fig('pr-svg',svg('blue',1.8,pl(d.path.filter((_,i)=>i%4<1).map(P)))+d.peri.slice(0,-1).map(f=>dot(P([f,1.5]),4.5,'red')).join('')+dot([180,180],6,'ink'));
-    $('pr-o').textContent=k.toFixed(3);$('pr-n').textContent=(d.shift/Math.PI*180).toFixed(1)+'°';$('pr-a').textContent=(540*k).toFixed(1)+'°'});
-  const bend=b=>{
-    const d=deflection(b),P=(x,y)=>[180+13*x,200-13*y],a=d.path.filter(([,u])=>u>.02).map(([f,u])=>P(Math.cos(f)/u,Math.sin(f)/u));
-    fig('li-svg',svg('soft',1.5,pl([P(14,b),P(-14,b)]),'stroke-dasharray="5 5"')+svg('sun',3.5,pl(a))+dot(P(0,0),13,'ink'));
-    $('li-o').textContent=b.toFixed(1);$('li-n').textContent=(d.angle/Math.PI*180).toFixed(1)+'°';$('li-a').textContent=(360/Math.PI/b).toFixed(1)+'°'};
-  // 三維光線：平面上的軌跡繞 x 軸旋轉成 16 條；由遠到近依序畫，越近的線越粗
-  L.lib??=5;L.yaw??=-35;L.pit??=20;
-  const beam=()=>{
-    const a=L.yaw*Math.PI/180,q=L.pit*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cq=Math.cos(q),sq=Math.sin(q),k=11.2,N=16,XM=14;
-    const P=(x,y,z)=>{const X=ca*x-sa*y,Y=sa*x+ca*y;return[180+k*X,180-k*(sq*Y+cq*z),sq*z-cq*Y]};
-    const it=[[0,`<circle cx="180" cy="180" r="${k}" fill="url(#l3-g)"/>`]];
-    const line=(A,B,c,w,o)=>{const d=(A[2]+B[2])/2,t=Math.max(0,Math.min(1,(d+14)/28));it.push([d,`<path d="${pl([A,B])}" stroke="color-mix(in srgb,var(--${c}) ${(100*o*(.4+.6*t)).toFixed(0)}%,var(--bg))" stroke-width="${(w*(.6+.8*t)).toFixed(2)}" stroke-linecap="round"/>`])};
-    const ray=deflection(L.lib).path.filter(([,u])=>u>1/24).map(([f,u])=>[Math.cos(f)/u,Math.sin(f)/u]).filter(v=>Math.abs(v[0])<=XM&&Math.abs(v[1])<=XM),seg=[ray[0]];
-    for(const v of ray)if(Math.hypot(v[0]-seg.at(-1)[0],v[1]-seg.at(-1)[1])>.35)seg.push(v);
-    line(P(XM,0,0),P(1,0,0),'line',1.5,1);line(P(-1,0,0),P(-XM,0,0),'line',1.5,1);
-    for(let n=0;n<N;n++){const g=2*Math.PI*n/N,c=Math.cos(g),d=Math.sin(g),T=([x,y])=>P(x,y*c,y*d);
-      for(let i=1;i<seg.length;i++)line(T(seg[i-1]),T(seg[i]),'sun',2.6,1);
-      for(let x=0;x>-XM;x-=.9)line(T([x,L.lib]),T([x-.45,L.lib]),'soft',1,.8)}
-    for(let n=0;n<64;n++){const A=g=>P(XM,L.lib*Math.cos(g),L.lib*Math.sin(g));line(A(n*Math.PI/32),A((n+1)*Math.PI/32),'ink',1.5,1)}
-    fig('l3-svg','<defs><radialGradient id="l3-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="var(--soft)"/><stop offset="1" stop-color="var(--ink)"/></radialGradient></defs>'+it.sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join(''));
-    $('l3-b').value=$('li-b').value=L.lib;$('l3-bo').textContent=L.lib.toFixed(1);$('l3-y').value=L.yaw;$('l3-yo').textContent=(L.yaw<0?'−':'')+Math.abs(L.yaw)+'°';$('l3-p').value=L.pit;$('l3-po').textContent=(L.pit<0?'−':'')+Math.abs(L.pit)+'°'};
-  if($('l3-svg')){
-  const both=()=>{bend(L.lib);beam()};
-  for(const[i,key,f]of[['li-b','lib',both],['l3-b','lib',both],['l3-y','yaw',beam],['l3-p','pit',beam]])$(i).addEventListener('input',e=>{L[key]=+e.target.value;f()});
-  const sv=$('l3-svg');let from=null;
-  sv.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY,L.yaw,L.pit];sv.setPointerCapture(e.pointerId)});
-  sv.addEventListener('pointermove',e=>{if(!from)return;const w=Math.round(from[2]+(e.clientX-from[0])*.5);L.yaw=((w+180)%360+360)%360-180;if(e.pointerType==='mouse')L.pit=Math.max(-90,Math.min(90,Math.round(from[3]+(e.clientY-from[1])*.4)));beam()});
-  for(const n of['pointerup','pointercancel'])sv.addEventListener(n,()=>from=null);
-  both()}
-  // 點狀透鏡：光源圓盤邊界上的每一點映到同側與另一側的像；兩條邊界以 evenodd 填色，對齊時成為環
-  slide('le-b','leb',.5,b=>{
-    const P=(x,y)=>[180+85*x,180-85*y],E=Array.from({length:361},(_,i)=>[b+.2*Math.cos(i*Math.PI/180+.001),.2*Math.sin(i*Math.PI/180+.001)]),M=s=>pl(E.map(([x,y])=>{const r=Math.hypot(x,y),t=(r+s*Math.sqrt(r*r+4))/2/r;return P(x*t,y*t)}))+'Z',q=Math.sqrt(b*b+4);
-    fig('le-svg',svg('line',1,'M10 180H350M180 10V350')+`<path d="${M(1)}${M(-1)}" fill="var(--blue)" fill-rule="evenodd"/>`+svg('ink',1.5,pl(E.map(p=>P(...p))),'stroke-dasharray="4 4"')+dot([180,180],5,'ink'));
-    $('le-o').textContent=b.toFixed(2);$('le-p').textContent=f((b+q)/2);$('le-n').textContent=f((b-q)/2)});
-  slide('in-r','inr',1.5,x=>{
-    const q=1.25838e10/299792458,T=y=>q*2/3*(10**1.5-y**1.5),F=y=>2/3*y**1.5+2*Math.sqrt(y)+Math.log((Math.sqrt(y)-1)/(Math.sqrt(y)+1)),C=y=>q*(F(10)-F(y)),P=(y,t)=>[55+(y-1)*32,325-t*.2];let o='';
-    for(let t=0;t<=1500;t+=300)o+=svg('line',1,pl([P(1,t),P(10,t)]))+lab(48,P(1,t)[1]+4,t,'end');
-    for(const y of[1,4,7,10])o+=lab(P(y,0)[0],345,y);
-    const c=f=>pl(Array.from({length:400},(_,i)=>1+9*((i+1)/400)**3).filter(y=>f(y)<1550).map(y=>P(y,f(y))));
-    o+=svg('soft',1.5,pl([P(1,0),P(1,1550)]),'stroke-dasharray="5 5"')+svg('red',2.5,c(C))+svg('blue',2.5,c(T))+(C(x)<1550?dot(P(x,C(x)),5.5,'red'):'')+dot(P(x,T(x)),5.5,'blue');
-    fig('in-svg',o);$('in-o').textContent=x.toFixed(3);$('in-p').textContent=T(x).toFixed(0)+' 秒';$('in-t').textContent=C(x).toFixed(0)+' 秒'});
-  slide('tw-r','twr',1.6,x=>{
-    const W=r=>{const s=Math.sqrt(r);return 2*(s**3/3-s*s/2+s-Math.log(1+s))},Y=r=>W(4)-W(r)+4-r,G=r=>r+2*Math.log(Math.abs(r-1)),P=(r,y)=>[40+r*78,325-y*30],y0=Y(x),V=(a,b,f)=>pl(Array.from({length:301},(_,i)=>a+(b-a)*i/300).map(r=>[r,f(r)]).filter(v=>v[1]>=0&&v[1]<=10).map(v=>P(...v)));let o='';
-    for(let y=0;y<=10;y+=2)o+=svg('line',1,pl([P(0,y),P(4,y)]))+lab(32,P(0,y)[1]+4,y,'end');
-    for(let r=0;r<=4;r++)o+=lab(P(r,0)[0],346,r);
-    o+=svg('ink',2,pl([P(0,0),P(0,10)]))+svg('soft',1.5,pl([P(1,0),P(1,10)]),'stroke-dasharray="5 5"');
-    o+=svg('sun',2.5,V(x,0,r=>y0+x-r))+svg('sun',2.5,Math.abs(x-1)<.004?pl([P(1,y0),P(1,10)]):V(x,x>1?4:0,r=>y0+G(r)-G(x)));
-    o+=svg('blue',2.5,pl([P(3,0),P(3,10)]))+svg('red',2.5,V(4,0,Y))+dot(P(x,y0),5.5,'red');
-    fig('tw-svg',o);$('tw-o').textContent=x.toFixed(2);$('tw-a').textContent=x>1.004?'到達觀察者':'無法到達觀察者';$('tw-f').textContent=x>1.004?((1-1/Math.sqrt(x))/Math.sqrt(2/3)).toFixed(3):'—'});
-  slide('fr-m','frm',.315,m=>{
-    const H=67.4e3/3.0857e22*3.15576e15,q=Math.sqrt(1-m),t0=m<1?2/(3*H*q)*Math.asinh(q/Math.sqrt(m)):2/3/H,A=t=>m<1?(m/(1-m))**(1/3)*Math.sinh(1.5*q*H*t)**(2/3):(1.5*H*t)**(2/3),P=(x,y)=>[40+(x+240)/400*310,325-y*100];let o='';
-    for(let y=0;y<=3;y++)o+=svg(y?'line':'ink',1,pl([P(-240,y),P(160,y)]))+lab(32,P(0,y)[1]+4,y,'end');
-    for(const x of[-200,-100,0,100])o+=lab(P(x,0)[0],346,x?(x<0?'−':'')+Math.abs(x):'現在');
-    o+=svg('line',1,pl([P(0,0),P(0,3)]))+svg('sun',2,pl([P(-133.2,0),P(-133.2,2)]),'stroke-dasharray="5 5"')+lab(P(-133.2,0)[0],P(0,2.06)[1],'最老的星團');
-    o+=svg('blue',3,pl(Array.from({length:301},(_,i)=>(i/300)**2*(t0+160)).map(t=>[t-t0,A(t)]).filter(v=>v[0]>=-240&&v[1]<=3.1).map(v=>P(...v))))+dot(P(0,1),5.5,'blue')+(t0<240?dot(P(-t0,0),5.5,'red'):'');
-    fig('fr-svg',o);$('fr-o').textContent=m.toFixed(3);$('fr-t').textContent=t0.toFixed(0)+' 億年';$('fr-a').textContent=Math.abs(m-2/3)<.002?'等速':m<2/3?'正，加速':'負，減速'});
-  L.gwp??=0;L.gwa??=.3;
-  const wave=()=>{const h=L.gwa*Math.cos(L.gwp*Math.PI/180),x=1+h/2,y=1-h/2,C=(a,b)=>Array.from({length:73},(_,i)=>[180+120*a*Math.cos(i*Math.PI/36),180-120*b*Math.sin(i*Math.PI/36)]);
-    fig('gw-svg',svg('line',1,'M10 180H350M180 10V350')+svg('soft',1.5,pl(C(1,1)),'stroke-dasharray="5 5"')+svg('blue',1.5,pl(C(x,y)))+C(x,y).slice(0,72).filter((_,i)=>i%6<1).map(p=>dot(p,6,'blue')).join('')+lab(346,172,'x²','end')+lab(190,20,'x³','start'));
-    $('gw-p').value=L.gwp;$('gw-a').value=L.gwa;$('gw-po').textContent=L.gwp+'°';$('gw-ao').textContent=L.gwa.toFixed(2);$('gw-x').textContent=x.toFixed(3);$('gw-y').textContent=y.toFixed(3)};
-  if($('gw-svg'))for(const[i,k]of[['gw-p','gwp'],['gw-a','gwa']])$(i).addEventListener('input',e=>{L[k]=+e.target.value;wave()});if($('gw-svg'))wave();
-  // 史瓦西時空中的軌跡與函數 V
-  if($('so-svg')){
-  L.soe??=.949;L.sol??=1.79;
-  const go=()=>{
-    const E=L.soe,l=L.sol,{path,peri,end,V,r0}=schwOrbit(E,l),max=E<1?Math.min(30,r0)*1.06:16,k=176/max,P=([r,f])=>[180+k*r*Math.cos(f),180-k*r*Math.sin(f)],st=max>20?10:max>8?5:max>3?2:1;let o='';
-    for(let r=st;r<max;r+=st)o+=`<circle cx="180" cy="180" r="${(k*r).toFixed(1)}" fill="none" stroke="var(--line)" stroke-width="1"/>`+lab(180,180+k*r-4,r,'middle','soft');
-    o+=`<circle cx="180" cy="180" r="${k.toFixed(1)}" fill="var(--soft)"/>`+svg('blue',1.8,pl(path.map(P)))+dot(P(path.at(-1)),5,'red');fig('so-svg',o);
-    const lo=Math.min(...path.map(p=>p[0])),hi=Math.max(...path.map(p=>p[0])),y0=.8,y1=1.25,X=r=>40+Math.log(Math.min(r,30))/Math.log(30)*306,Y=v=>326-(v-y0)/(y1-y0)*306;o='<defs><clipPath id="so-c"><path d="M40 20H346V326H40Z"/></clipPath></defs>';
-    for(const v of[.8,.9,1,1.1,1.2])o+=svg('line',1,`M40 ${Y(v).toFixed(1)}H346`)+lab(34,Y(v)+4,v.toFixed(1),'end');
-    for(const r of[1,2,3,5,10,20,30])o+=svg('line',1,`M${X(r).toFixed(1)} 20V326`)+lab(X(r)-(r>20?6:0),344,r);
-    o+='<g clip-path="url(#so-c)">'+svg('ink',2.5,pl(Array.from({length:301},(_,i)=>{const r=30**(i/300);return[X(r),Math.max(-50,Math.min(400,Y(V(r))))]})))+svg('soft',1.5,`M40 ${Y(E*E).toFixed(1)}H346`,'stroke-dasharray="5 5"')+svg('blue',4,pl([[X(lo),Y(E*E)],[X(hi),Y(E*E)]]))+'</g>';
-    if(peri.length)o+=dot([X(peri[0][0]),Y(E*E)],5,'red');if(E<1&&r0<=30)o+=dot([X(r0),Y(E*E)],5,'red');fig('sv-svg',o);
-    for(const b of $('so-k').children)b.setAttribute('aria-pressed',+b.dataset.e===E&&+b.dataset.l===l);
-    $('so-e').value=E;$('so-eo').textContent=E.toFixed(3);$('so-l').value=l;$('so-lo').textContent=l.toFixed(2);
-    $('so-r').textContent={in:'落入 r ≤ r_s'.replace('r_s','rₛ'),out:'回到遠處',stay:'在兩個 r 之間來回'}[end];$('so-p').textContent=end==='in'?'—':lo.toFixed(2);$('so-d').textContent=peri.length>1?((peri[1][1]-peri[0][1])*180/Math.PI).toFixed(1)+'°':'—'};
-  for(const b of $('so-k').children)b.addEventListener('click',()=>{L.soe=+b.dataset.e;L.sol=+b.dataset.l;go()});
-  for(const[i,key]of[['so-e','soe'],['so-l','sol']])$(i).addEventListener('input',e=>{L[key]=+e.target.value;go()});
-  go()}
-  // 克爾時空中的軌跡：依深度分成幾層由遠到近畫，黑洞的球在中間
-  if($('ko-svg')){
-  L.kok??='circle';L.koa??=.45;L.kon??=100;L.koy??=-30;L.kop??=22;let memo={};
-  const go=()=>{
-    const id=L.kok+L.koa;if(memo.id!==id){const o=kerrOrbit(2*L.koa,L.kok),p=o.path,peri=[],node=[];
-      for(let i=1;i<p.length-1;i++)if(p[i][0]<p[i-1][0]&&p[i][0]<=p[i+1][0]){const A=p[i-1],B=p[i],C=p[i+1],w=(A[0]-C[0])/(A[0]-2*B[0]+C[0])/2;peri.push(B[2]+w*(C[2]-A[2])/2)}
-      for(let i=1;i<p.length;i++)if(p[i-1][1]>Math.PI/2&&p[i][1]<=Math.PI/2){const w=(p[i-1][1]-Math.PI/2)/(p[i-1][1]-p[i][1]);node.push(p[i-1][2]+w*(p[i][2]-p[i-1][2]))}
-      const mean=a=>a.length>1?(Math.abs(a.at(-1)-a[0])/(a.length-1)*180/Math.PI).toFixed(1)+'°':'—';
-      memo={id,o,peri:mean(peri),node:mean(node),max:Math.max(...p.map(v=>v[0])),xyz:p.map(([r,t,f])=>[r*Math.sin(t)*Math.cos(f),r*Math.sin(t)*Math.sin(f),r*Math.cos(t)])}}
-    const{o,xyz,max}=memo,k=158/max,a=L.koy*Math.PI/180,q=L.kop*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cq=Math.cos(q),sq=Math.sin(q);
-    const P=([x,y,z])=>{const X=ca*x-sa*y,Y=sa*x+ca*y;return[180+k*X,180-k*(sq*Y+cq*z),sq*z-cq*Y]},N=8,bins=Array.from({length:2*N},()=>({}));
-    const add=(v,c,w)=>{for(let i=1;i<v.length;i++){const A=v[i-1],B=v[i],d=(A[2]+B[2])/2/max,n=Math.max(0,Math.min(2*N-1,Math.floor((d+1)*N))),s=bins[n][c+'/'+w]??=[],l=s.at(-1);l&&l[1]===i-1&&l[2]===v?(l[0].push(B),l[1]=i):s.push([[A,B],i,v])}};
-    const ring=(r,z,f=1)=>Array.from({length:97},(_,i)=>{const t=i*f*Math.PI/48;return P([r*Math.cos(t),r*Math.sin(t),z])}),R=o.rp;
-    add(ring(max,0),'line',1.5);for(const s of[1,-1])add([0,1,2,3,4,5,6].map(i=>P([0,0,s*(R+i*(max*.95-R)/6)])),'soft',1.5);
-    if(L.koa){const z=max*.8,r=max*.13,t=1.5*Math.PI,v=ring(r,z,.75),e=P([r*Math.cos(t),r*Math.sin(t),z]);add(v,'ink',2);for(const s of[.72,1.28])add([P([r*s*Math.cos(t-.55),r*s*Math.sin(t-.55),z]),e],'ink',2)}
-    const line=xyz.slice(0,Math.max(2,Math.round(xyz.length*L.kon/100))).map(P);add(line,'blue',2.2);
-    const draw=(b,n)=>Object.entries(b).map(([key,s])=>{const[c,w]=key.split('/'),t=n/(2*N-1);return`<path d="${s.map(x=>pl(x[0])).join('')}" fill="none" stroke="color-mix(in srgb,var(--${c}) ${(45+55*t).toFixed(0)}%,var(--bg))" stroke-width="${(w*(.6+.6*t)).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`}).join('');
-    const e=line.at(-1),hide=e[2]<0&&Math.hypot(e[0]-180,e[1]-180)<k*R,end=dot(e,5,'red');
-    fig('ko-svg','<defs><radialGradient id="ko-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="var(--soft)"/><stop offset="1" stop-color="var(--ink)"/></radialGradient></defs>'+bins.slice(0,N).map(draw).join('')+(hide?end:'')+`<circle cx="180" cy="180" r="${(k*R).toFixed(1)}" fill="url(#ko-g)"/>`+bins.slice(N).map((b,i)=>draw(b,i+N)).join('')+(hide?'':end));
-    const deg=n=>(n<0?'−':'')+Math.abs(n)+'°';for(const b of $('ko-k').children)b.setAttribute('aria-pressed',b.dataset.k===L.kok);
-    $('ko-a').value=L.koa;$('ko-ao').textContent=L.koa.toFixed(2);$('ko-n').value=L.kon;$('ko-no').textContent=L.kon+'%';$('ko-y').value=L.koy;$('ko-yo').textContent=deg(L.koy);$('ko-p').value=L.kop;$('ko-po').textContent=deg(L.kop);
-    $('ko-e').textContent=o.E.toFixed(3);$('ko-l').textContent=f(o.L/2,3);$('ko-q').textContent=f(o.Q/4,3);$('ko-r').textContent=memo.peri;$('ko-t').textContent=memo.node};
-  for(const b of $('ko-k').children)b.addEventListener('click',()=>{L.kok=b.dataset.k;go()});
-  for(const[i,key]of[['ko-a','koa'],['ko-n','kon'],['ko-y','koy'],['ko-p','kop']])$(i).addEventListener('input',e=>{L[key]=+e.target.value;go()});
-  const sv=$('ko-svg');let from=null;
-  sv.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY,L.koy,L.kop];sv.setPointerCapture(e.pointerId)});
-  sv.addEventListener('pointermove',e=>{if(!from)return;L.koy=((Math.round(from[2]+(e.clientX-from[0])*.5)+180)%360+360)%360-180;if(e.pointerType==='mouse')L.kop=Math.max(-90,Math.min(90,Math.round(from[3]+(e.clientY-from[1])*.4)));go()});
-  for(const n of['pointerup','pointercancel'])sv.addEventListener(n,()=>from=null);
-  go()}
-  slide('ke-a','kea',.45,a=>{
-    const rp=.5+Math.sqrt(.25-a*a),P=(x,y)=>[45+(x-.5)*120,232-y*212],w=(r,s)=>{const g0=-1+1/r,g3=r*r+a*a+a*a/r,g=-a/r;return(-g+s*Math.sqrt(Math.max(0,g*g-g0*g3)))/g3},xs=Array.from({length:241},(_,i)=>rp+(3-rp)*(i/240)**2),up=xs.map(r=>P(r,w(r,1))),dn=xs.map(r=>P(r,w(r,-1)));let o='';
-    for(const y of[-.4,-.2,0,.2,.4,.6,.8,1])o+=svg(y?'line':'ink',1,pl([P(.5,y),P(3,y)]))+lab(38,P(0,y)[1]+4,(y<0?'−':'')+Math.abs(y).toFixed(1),'end');
-    for(const x of[.5,1,1.5,2,2.5,3])o+=lab(P(x,0)[0]-(x>2.9?6:0),P(0,-.4)[1]+18,x);
-    o+=`<path d="${pl([...up,...dn.reverse()])}Z" fill="color-mix(in srgb,var(--blue) 25%,var(--bg))" stroke="var(--blue)" stroke-width="2.5"/>`+svg('soft',1.5,pl([P(1,-.4),P(1,1)]),'stroke-dasharray="5 5"');
-    fig('ke-svg',o);$('ke-o').textContent=a.toFixed(3);$('ke-r').textContent=rp.toFixed(3)});
-  slide('ki-a','kia',.4,a=>{
-    const q=Math.sqrt(.25-a*a),rp=.5+q,rm=.5-q,K=80,P=(r,t,y)=>[180+K*Math.sqrt(r*r+a*a)*Math.sin(t),y-K*r*Math.cos(t)],ell=(r,y)=>pl(Array.from({length:97},(_,i)=>P(r,i*Math.PI/48,y)))+'Z',A=94,B=270;
-    const disc=y=>svg('ink',2.5,pl([[180-K*a,y],[180+K*a,y]]))+dot([180-K*a,y],4.5,'red')+dot([180+K*a,y],4.5,'red'),arrow=(y0,y1)=>svg('soft',1.8,`M180 ${y0}V${y1}M176 ${y1-7}L180 ${y1}L184 ${y1-7}`);
-    const inn=[],out=[];for(let i=0;i<=120;i++){const t=.02+(Math.PI-.04)*i/120,s=Math.sin(t)**2,F=u=>(u*u+a*a)*(u*u+a*a*(1-s))-u*a*a*s;let l=null,h=null;for(let n=1;n<=800;n++)if(F(n/800)<0){l??=(n-1)/800;h=n/800}if(h){inn.push([l,t]);out.push([h,t])}}
-    const half=s=>pl([...out,...inn.reverse().slice()].map(([u,t])=>P(-u,s*t,B)))+'Z';const right=half(1);inn.reverse();const left=half(-1);
-    fig('ki-svg',`<path d="${ell(rp,A)}${ell(rm,A)}" fill-rule="evenodd" fill="color-mix(in srgb,var(--blue) 14%,var(--bg))"/>`+svg('blue',2.5,ell(rp,A))+svg('sun',2.5,ell(rm,A))+arrow(4,A-5)+disc(A)+lab(354,20,'r ≥ 0','end')+svg('line',1,'M6 182H354')+`<path d="${right}${left}" fill="color-mix(in srgb,var(--red) 30%,var(--bg))"/>`+arrow(B+5,352)+disc(B)+lab(354,202,'r ≤ 0','end'));
-    $('ki-o').textContent=a.toFixed(2);$('ki-p').textContent=rp.toFixed(3);$('ki-m').textContent=rm.toFixed(3)});
-  if($('kx-svg')){L.kxa??=.3;L.kxv??=.6;const go=()=>{
-    const a=L.kxa,v=L.kxv,e=v*v/(1-v*v),q=Math.sqrt(.25-a*a),P=(x,y)=>[190+x*54,188-y*50],V=r=>-r/(r*r+a*a),top=1/(2*a),pass=e>top,turn=pass?-3:e<1e-9?0:(-1+Math.sqrt(Math.max(0,1-4*e*e*a*a)))/(2*e);let o='';
-    for(const y of[-2,-1,0,1,2,3])o+=svg(y?'line':'ink',1,pl([P(-3,y),P(3,y)]))+lab(24,P(0,y)[1]+4,(y<0?'−':'')+Math.abs(y),'end');
-    for(const x of[-3,-2,-1,0,1,2,3])o+=lab(P(x,0)[0],336,(x<0?'−':'')+Math.abs(x));
-    o+=svg('line',1,pl([P(0,-2.6),P(0,3.3)]));for(const r of[.5-q,.5+q])o+=svg('soft',1.5,pl([P(r,-2.6),P(r,3.3)]),'stroke-dasharray="5 5"');
-    o+=svg('blue',2.5,pl(Array.from({length:301},(_,i)=>-3+i/50).map(r=>P(r,V(r)))))+svg('red',3,pl([P(3,e),P(turn,e)]));
-    const z=P(turn,e);o+=pass?svg('red',3,`M${z[0]+9} ${z[1]-7}L${z[0]} ${z[1]}L${z[0]+9} ${z[1]+7}`):dot(z,5,'red');fig('kx-svg',o);
-    $('kx-a').value=a;$('kx-v').value=v;$('kx-ao').textContent=a.toFixed(2);$('kx-vo').textContent=v.toFixed(2);$('kx-r').textContent=pass?'到達 r → −∞':`在 r = ${f(turn,3)} r_s 轉向`.replace('r_s','rₛ');$('kx-m').textContent='大於 '+Math.sqrt(top/(1+top)).toFixed(3)};
-    for(const[i,key]of[['kx-a','kxa'],['kx-v','kxv']])$(i).addEventListener('input',x=>{L[key]=+x.target.value;go()});go()}
-  slide('go-r','gor',.6,R=>{
-    const s=Math.sinh(R),q=Math.sqrt(1+s*s),d=(x,y)=>{const n=150/Math.hypot(x,y);return[180+n*x,180-n*y]},l=d(-1,Math.SQRT2*s+q),r=d(1,q-Math.SQRT2*s),g=s*s-s**4,t=Math.abs(g)<.01?'近似類光':g<0?'類時':'類空';
-    fig('go-svg',`<path d="M180 180L${pt(l)}A150 150 0 0 1 ${pt(r)}Z" fill="color-mix(in srgb,var(--sun) 35%,var(--bg))"/>`+svg('line',1,'M10 180H350M180 10V350')+svg('sun',3,pl([l,[180,180],r]))+svg('red',3.5,'M180 180H290M279 173L290 180L279 187')+lab(296,198,'γ 的切向量','middle','red')+lab(190,20,'∂/∂x⁰','start')+lab(348,170,'∂/∂φ','end'));
-    $('go-o').textContent=R.toFixed(2);$('go-g').textContent=f(g,3);$('go-k').textContent=t});
-}};
+  init(root) {
+    const $ = (i) => root.querySelector('#' + i),
+      L = (window.LAB = Object.assign({ u0: 3, u1: 1.5 }, window.LAB));
+    const f = (n, d = 2) => {
+        const s = Math.abs(n).toFixed(d);
+        return (n < 0 && +s ? '−' : '') + s;
+      },
+      cl = (n) => Math.max(-4, Math.min(4, Math.round(n * 10) / 10));
+    const draw = () => {
+      const el = $('l0');
+      if (!el) return;
+      const W = el.clientWidth || 400,
+        k = W / 10,
+        P = (x, t) => [(x + 5) * k, (5 - t) * k],
+        { u0, u1 } = L;
+      const ln = (a, b, s, w) =>
+        `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${s})" stroke-width="${w}"/>`;
+      const tx = (p, s, c) =>
+        `<text x="${p[0]}" y="${p[1]}" text-anchor="middle" style="fill:var(--${c});font-size:16px">${s}</text>`;
+      const zero = !u0 && !u1,
+        q = P(u1, u0),
+        n = Math.hypot(u0, u1) || 1;
+      let o = '';
+      for (let i = -5; i <= 5; i++)
+        o += ln(P(i, -5), P(i, 5), 'line', 1) + ln(P(-5, i), P(5, i), 'line', 1);
+      o +=
+        ln(P(-5, 0), P(5, 0), 'ink', 1) +
+        ln(P(0, -5), P(0, 5), 'ink', 1) +
+        ln(P(-5, -5), P(5, 5), 'sun', 5) +
+        ln(P(-5, 5), P(5, -5), 'sun', 5);
+      if (!zero)
+        o +=
+          ln(P((-8 * u0) / n, (-8 * u1) / n), P((8 * u0) / n, (8 * u1) / n), 'blue', 3) +
+          ln(P(0, 0), q, 'ink', 4);
+      o +=
+        tx([P(0, 4.5)[0] - 16, P(0, 4.5)[1]], 'b₀', 'ink') +
+        tx([P(4.6, 0)[0], P(0, 0)[1] + 20], 'b₁', 'ink') +
+        tx([q[0] + (u1 < 0 ? -20 : 20), q[1] + (u0 < 0 ? 20 : -10)], 'u', 'ink');
+      o += `<g class="h" style="cursor:grab;touch-action:none"><circle cx="${q[0]}" cy="${q[1]}" r="24" fill="transparent"/><circle cx="${q[0]}" cy="${q[1]}" r="9" fill="var(--red)"/></g>`;
+      el.setAttribute('viewBox', `0 0 ${W} ${W}`);
+      el.innerHTML = o;
+      $('u0').value = u0;
+      $('u1').value = u1;
+      $('o0').textContent = f(u0, 1);
+      $('o1').textContent = f(u1, 1);
+      const s = Math.round((u1 * u1 - u0 * u0) * 100) / 100;
+      $('uu').textContent = f(s);
+      $('ww').textContent = f(-s);
+      $('l0s').innerHTML = zero
+        ? '<b>u</b> = 0，<b>u</b><sup>⊥</sup> 是整個平面。'
+        : s < 0
+          ? '<b>u</b> 類時，<b>u</b><sup>⊥</sup> 類空。'
+          : s > 0
+            ? '<b>u</b> 類空，<b>u</b><sup>⊥</sup> 在此平面內類時。'
+            : '<b>u</b> 類光，<b>u</b> ∈ <b>u</b><sup>⊥</sup>。';
+    };
+    const el = $('l0');
+    let on = false;
+    this.ro?.disconnect();
+    if (el) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.h')) {
+          on = true;
+          el.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        }
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!on) return;
+        const r = el.getBoundingClientRect();
+        L.u1 = cl(((e.clientX - r.left) / r.width) * 10 - 5);
+        L.u0 = cl(5 - ((e.clientY - r.top) / r.height) * 10);
+        draw();
+      });
+      for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => (on = false));
+      for (const i of ['u0', 'u1'])
+        $(i).addEventListener('input', (e) => {
+          L[i] = +e.target.value;
+          draw();
+        });
+      this.ro = new ResizeObserver(draw);
+      this.ro.observe(el);
+      draw();
+    }
+    const pt = (p) => p[0].toFixed(1) + ',' + p[1].toFixed(1),
+      svg = (c, w, d, x = '') =>
+        `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round" ${x}/>`,
+      pl = (a) => 'M' + a.map(pt).join('L');
+    const dot = (p, r, c) =>
+        `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="var(--${c})"/>`,
+      lab = (x, y, s, a = 'middle', c = 'ink') =>
+        `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${c});font-size:13px">${s}</text>`;
+    const fig = (id, o) => {
+      $(id).setAttribute('viewBox', '0 0 360 360');
+      $(id).innerHTML = o;
+    };
+    const slide = (id, key, init, fn) => {
+      if (!$(id)) return;
+      L[key] ??= init;
+      const go = () => {
+        $(id).value = L[key];
+        fn(L[key]);
+      };
+      $(id).addEventListener('input', (e) => {
+        L[key] = +e.target.value;
+        go();
+      });
+      go();
+    };
+    slide('mu-v', 'muv', 0.8, (v) => {
+      const P = (x, t) => [90 + 30 * x, 330 - 30 * t],
+        q = Math.sqrt(1 - v * v),
+        X = (t) => (t < 5 ? v * t : v * (10 - t));
+      let o = '';
+      for (let i = 0; i <= 10; i += 2)
+        o += svg('line', 1, pl([P(-1, i), P(8, i)])) + lab(40, P(0, i)[1] + 4, i);
+      o +=
+        svg('sun', 3, pl([P(0, 0), P(8, 8)])) +
+        svg('ink', 2.5, pl([P(0, 0), P(0, 10)])) +
+        svg('blue', 2.5, pl([P(0, 0), P(5 * v, 5), P(0, 10)]));
+      for (let i = 0; i <= 10; i++) o += dot(P(0, i), 4, 'ink');
+      for (let s = 0; s <= 10 * q + 1e-9; s++) o += dot(P(X(s / q), s / q), 4, 'blue');
+      o +=
+        lab(P(0, 7)[0] - 14, P(0, 7)[1] + 5, '甲') +
+        lab(P(2.5 * v, 7.5)[0] + 12, P(0, 7.5)[1] - 4, '乙', 'start', 'blue') +
+        lab(P(7.4, 0)[0], P(0, 6.6)[1] + 4, '光');
+      fig('mu-svg', o);
+      $('mu-ov').textContent = v.toFixed(2) + ' c';
+      $('mu-1').textContent = '10 年';
+      $('mu-t').textContent = (10 * q).toFixed(2) + ' 年';
+    });
+    slide('ck-h', 'ckh', 20200, (h) => {
+      const P = (x, y) => [48 + (x / 36000) * 296, 210 - y * 3],
+        c = (k) =>
+          pl(
+            Array.from({ length: 181 }, (_, i) => {
+              const H = i * 200;
+              return P(H, earthClock(H * 1e3)[k]);
+            }),
+          ),
+        e = earthClock(h * 1e3);
+      let o = '';
+      for (let y = -40; y <= 60; y += 20)
+        o +=
+          svg(y ? 'line' : 'ink', 1, pl([P(0, y), P(36000, y)])) +
+          lab(42, P(0, y)[1] + 4, (y < 0 ? '−' : '') + Math.abs(y), 'end');
+      for (let x = 0; x <= 36000; x += 12000) o += lab(P(x, 0)[0] - (x > 35000 ? 8 : 0), 350, x);
+      o +=
+        svg('soft', 2, c('still')) +
+        svg('blue', 3, c('orbit')) +
+        dot(P(h, e.still), 5, 'soft') +
+        dot(P(h, e.orbit), 6, 'blue');
+      const g = (n) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(1) + ' μs';
+      fig('ck-svg', o);
+      $('ck-o').textContent = h + ' km';
+      $('ck-s').textContent = g(e.still);
+      $('ck-c').textContent = g(e.orbit);
+    });
+    slide('pr-k', 'prk', 0.04, (k) => {
+      const d = precession(k),
+        m = 165 / Math.max(...d.path.map(([, u]) => 1 / u)),
+        P = ([f, u]) => [180 + (m / u) * Math.cos(f), 180 - (m / u) * Math.sin(f)];
+      fig(
+        'pr-svg',
+        svg('blue', 1.8, pl(d.path.filter((_, i) => i % 4 < 1).map(P))) +
+          d.peri
+            .slice(0, -1)
+            .map((f) => dot(P([f, 1.5]), 4.5, 'red'))
+            .join('') +
+          dot([180, 180], 6, 'ink'),
+      );
+      $('pr-o').textContent = k.toFixed(3);
+      $('pr-n').textContent = ((d.shift / Math.PI) * 180).toFixed(1) + '°';
+      $('pr-a').textContent = (540 * k).toFixed(1) + '°';
+    });
+    const bend = (b) => {
+      const d = deflection(b),
+        P = (x, y) => [180 + 13 * x, 200 - 13 * y],
+        a = d.path.filter(([, u]) => u > 0.02).map(([f, u]) => P(Math.cos(f) / u, Math.sin(f) / u));
+      fig(
+        'li-svg',
+        svg('soft', 1.5, pl([P(14, b), P(-14, b)]), 'stroke-dasharray="5 5"') +
+          svg('sun', 3.5, pl(a)) +
+          dot(P(0, 0), 13, 'ink'),
+      );
+      $('li-o').textContent = b.toFixed(1);
+      $('li-n').textContent = ((d.angle / Math.PI) * 180).toFixed(1) + '°';
+      $('li-a').textContent = (360 / Math.PI / b).toFixed(1) + '°';
+    };
+    // 三維光線：平面上的軌跡繞 x 軸旋轉成 16 條；由遠到近依序畫，越近的線越粗
+    L.lib ??= 5;
+    L.yaw ??= -35;
+    L.pit ??= 20;
+    const beam = () => {
+      const a = (L.yaw * Math.PI) / 180,
+        q = (L.pit * Math.PI) / 180,
+        ca = Math.cos(a),
+        sa = Math.sin(a),
+        cq = Math.cos(q),
+        sq = Math.sin(q),
+        k = 11.2,
+        N = 16,
+        XM = 14;
+      const P = (x, y, z) => {
+        const X = ca * x - sa * y,
+          Y = sa * x + ca * y;
+        return [180 + k * X, 180 - k * (sq * Y + cq * z), sq * z - cq * Y];
+      };
+      const it = [[0, `<circle cx="180" cy="180" r="${k}" fill="url(#l3-g)"/>`]];
+      const line = (A, B, c, w, o) => {
+        const d = (A[2] + B[2]) / 2,
+          t = Math.max(0, Math.min(1, (d + 14) / 28));
+        it.push([
+          d,
+          `<path d="${pl([A, B])}" stroke="color-mix(in srgb,var(--${c}) ${(100 * o * (0.4 + 0.6 * t)).toFixed(0)}%,var(--bg))" stroke-width="${(w * (0.6 + 0.8 * t)).toFixed(2)}" stroke-linecap="round"/>`,
+        ]);
+      };
+      const ray = deflection(L.lib)
+          .path.filter(([, u]) => u > 1 / 24)
+          .map(([f, u]) => [Math.cos(f) / u, Math.sin(f) / u])
+          .filter((v) => Math.abs(v[0]) <= XM && Math.abs(v[1]) <= XM),
+        seg = [ray[0]];
+      for (const v of ray)
+        if (Math.hypot(v[0] - seg.at(-1)[0], v[1] - seg.at(-1)[1]) > 0.35) seg.push(v);
+      line(P(XM, 0, 0), P(1, 0, 0), 'line', 1.5, 1);
+      line(P(-1, 0, 0), P(-XM, 0, 0), 'line', 1.5, 1);
+      for (let n = 0; n < N; n++) {
+        const g = (2 * Math.PI * n) / N,
+          c = Math.cos(g),
+          d = Math.sin(g),
+          T = ([x, y]) => P(x, y * c, y * d);
+        for (let i = 1; i < seg.length; i++) line(T(seg[i - 1]), T(seg[i]), 'sun', 2.6, 1);
+        for (let x = 0; x > -XM; x -= 0.9)
+          line(T([x, L.lib]), T([x - 0.45, L.lib]), 'soft', 1, 0.8);
+      }
+      for (let n = 0; n < 64; n++) {
+        const A = (g) => P(XM, L.lib * Math.cos(g), L.lib * Math.sin(g));
+        line(A((n * Math.PI) / 32), A(((n + 1) * Math.PI) / 32), 'ink', 1.5, 1);
+      }
+      fig(
+        'l3-svg',
+        '<defs><radialGradient id="l3-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="var(--soft)"/><stop offset="1" stop-color="var(--ink)"/></radialGradient></defs>' +
+          it
+            .sort((x, y) => x[0] - y[0])
+            .map((x) => x[1])
+            .join(''),
+      );
+      $('l3-b').value = $('li-b').value = L.lib;
+      $('l3-bo').textContent = L.lib.toFixed(1);
+      $('l3-y').value = L.yaw;
+      $('l3-yo').textContent = (L.yaw < 0 ? '−' : '') + Math.abs(L.yaw) + '°';
+      $('l3-p').value = L.pit;
+      $('l3-po').textContent = (L.pit < 0 ? '−' : '') + Math.abs(L.pit) + '°';
+    };
+    if ($('l3-svg')) {
+      const both = () => {
+        bend(L.lib);
+        beam();
+      };
+      for (const [i, key, f] of [
+        ['li-b', 'lib', both],
+        ['l3-b', 'lib', both],
+        ['l3-y', 'yaw', beam],
+        ['l3-p', 'pit', beam],
+      ])
+        $(i).addEventListener('input', (e) => {
+          L[key] = +e.target.value;
+          f();
+        });
+      const sv = $('l3-svg');
+      let from = null;
+      sv.addEventListener('pointerdown', (e) => {
+        from = [e.clientX, e.clientY, L.yaw, L.pit];
+        sv.setPointerCapture(e.pointerId);
+      });
+      sv.addEventListener('pointermove', (e) => {
+        if (!from) return;
+        const w = Math.round(from[2] + (e.clientX - from[0]) * 0.5);
+        L.yaw = ((((w + 180) % 360) + 360) % 360) - 180;
+        if (e.pointerType === 'mouse')
+          L.pit = Math.max(-90, Math.min(90, Math.round(from[3] + (e.clientY - from[1]) * 0.4)));
+        beam();
+      });
+      for (const n of ['pointerup', 'pointercancel']) sv.addEventListener(n, () => (from = null));
+      both();
+    }
+    // 點狀透鏡：光源圓盤邊界上的每一點映到同側與另一側的像；兩條邊界以 evenodd 填色，對齊時成為環
+    slide('le-b', 'leb', 0.5, (b) => {
+      const P = (x, y) => [180 + 85 * x, 180 - 85 * y],
+        E = Array.from({ length: 361 }, (_, i) => [
+          b + 0.2 * Math.cos((i * Math.PI) / 180 + 0.001),
+          0.2 * Math.sin((i * Math.PI) / 180 + 0.001),
+        ]),
+        M = (s) =>
+          pl(
+            E.map(([x, y]) => {
+              const r = Math.hypot(x, y),
+                t = (r + s * Math.sqrt(r * r + 4)) / 2 / r;
+              return P(x * t, y * t);
+            }),
+          ) + 'Z',
+        q = Math.sqrt(b * b + 4);
+      fig(
+        'le-svg',
+        svg('line', 1, 'M10 180H350M180 10V350') +
+          `<path d="${M(1)}${M(-1)}" fill="var(--blue)" fill-rule="evenodd"/>` +
+          svg('ink', 1.5, pl(E.map((p) => P(...p))), 'stroke-dasharray="4 4"') +
+          dot([180, 180], 5, 'ink'),
+      );
+      $('le-o').textContent = b.toFixed(2);
+      $('le-p').textContent = f((b + q) / 2);
+      $('le-n').textContent = f((b - q) / 2);
+    });
+    slide('in-r', 'inr', 1.5, (x) => {
+      const q = 1.25838e10 / 299792458,
+        T = (y) => ((q * 2) / 3) * (10 ** 1.5 - y ** 1.5),
+        F = (y) =>
+          (2 / 3) * y ** 1.5 + 2 * Math.sqrt(y) + Math.log((Math.sqrt(y) - 1) / (Math.sqrt(y) + 1)),
+        C = (y) => q * (F(10) - F(y)),
+        P = (y, t) => [55 + (y - 1) * 32, 325 - t * 0.2];
+      let o = '';
+      for (let t = 0; t <= 1500; t += 300)
+        o += svg('line', 1, pl([P(1, t), P(10, t)])) + lab(48, P(1, t)[1] + 4, t, 'end');
+      for (const y of [1, 4, 7, 10]) o += lab(P(y, 0)[0], 345, y);
+      const c = (f) =>
+        pl(
+          Array.from({ length: 400 }, (_, i) => 1 + 9 * ((i + 1) / 400) ** 3)
+            .filter((y) => f(y) < 1550)
+            .map((y) => P(y, f(y))),
+        );
+      o +=
+        svg('soft', 1.5, pl([P(1, 0), P(1, 1550)]), 'stroke-dasharray="5 5"') +
+        svg('red', 2.5, c(C)) +
+        svg('blue', 2.5, c(T)) +
+        (C(x) < 1550 ? dot(P(x, C(x)), 5.5, 'red') : '') +
+        dot(P(x, T(x)), 5.5, 'blue');
+      fig('in-svg', o);
+      $('in-o').textContent = x.toFixed(3);
+      $('in-p').textContent = T(x).toFixed(0) + ' 秒';
+      $('in-t').textContent = C(x).toFixed(0) + ' 秒';
+    });
+    slide('tw-r', 'twr', 1.6, (x) => {
+      const W = (r) => {
+          const s = Math.sqrt(r);
+          return 2 * (s ** 3 / 3 - (s * s) / 2 + s - Math.log(1 + s));
+        },
+        Y = (r) => W(4) - W(r) + 4 - r,
+        G = (r) => r + 2 * Math.log(Math.abs(r - 1)),
+        P = (r, y) => [40 + r * 78, 325 - y * 30],
+        y0 = Y(x),
+        V = (a, b, f) =>
+          pl(
+            Array.from({ length: 301 }, (_, i) => a + ((b - a) * i) / 300)
+              .map((r) => [r, f(r)])
+              .filter((v) => v[1] >= 0 && v[1] <= 10)
+              .map((v) => P(...v)),
+          );
+      let o = '';
+      for (let y = 0; y <= 10; y += 2)
+        o += svg('line', 1, pl([P(0, y), P(4, y)])) + lab(32, P(0, y)[1] + 4, y, 'end');
+      for (let r = 0; r <= 4; r++) o += lab(P(r, 0)[0], 346, r);
+      o +=
+        svg('ink', 2, pl([P(0, 0), P(0, 10)])) +
+        svg('soft', 1.5, pl([P(1, 0), P(1, 10)]), 'stroke-dasharray="5 5"');
+      o +=
+        svg(
+          'sun',
+          2.5,
+          V(x, 0, (r) => y0 + x - r),
+        ) +
+        svg(
+          'sun',
+          2.5,
+          Math.abs(x - 1) < 0.004
+            ? pl([P(1, y0), P(1, 10)])
+            : V(x, x > 1 ? 4 : 0, (r) => y0 + G(r) - G(x)),
+        );
+      o +=
+        svg('blue', 2.5, pl([P(3, 0), P(3, 10)])) +
+        svg('red', 2.5, V(4, 0, Y)) +
+        dot(P(x, y0), 5.5, 'red');
+      fig('tw-svg', o);
+      $('tw-o').textContent = x.toFixed(2);
+      $('tw-a').textContent = x > 1.004 ? '到達觀察者' : '無法到達觀察者';
+      $('tw-f').textContent =
+        x > 1.004 ? ((1 - 1 / Math.sqrt(x)) / Math.sqrt(2 / 3)).toFixed(3) : '—';
+    });
+    slide('fr-m', 'frm', 0.315, (m) => {
+      const H = (67.4e3 / 3.0857e22) * 3.15576e15,
+        q = Math.sqrt(1 - m),
+        t0 = m < 1 ? (2 / (3 * H * q)) * Math.asinh(q / Math.sqrt(m)) : 2 / 3 / H,
+        A = (t) =>
+          m < 1
+            ? (m / (1 - m)) ** (1 / 3) * Math.sinh(1.5 * q * H * t) ** (2 / 3)
+            : (1.5 * H * t) ** (2 / 3),
+        P = (x, y) => [40 + ((x + 240) / 400) * 310, 325 - y * 100];
+      let o = '';
+      for (let y = 0; y <= 3; y++)
+        o +=
+          svg(y ? 'line' : 'ink', 1, pl([P(-240, y), P(160, y)])) +
+          lab(32, P(0, y)[1] + 4, y, 'end');
+      for (const x of [-200, -100, 0, 100])
+        o += lab(P(x, 0)[0], 346, x ? (x < 0 ? '−' : '') + Math.abs(x) : '現在');
+      o +=
+        svg('line', 1, pl([P(0, 0), P(0, 3)])) +
+        svg('sun', 2, pl([P(-133.2, 0), P(-133.2, 2)]), 'stroke-dasharray="5 5"') +
+        lab(P(-133.2, 0)[0], P(0, 2.06)[1], '最老的星團');
+      o +=
+        svg(
+          'blue',
+          3,
+          pl(
+            Array.from({ length: 301 }, (_, i) => (i / 300) ** 2 * (t0 + 160))
+              .map((t) => [t - t0, A(t)])
+              .filter((v) => v[0] >= -240 && v[1] <= 3.1)
+              .map((v) => P(...v)),
+          ),
+        ) +
+        dot(P(0, 1), 5.5, 'blue') +
+        (t0 < 240 ? dot(P(-t0, 0), 5.5, 'red') : '');
+      fig('fr-svg', o);
+      $('fr-o').textContent = m.toFixed(3);
+      $('fr-t').textContent = t0.toFixed(0) + ' 億年';
+      $('fr-a').textContent =
+        Math.abs(m - 2 / 3) < 0.002 ? '等速' : m < 2 / 3 ? '正，加速' : '負，減速';
+    });
+    L.gwp ??= 0;
+    L.gwa ??= 0.3;
+    const wave = () => {
+      const h = L.gwa * Math.cos((L.gwp * Math.PI) / 180),
+        x = 1 + h / 2,
+        y = 1 - h / 2,
+        C = (a, b) =>
+          Array.from({ length: 73 }, (_, i) => [
+            180 + 120 * a * Math.cos((i * Math.PI) / 36),
+            180 - 120 * b * Math.sin((i * Math.PI) / 36),
+          ]);
+      fig(
+        'gw-svg',
+        svg('line', 1, 'M10 180H350M180 10V350') +
+          svg('soft', 1.5, pl(C(1, 1)), 'stroke-dasharray="5 5"') +
+          svg('blue', 1.5, pl(C(x, y))) +
+          C(x, y)
+            .slice(0, 72)
+            .filter((_, i) => i % 6 < 1)
+            .map((p) => dot(p, 6, 'blue'))
+            .join('') +
+          lab(346, 172, 'x²', 'end') +
+          lab(190, 20, 'x³', 'start'),
+      );
+      $('gw-p').value = L.gwp;
+      $('gw-a').value = L.gwa;
+      $('gw-po').textContent = L.gwp + '°';
+      $('gw-ao').textContent = L.gwa.toFixed(2);
+      $('gw-x').textContent = x.toFixed(3);
+      $('gw-y').textContent = y.toFixed(3);
+    };
+    if ($('gw-svg'))
+      for (const [i, k] of [
+        ['gw-p', 'gwp'],
+        ['gw-a', 'gwa'],
+      ])
+        $(i).addEventListener('input', (e) => {
+          L[k] = +e.target.value;
+          wave();
+        });
+    if ($('gw-svg')) wave();
+    // 史瓦西時空中的軌跡與函數 V
+    if ($('so-svg')) {
+      L.soe ??= 0.949;
+      L.sol ??= 1.79;
+      const go = () => {
+        const E = L.soe,
+          l = L.sol,
+          { path, peri, end, V, r0 } = schwOrbit(E, l),
+          max = E < 1 ? Math.min(30, r0) * 1.06 : 16,
+          k = 176 / max,
+          P = ([r, f]) => [180 + k * r * Math.cos(f), 180 - k * r * Math.sin(f)],
+          st = max > 20 ? 10 : max > 8 ? 5 : max > 3 ? 2 : 1;
+        let o = '';
+        for (let r = st; r < max; r += st)
+          o +=
+            `<circle cx="180" cy="180" r="${(k * r).toFixed(1)}" fill="none" stroke="var(--line)" stroke-width="1"/>` +
+            lab(180, 180 + k * r - 4, r, 'middle', 'soft');
+        o +=
+          `<circle cx="180" cy="180" r="${k.toFixed(1)}" fill="var(--soft)"/>` +
+          svg('blue', 1.8, pl(path.map(P))) +
+          dot(P(path.at(-1)), 5, 'red');
+        fig('so-svg', o);
+        const lo = Math.min(...path.map((p) => p[0])),
+          hi = Math.max(...path.map((p) => p[0])),
+          y0 = 0.8,
+          y1 = 1.25,
+          X = (r) => 40 + (Math.log(Math.min(r, 30)) / Math.log(30)) * 306,
+          Y = (v) => 326 - ((v - y0) / (y1 - y0)) * 306;
+        o = '<defs><clipPath id="so-c"><path d="M40 20H346V326H40Z"/></clipPath></defs>';
+        for (const v of [0.8, 0.9, 1, 1.1, 1.2])
+          o +=
+            svg('line', 1, `M40 ${Y(v).toFixed(1)}H346`) + lab(34, Y(v) + 4, v.toFixed(1), 'end');
+        for (const r of [1, 2, 3, 5, 10, 20, 30])
+          o += svg('line', 1, `M${X(r).toFixed(1)} 20V326`) + lab(X(r) - (r > 20 ? 6 : 0), 344, r);
+        o +=
+          '<g clip-path="url(#so-c)">' +
+          svg(
+            'ink',
+            2.5,
+            pl(
+              Array.from({ length: 301 }, (_, i) => {
+                const r = 30 ** (i / 300);
+                return [X(r), Math.max(-50, Math.min(400, Y(V(r))))];
+              }),
+            ),
+          ) +
+          svg('soft', 1.5, `M40 ${Y(E * E).toFixed(1)}H346`, 'stroke-dasharray="5 5"') +
+          svg(
+            'blue',
+            4,
+            pl([
+              [X(lo), Y(E * E)],
+              [X(hi), Y(E * E)],
+            ]),
+          ) +
+          '</g>';
+        if (peri.length) o += dot([X(peri[0][0]), Y(E * E)], 5, 'red');
+        if (E < 1 && r0 <= 30) o += dot([X(r0), Y(E * E)], 5, 'red');
+        fig('sv-svg', o);
+        for (const b of $('so-k').children)
+          b.setAttribute('aria-pressed', +b.dataset.e === E && +b.dataset.l === l);
+        $('so-e').value = E;
+        $('so-eo').textContent = E.toFixed(3);
+        $('so-l').value = l;
+        $('so-lo').textContent = l.toFixed(2);
+        $('so-r').textContent = {
+          in: '落入 r ≤ r_s'.replace('r_s', 'rₛ'),
+          out: '回到遠處',
+          stay: '在兩個 r 之間來回',
+        }[end];
+        $('so-p').textContent = end === 'in' ? '—' : lo.toFixed(2);
+        $('so-d').textContent =
+          peri.length > 1 ? (((peri[1][1] - peri[0][1]) * 180) / Math.PI).toFixed(1) + '°' : '—';
+      };
+      for (const b of $('so-k').children)
+        b.addEventListener('click', () => {
+          L.soe = +b.dataset.e;
+          L.sol = +b.dataset.l;
+          go();
+        });
+      for (const [i, key] of [
+        ['so-e', 'soe'],
+        ['so-l', 'sol'],
+      ])
+        $(i).addEventListener('input', (e) => {
+          L[key] = +e.target.value;
+          go();
+        });
+      go();
+    }
+    // 克爾時空中的軌跡：依深度分成幾層由遠到近畫，黑洞的球在中間
+    if ($('ko-svg')) {
+      L.kok ??= 'circle';
+      L.koa ??= 0.45;
+      L.kon ??= 100;
+      L.koy ??= -30;
+      L.kop ??= 22;
+      let memo = {};
+      const go = () => {
+        const id = L.kok + L.koa;
+        if (memo.id !== id) {
+          const o = kerrOrbit(2 * L.koa, L.kok),
+            p = o.path,
+            peri = [],
+            node = [];
+          for (let i = 1; i < p.length - 1; i++)
+            if (p[i][0] < p[i - 1][0] && p[i][0] <= p[i + 1][0]) {
+              const A = p[i - 1],
+                B = p[i],
+                C = p[i + 1],
+                w = (A[0] - C[0]) / (A[0] - 2 * B[0] + C[0]) / 2;
+              peri.push(B[2] + (w * (C[2] - A[2])) / 2);
+            }
+          for (let i = 1; i < p.length; i++)
+            if (p[i - 1][1] > Math.PI / 2 && p[i][1] <= Math.PI / 2) {
+              const w = (p[i - 1][1] - Math.PI / 2) / (p[i - 1][1] - p[i][1]);
+              node.push(p[i - 1][2] + w * (p[i][2] - p[i - 1][2]));
+            }
+          const mean = (a) =>
+            a.length > 1
+              ? (((Math.abs(a.at(-1) - a[0]) / (a.length - 1)) * 180) / Math.PI).toFixed(1) + '°'
+              : '—';
+          memo = {
+            id,
+            o,
+            peri: mean(peri),
+            node: mean(node),
+            max: Math.max(...p.map((v) => v[0])),
+            xyz: p.map(([r, t, f]) => [
+              r * Math.sin(t) * Math.cos(f),
+              r * Math.sin(t) * Math.sin(f),
+              r * Math.cos(t),
+            ]),
+          };
+        }
+        const { o, xyz, max } = memo,
+          k = 158 / max,
+          a = (L.koy * Math.PI) / 180,
+          q = (L.kop * Math.PI) / 180,
+          ca = Math.cos(a),
+          sa = Math.sin(a),
+          cq = Math.cos(q),
+          sq = Math.sin(q);
+        const P = ([x, y, z]) => {
+            const X = ca * x - sa * y,
+              Y = sa * x + ca * y;
+            return [180 + k * X, 180 - k * (sq * Y + cq * z), sq * z - cq * Y];
+          },
+          N = 8,
+          bins = Array.from({ length: 2 * N }, () => ({}));
+        const add = (v, c, w) => {
+          for (let i = 1; i < v.length; i++) {
+            const A = v[i - 1],
+              B = v[i],
+              d = (A[2] + B[2]) / 2 / max,
+              n = Math.max(0, Math.min(2 * N - 1, Math.floor((d + 1) * N))),
+              s = (bins[n][c + '/' + w] ??= []),
+              l = s.at(-1);
+            l && l[1] === i - 1 && l[2] === v ? (l[0].push(B), (l[1] = i)) : s.push([[A, B], i, v]);
+          }
+        };
+        const ring = (r, z, f = 1) =>
+            Array.from({ length: 97 }, (_, i) => {
+              const t = (i * f * Math.PI) / 48;
+              return P([r * Math.cos(t), r * Math.sin(t), z]);
+            }),
+          R = o.rp;
+        add(ring(max, 0), 'line', 1.5);
+        for (const s of [1, -1])
+          add(
+            [0, 1, 2, 3, 4, 5, 6].map((i) => P([0, 0, s * (R + (i * (max * 0.95 - R)) / 6)])),
+            'soft',
+            1.5,
+          );
+        if (L.koa) {
+          const z = max * 0.8,
+            r = max * 0.13,
+            t = 1.5 * Math.PI,
+            v = ring(r, z, 0.75),
+            e = P([r * Math.cos(t), r * Math.sin(t), z]);
+          add(v, 'ink', 2);
+          for (const s of [0.72, 1.28])
+            add([P([r * s * Math.cos(t - 0.55), r * s * Math.sin(t - 0.55), z]), e], 'ink', 2);
+        }
+        const line = xyz.slice(0, Math.max(2, Math.round((xyz.length * L.kon) / 100))).map(P);
+        add(line, 'blue', 2.2);
+        const draw = (b, n) =>
+          Object.entries(b)
+            .map(([key, s]) => {
+              const [c, w] = key.split('/'),
+                t = n / (2 * N - 1);
+              return `<path d="${s.map((x) => pl(x[0])).join('')}" fill="none" stroke="color-mix(in srgb,var(--${c}) ${(45 + 55 * t).toFixed(0)}%,var(--bg))" stroke-width="${(w * (0.6 + 0.6 * t)).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+            })
+            .join('');
+        const e = line.at(-1),
+          hide = e[2] < 0 && Math.hypot(e[0] - 180, e[1] - 180) < k * R,
+          end = dot(e, 5, 'red');
+        fig(
+          'ko-svg',
+          '<defs><radialGradient id="ko-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="var(--soft)"/><stop offset="1" stop-color="var(--ink)"/></radialGradient></defs>' +
+            bins.slice(0, N).map(draw).join('') +
+            (hide ? end : '') +
+            `<circle cx="180" cy="180" r="${(k * R).toFixed(1)}" fill="url(#ko-g)"/>` +
+            bins
+              .slice(N)
+              .map((b, i) => draw(b, i + N))
+              .join('') +
+            (hide ? '' : end),
+        );
+        const deg = (n) => (n < 0 ? '−' : '') + Math.abs(n) + '°';
+        for (const b of $('ko-k').children) b.setAttribute('aria-pressed', b.dataset.k === L.kok);
+        $('ko-a').value = L.koa;
+        $('ko-ao').textContent = L.koa.toFixed(2);
+        $('ko-n').value = L.kon;
+        $('ko-no').textContent = L.kon + '%';
+        $('ko-y').value = L.koy;
+        $('ko-yo').textContent = deg(L.koy);
+        $('ko-p').value = L.kop;
+        $('ko-po').textContent = deg(L.kop);
+        $('ko-e').textContent = o.E.toFixed(3);
+        $('ko-l').textContent = f(o.L / 2, 3);
+        $('ko-q').textContent = f(o.Q / 4, 3);
+        $('ko-r').textContent = memo.peri;
+        $('ko-t').textContent = memo.node;
+      };
+      for (const b of $('ko-k').children)
+        b.addEventListener('click', () => {
+          L.kok = b.dataset.k;
+          go();
+        });
+      for (const [i, key] of [
+        ['ko-a', 'koa'],
+        ['ko-n', 'kon'],
+        ['ko-y', 'koy'],
+        ['ko-p', 'kop'],
+      ])
+        $(i).addEventListener('input', (e) => {
+          L[key] = +e.target.value;
+          go();
+        });
+      const sv = $('ko-svg');
+      let from = null;
+      sv.addEventListener('pointerdown', (e) => {
+        from = [e.clientX, e.clientY, L.koy, L.kop];
+        sv.setPointerCapture(e.pointerId);
+      });
+      sv.addEventListener('pointermove', (e) => {
+        if (!from) return;
+        L.koy =
+          ((((Math.round(from[2] + (e.clientX - from[0]) * 0.5) + 180) % 360) + 360) % 360) - 180;
+        if (e.pointerType === 'mouse')
+          L.kop = Math.max(-90, Math.min(90, Math.round(from[3] + (e.clientY - from[1]) * 0.4)));
+        go();
+      });
+      for (const n of ['pointerup', 'pointercancel']) sv.addEventListener(n, () => (from = null));
+      go();
+    }
+    slide('ke-a', 'kea', 0.45, (a) => {
+      const rp = 0.5 + Math.sqrt(0.25 - a * a),
+        P = (x, y) => [45 + (x - 0.5) * 120, 232 - y * 212],
+        w = (r, s) => {
+          const g0 = -1 + 1 / r,
+            g3 = r * r + a * a + (a * a) / r,
+            g = -a / r;
+          return (-g + s * Math.sqrt(Math.max(0, g * g - g0 * g3))) / g3;
+        },
+        xs = Array.from({ length: 241 }, (_, i) => rp + (3 - rp) * (i / 240) ** 2),
+        up = xs.map((r) => P(r, w(r, 1))),
+        dn = xs.map((r) => P(r, w(r, -1)));
+      let o = '';
+      for (const y of [-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1])
+        o +=
+          svg(y ? 'line' : 'ink', 1, pl([P(0.5, y), P(3, y)])) +
+          lab(38, P(0, y)[1] + 4, (y < 0 ? '−' : '') + Math.abs(y).toFixed(1), 'end');
+      for (const x of [0.5, 1, 1.5, 2, 2.5, 3])
+        o += lab(P(x, 0)[0] - (x > 2.9 ? 6 : 0), P(0, -0.4)[1] + 18, x);
+      o +=
+        `<path d="${pl([...up, ...dn.reverse()])}Z" fill="color-mix(in srgb,var(--blue) 25%,var(--bg))" stroke="var(--blue)" stroke-width="2.5"/>` +
+        svg('soft', 1.5, pl([P(1, -0.4), P(1, 1)]), 'stroke-dasharray="5 5"');
+      fig('ke-svg', o);
+      $('ke-o').textContent = a.toFixed(3);
+      $('ke-r').textContent = rp.toFixed(3);
+    });
+    slide('ki-a', 'kia', 0.4, (a) => {
+      const q = Math.sqrt(0.25 - a * a),
+        rp = 0.5 + q,
+        rm = 0.5 - q,
+        K = 80,
+        P = (r, t, y) => [
+          180 + K * Math.sqrt(r * r + a * a) * Math.sin(t),
+          y - K * r * Math.cos(t),
+        ],
+        ell = (r, y) => pl(Array.from({ length: 97 }, (_, i) => P(r, (i * Math.PI) / 48, y))) + 'Z',
+        A = 94,
+        B = 270;
+      const disc = (y) =>
+          svg(
+            'ink',
+            2.5,
+            pl([
+              [180 - K * a, y],
+              [180 + K * a, y],
+            ]),
+          ) +
+          dot([180 - K * a, y], 4.5, 'red') +
+          dot([180 + K * a, y], 4.5, 'red'),
+        arrow = (y0, y1) =>
+          svg('soft', 1.8, `M180 ${y0}V${y1}M176 ${y1 - 7}L180 ${y1}L184 ${y1 - 7}`);
+      const inn = [],
+        out = [];
+      for (let i = 0; i <= 120; i++) {
+        const t = 0.02 + ((Math.PI - 0.04) * i) / 120,
+          s = Math.sin(t) ** 2,
+          F = (u) => (u * u + a * a) * (u * u + a * a * (1 - s)) - u * a * a * s;
+        let l = null,
+          h = null;
+        for (let n = 1; n <= 800; n++)
+          if (F(n / 800) < 0) {
+            l ??= (n - 1) / 800;
+            h = n / 800;
+          }
+        if (h) {
+          inn.push([l, t]);
+          out.push([h, t]);
+        }
+      }
+      const half = (s) =>
+        pl([...out, ...inn.reverse().slice()].map(([u, t]) => P(-u, s * t, B))) + 'Z';
+      const right = half(1);
+      inn.reverse();
+      const left = half(-1);
+      fig(
+        'ki-svg',
+        `<path d="${ell(rp, A)}${ell(rm, A)}" fill-rule="evenodd" fill="color-mix(in srgb,var(--blue) 14%,var(--bg))"/>` +
+          svg('blue', 2.5, ell(rp, A)) +
+          svg('sun', 2.5, ell(rm, A)) +
+          arrow(4, A - 5) +
+          disc(A) +
+          lab(354, 20, 'r ≥ 0', 'end') +
+          svg('line', 1, 'M6 182H354') +
+          `<path d="${right}${left}" fill="color-mix(in srgb,var(--red) 30%,var(--bg))"/>` +
+          arrow(B + 5, 352) +
+          disc(B) +
+          lab(354, 202, 'r ≤ 0', 'end'),
+      );
+      $('ki-o').textContent = a.toFixed(2);
+      $('ki-p').textContent = rp.toFixed(3);
+      $('ki-m').textContent = rm.toFixed(3);
+    });
+    if ($('kx-svg')) {
+      L.kxa ??= 0.3;
+      L.kxv ??= 0.6;
+      const go = () => {
+        const a = L.kxa,
+          v = L.kxv,
+          e = (v * v) / (1 - v * v),
+          q = Math.sqrt(0.25 - a * a),
+          P = (x, y) => [190 + x * 54, 188 - y * 50],
+          V = (r) => -r / (r * r + a * a),
+          top = 1 / (2 * a),
+          pass = e > top,
+          turn = pass
+            ? -3
+            : e < 1e-9
+              ? 0
+              : (-1 + Math.sqrt(Math.max(0, 1 - 4 * e * e * a * a))) / (2 * e);
+        let o = '';
+        for (const y of [-2, -1, 0, 1, 2, 3])
+          o +=
+            svg(y ? 'line' : 'ink', 1, pl([P(-3, y), P(3, y)])) +
+            lab(24, P(0, y)[1] + 4, (y < 0 ? '−' : '') + Math.abs(y), 'end');
+        for (const x of [-3, -2, -1, 0, 1, 2, 3])
+          o += lab(P(x, 0)[0], 336, (x < 0 ? '−' : '') + Math.abs(x));
+        o += svg('line', 1, pl([P(0, -2.6), P(0, 3.3)]));
+        for (const r of [0.5 - q, 0.5 + q])
+          o += svg('soft', 1.5, pl([P(r, -2.6), P(r, 3.3)]), 'stroke-dasharray="5 5"');
+        o +=
+          svg(
+            'blue',
+            2.5,
+            pl(Array.from({ length: 301 }, (_, i) => -3 + i / 50).map((r) => P(r, V(r)))),
+          ) + svg('red', 3, pl([P(3, e), P(turn, e)]));
+        const z = P(turn, e);
+        o += pass
+          ? svg('red', 3, `M${z[0] + 9} ${z[1] - 7}L${z[0]} ${z[1]}L${z[0] + 9} ${z[1] + 7}`)
+          : dot(z, 5, 'red');
+        fig('kx-svg', o);
+        $('kx-a').value = a;
+        $('kx-v').value = v;
+        $('kx-ao').textContent = a.toFixed(2);
+        $('kx-vo').textContent = v.toFixed(2);
+        $('kx-r').textContent = pass
+          ? '到達 r → −∞'
+          : `在 r = ${f(turn, 3)} r_s 轉向`.replace('r_s', 'rₛ');
+        $('kx-m').textContent = '大於 ' + Math.sqrt(top / (1 + top)).toFixed(3);
+      };
+      for (const [i, key] of [
+        ['kx-a', 'kxa'],
+        ['kx-v', 'kxv'],
+      ])
+        $(i).addEventListener('input', (x) => {
+          L[key] = +x.target.value;
+          go();
+        });
+      go();
+    }
+    slide('go-r', 'gor', 0.6, (R) => {
+      const s = Math.sinh(R),
+        q = Math.sqrt(1 + s * s),
+        d = (x, y) => {
+          const n = 150 / Math.hypot(x, y);
+          return [180 + n * x, 180 - n * y];
+        },
+        l = d(-1, Math.SQRT2 * s + q),
+        r = d(1, q - Math.SQRT2 * s),
+        g = s * s - s ** 4,
+        t = Math.abs(g) < 0.01 ? '近似類光' : g < 0 ? '類時' : '類空';
+      fig(
+        'go-svg',
+        `<path d="M180 180L${pt(l)}A150 150 0 0 1 ${pt(r)}Z" fill="color-mix(in srgb,var(--sun) 35%,var(--bg))"/>` +
+          svg('line', 1, 'M10 180H350M180 10V350') +
+          svg('sun', 3, pl([l, [180, 180], r])) +
+          svg('red', 3.5, 'M180 180H290M279 173L290 180L279 187') +
+          lab(296, 198, 'γ 的切向量', 'middle', 'red') +
+          lab(190, 20, '∂/∂x⁰', 'start') +
+          lab(348, 170, '∂/∂φ', 'end'),
+      );
+      $('go-o').textContent = R.toFixed(2);
+      $('go-g').textContent = f(g, 3);
+      $('go-k').textContent = t;
+    });
+  },
+};

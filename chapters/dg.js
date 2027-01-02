@@ -1,28 +1,90 @@
 // 極座標例題的圖：圓 r=3/2 上的座標向量場（k=0 為 ∂/∂r，k=1 為 ∂/∂φ）與它在 p 沿 ∂/∂φ 的共變導數
-const polarFig=k=>{
-  const u=60,r=1.5,f=n=>n.toFixed(1),xy=(x,y)=>[170+u*x,170-u*y];
-  const arrow=(x,y,a,b,c,w)=>{const A=xy(x,y),B=xy(x+a,y+b),d=Math.atan2(-b,a);
-    return `<path d="M${A.map(f)}L${B.map(f)}${[2.6,-2.6].map(t=>`M${B.map(f)}L${f(B[0]+9*Math.cos(d+t))},${f(B[1]+9*Math.sin(d+t))}`).join('')}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round"/>`};
-  let o=`<path d="M0,170H340M170,0V340" stroke="var(--line)"/><circle cx="170" cy="170" r="${u*r}" fill="none" stroke="var(--soft)"/>`;
-  for(let i=7;i>=0;i--){const t=(30+45*i)*Math.PI/180,c=Math.cos(t),s=Math.sin(t),x=r*c,y=r*s;
-    o+=k?arrow(x,y,-r*s,r*c,'blue',i?1.8:3):arrow(x,y,c,s,'blue',i?1.8:3);
-    if(!i){const[X,Y]=xy(x,y);o+=(k?arrow(x,y,-r*c,-r*s,'red',3):arrow(x,y,-s,c,'red',3))+`<circle cx="${f(X)}" cy="${f(Y)}" r="4.5" fill="var(--ink)"/><text x="${f(X+8)}" y="${f(Y+18)}" fill="var(--ink)" font-style="italic">p</text>`}}
-  return `<svg viewBox="0 0 340 340" role="img" aria-label="圓上的座標向量場 ∂/∂${k?'φ':'r'} 與它在點 p 沿 ∂/∂φ 的共變導數">${o}</svg>`};
+const polarFig = (k) => {
+  const u = 60,
+    r = 1.5,
+    f = (n) => n.toFixed(1),
+    xy = (x, y) => [170 + u * x, 170 - u * y];
+  const arrow = (x, y, a, b, c, w) => {
+    const A = xy(x, y),
+      B = xy(x + a, y + b),
+      d = Math.atan2(-b, a);
+    return `<path d="M${A.map(f)}L${B.map(f)}${[2.6, -2.6].map((t) => `M${B.map(f)}L${f(B[0] + 9 * Math.cos(d + t))},${f(B[1] + 9 * Math.sin(d + t))}`).join('')}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round"/>`;
+  };
+  let o = `<path d="M0,170H340M170,0V340" stroke="var(--line)"/><circle cx="170" cy="170" r="${u * r}" fill="none" stroke="var(--soft)"/>`;
+  for (let i = 7; i >= 0; i--) {
+    const t = ((30 + 45 * i) * Math.PI) / 180,
+      c = Math.cos(t),
+      s = Math.sin(t),
+      x = r * c,
+      y = r * s;
+    o += k
+      ? arrow(x, y, -r * s, r * c, 'blue', i ? 1.8 : 3)
+      : arrow(x, y, c, s, 'blue', i ? 1.8 : 3);
+    if (!i) {
+      const [X, Y] = xy(x, y);
+      o +=
+        (k ? arrow(x, y, -r * c, -r * s, 'red', 3) : arrow(x, y, -s, c, 'red', 3)) +
+        `<circle cx="${f(X)}" cy="${f(Y)}" r="4.5" fill="var(--ink)"/><text x="${f(X + 8)}" y="${f(Y + 18)}" fill="var(--ink)" font-style="italic">p</text>`;
+    }
+  }
+  return `<svg viewBox="0 0 340 340" role="img" aria-label="圓上的座標向量場 ∂/∂${k ? 'φ' : 'r'} 與它在點 p 沿 ∂/∂φ 的共變導數">${o}</svg>`;
+};
 // 球面測地線例題的圖：單位球面的赤道（藍）、θ=π/4 的緯圈與緯圈上的共變導數（紅）；背面的線較淡
-const geodesicFig=()=>{
-  const P=Math.PI,az=35*P/180,el=28*P/180,sa=Math.sin(az),ca=Math.cos(az),se=Math.sin(el),ce=Math.cos(el),r=145,f=n=>n.toFixed(1);
-  const pos=(t,p)=>[Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)];
-  const pr=v=>[170+r*(ca*v[1]-sa*v[0]),170+r*(se*ca*v[0]+se*sa*v[1]-ce*v[2]),ce*ca*v[0]+ce*sa*v[1]+se*v[2]];
-  const seg=(d,c,w,z)=>`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}"${z<0?' opacity=".3"':' stroke-linecap="round"'}/>`;
-  const curve=(fn,c,w)=>{let o='',q=pr(fn(0));for(let i=1;i<=72;i++){const z=pr(fn(i*P/36));o+=seg(`M${f(q[0])},${f(q[1])}L${f(z[0])},${f(z[1])}`,c,w,z[2]);q=z}return o};
-  let o=`<circle cx="170" cy="170" r="${r}" fill="var(--sun2)" stroke="var(--line)"/>`;
-  for(let i=0;i<6;i++)o+=curve(a=>pos(a,i*P/6),'line',1);
-  o+=curve(a=>pos(P/2,a),'blue',3)+curve(a=>pos(P/4,a),'ink',2);
-  for(let i=0;i<8;i++){const a=(i*45+12)*P/180,x=pos(P/4,a),e=[Math.cos(P/4)*Math.cos(a),Math.cos(P/4)*Math.sin(a),-Math.sin(P/4)],A=pr(x),B=pr(x.map((n,k)=>n-.5*e[k])),d=Math.atan2(B[1]-A[1],B[0]-A[0]);
-    o+=seg(`M${f(A[0])},${f(A[1])}L${f(B[0])},${f(B[1])}`+[2.6,-2.6].map(t=>`M${f(B[0])},${f(B[1])}L${f(B[0]+8*Math.cos(d+t))},${f(B[1]+8*Math.sin(d+t))}`).join(''),'red',2.5,A[2])}
-  return `<svg viewBox="0 0 340 340" role="img" aria-label="球面上的赤道、緯圈，以及緯圈切向量場沿緯圈的共變導數">${o}</svg>`};
-(window.CHAPTERS??={}).dg={
-html:String.raw`
+const geodesicFig = () => {
+  const P = Math.PI,
+    az = (35 * P) / 180,
+    el = (28 * P) / 180,
+    sa = Math.sin(az),
+    ca = Math.cos(az),
+    se = Math.sin(el),
+    ce = Math.cos(el),
+    r = 145,
+    f = (n) => n.toFixed(1);
+  const pos = (t, p) => [Math.sin(t) * Math.cos(p), Math.sin(t) * Math.sin(p), Math.cos(t)];
+  const pr = (v) => [
+    170 + r * (ca * v[1] - sa * v[0]),
+    170 + r * (se * ca * v[0] + se * sa * v[1] - ce * v[2]),
+    ce * ca * v[0] + ce * sa * v[1] + se * v[2],
+  ];
+  const seg = (d, c, w, z) =>
+    `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}"${z < 0 ? ' opacity=".3"' : ' stroke-linecap="round"'}/>`;
+  const curve = (fn, c, w) => {
+    let o = '',
+      q = pr(fn(0));
+    for (let i = 1; i <= 72; i++) {
+      const z = pr(fn((i * P) / 36));
+      o += seg(`M${f(q[0])},${f(q[1])}L${f(z[0])},${f(z[1])}`, c, w, z[2]);
+      q = z;
+    }
+    return o;
+  };
+  let o = `<circle cx="170" cy="170" r="${r}" fill="var(--sun2)" stroke="var(--line)"/>`;
+  for (let i = 0; i < 6; i++) o += curve((a) => pos(a, (i * P) / 6), 'line', 1);
+  o += curve((a) => pos(P / 2, a), 'blue', 3) + curve((a) => pos(P / 4, a), 'ink', 2);
+  for (let i = 0; i < 8; i++) {
+    const a = ((i * 45 + 12) * P) / 180,
+      x = pos(P / 4, a),
+      e = [Math.cos(P / 4) * Math.cos(a), Math.cos(P / 4) * Math.sin(a), -Math.sin(P / 4)],
+      A = pr(x),
+      B = pr(x.map((n, k) => n - 0.5 * e[k])),
+      d = Math.atan2(B[1] - A[1], B[0] - A[0]);
+    o += seg(
+      `M${f(A[0])},${f(A[1])}L${f(B[0])},${f(B[1])}` +
+        [2.6, -2.6]
+          .map(
+            (t) =>
+              `M${f(B[0])},${f(B[1])}L${f(B[0] + 8 * Math.cos(d + t))},${f(B[1] + 8 * Math.sin(d + t))}`,
+          )
+          .join(''),
+      'red',
+      2.5,
+      A[2],
+    );
+  }
+  return `<svg viewBox="0 0 340 340" role="img" aria-label="球面上的赤道、緯圈，以及緯圈切向量場沿緯圈的共變導數">${o}</svg>`;
+};
+(window.CHAPTERS ??= {}).dg = {
+  html: String.raw`
 <section><h1>微分幾何</h1>
 <p>只有下列符號在整份筆記中意義固定；其他符號都只在宣告它的定義、命題、例或段落內有效。</p>
 <ul id="dg-symbols" data-toc="符號">
@@ -256,28 +318,88 @@ html:String.raw`
 <li id="dg-ref-12">G. J. Galloway, J. M. M. Senovilla, <i>Singularity theorems based on trapped submanifolds of arbitrary co-dimension</i>, 2010, <a href="https://arxiv.org/abs/1005.1249">arXiv:1005.1249</a>。</li></ol></section>
 `,
 
-init(root){
-  this.ro?.disconnect();if(!root.querySelector('#sp'))return;
-  const $=i=>root.querySelector('#'+i),L=window.LAB=Object.assign({th:60,ph:150},window.LAB),R=Math.PI/180;
-  const az=35*R,el=28*R,sa=Math.sin(az),ca=Math.cos(az),se=Math.sin(el),ce=Math.cos(el);
-  const pos=(t,p)=>[Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)];
-  const eT=(t,p)=>[Math.cos(t)*Math.cos(p),Math.cos(t)*Math.sin(p),-Math.sin(t)],eP=p=>[-Math.sin(p),Math.cos(p),0];
-  const draw=()=>{
-    const s=$('sp');if(!s)return;const W=s.clientWidth||400,r=W*.39,t=L.th*R,f=L.ph*R;
-    const pr=v=>[W/2+r*(-sa*v[0]+ca*v[1]),W/2-r*(-se*ca*v[0]-se*sa*v[1]+ce*v[2]),ce*ca*v[0]+ce*sa*v[1]+se*v[2]];
-    const ln=(a,b,c,w,o=1)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${c})" stroke-width="${w}" opacity="${o}" stroke-linecap="round"/>`;
-    const path=(fn,a,b,c,w)=>{let o='',q=pr(fn(a));for(let i=1;i<=72;i++){const z=pr(fn(a+(b-a)*i/72));o+=ln(q,z,c,w,z[2]<0?.25:1);q=z}return o};
-    const arrow=(p,ang,c,w)=>{const x=pos(t,p),a=eT(t,p),b=eP(p),v=a.map((n,i)=>Math.cos(ang)*n+Math.sin(ang)*b[i]),A=pr(x),B=pr(x.map((n,i)=>n+.34*v[i])),d=Math.atan2(B[1]-A[1],B[0]-A[0]),h=Math.min(9,Math.hypot(B[0]-A[0],B[1]-A[1])*.5),o=A[2]<0?.35:1;
-      return ln(A,B,c,w,o)+[2.6,-2.6].map(k=>ln(B,[B[0]+h*Math.cos(d+k),B[1]+h*Math.sin(d+k)],c,w,o)).join('')};
-    let o=`<circle cx="${W/2}" cy="${W/2}" r="${r}" fill="var(--sun2)" stroke="var(--line)"/>`;
-    for(let i=0;i<6;i++)o+=path(a=>pos(a,i*Math.PI/6),0,2*Math.PI,'line',1);o+=path(a=>pos(Math.PI/2,a),0,2*Math.PI,'line',1);
-    o+=path(a=>pos(t,a),0,2*Math.PI,'soft',1.5)+path(a=>pos(t,a),0,f,'ink',3);
-    for(let d=30;d<L.ph;d+=30)o+=arrow(d*R,-d*R*Math.cos(t),'blue',1.5);
-    o+=arrow(0,0,'red',3.5)+arrow(f,-f*Math.cos(t),'blue',3.5);
-    s.setAttribute('viewBox',`0 0 ${W} ${W}`);s.innerHTML=o;
-    $('th').value=L.th;$('ph').value=L.ph;$('oth').textContent=L.th+'°';$('oph').textContent=L.ph+'°';
-    const g=n=>(n<-.05?'−':'')+Math.abs(n).toFixed(1)+'°';$('rot').textContent=g(-L.ph*Math.cos(t));$('hol').textContent=g(360*(1-Math.cos(t)));
-  };
-  for(const i of['th','ph'])$(i).addEventListener('input',e=>{L[i]=+e.target.value;draw()});
-  this.ro=new ResizeObserver(draw);this.ro.observe($('sp'));draw();
-}};
+  init(root) {
+    this.ro?.disconnect();
+    if (!root.querySelector('#sp')) return;
+    const $ = (i) => root.querySelector('#' + i),
+      L = (window.LAB = Object.assign({ th: 60, ph: 150 }, window.LAB)),
+      R = Math.PI / 180;
+    const az = 35 * R,
+      el = 28 * R,
+      sa = Math.sin(az),
+      ca = Math.cos(az),
+      se = Math.sin(el),
+      ce = Math.cos(el);
+    const pos = (t, p) => [Math.sin(t) * Math.cos(p), Math.sin(t) * Math.sin(p), Math.cos(t)];
+    const eT = (t, p) => [Math.cos(t) * Math.cos(p), Math.cos(t) * Math.sin(p), -Math.sin(t)],
+      eP = (p) => [-Math.sin(p), Math.cos(p), 0];
+    const draw = () => {
+      const s = $('sp');
+      if (!s) return;
+      const W = s.clientWidth || 400,
+        r = W * 0.39,
+        t = L.th * R,
+        f = L.ph * R;
+      const pr = (v) => [
+        W / 2 + r * (-sa * v[0] + ca * v[1]),
+        W / 2 - r * (-se * ca * v[0] - se * sa * v[1] + ce * v[2]),
+        ce * ca * v[0] + ce * sa * v[1] + se * v[2],
+      ];
+      const ln = (a, b, c, w, o = 1) =>
+        `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${c})" stroke-width="${w}" opacity="${o}" stroke-linecap="round"/>`;
+      const path = (fn, a, b, c, w) => {
+        let o = '',
+          q = pr(fn(a));
+        for (let i = 1; i <= 72; i++) {
+          const z = pr(fn(a + ((b - a) * i) / 72));
+          o += ln(q, z, c, w, z[2] < 0 ? 0.25 : 1);
+          q = z;
+        }
+        return o;
+      };
+      const arrow = (p, ang, c, w) => {
+        const x = pos(t, p),
+          a = eT(t, p),
+          b = eP(p),
+          v = a.map((n, i) => Math.cos(ang) * n + Math.sin(ang) * b[i]),
+          A = pr(x),
+          B = pr(x.map((n, i) => n + 0.34 * v[i])),
+          d = Math.atan2(B[1] - A[1], B[0] - A[0]),
+          h = Math.min(9, Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.5),
+          o = A[2] < 0 ? 0.35 : 1;
+        return (
+          ln(A, B, c, w, o) +
+          [2.6, -2.6]
+            .map((k) => ln(B, [B[0] + h * Math.cos(d + k), B[1] + h * Math.sin(d + k)], c, w, o))
+            .join('')
+        );
+      };
+      let o = `<circle cx="${W / 2}" cy="${W / 2}" r="${r}" fill="var(--sun2)" stroke="var(--line)"/>`;
+      for (let i = 0; i < 6; i++)
+        o += path((a) => pos(a, (i * Math.PI) / 6), 0, 2 * Math.PI, 'line', 1);
+      o += path((a) => pos(Math.PI / 2, a), 0, 2 * Math.PI, 'line', 1);
+      o +=
+        path((a) => pos(t, a), 0, 2 * Math.PI, 'soft', 1.5) +
+        path((a) => pos(t, a), 0, f, 'ink', 3);
+      for (let d = 30; d < L.ph; d += 30) o += arrow(d * R, -d * R * Math.cos(t), 'blue', 1.5);
+      o += arrow(0, 0, 'red', 3.5) + arrow(f, -f * Math.cos(t), 'blue', 3.5);
+      s.setAttribute('viewBox', `0 0 ${W} ${W}`);
+      s.innerHTML = o;
+      $('th').value = L.th;
+      $('ph').value = L.ph;
+      $('oth').textContent = L.th + '°';
+      $('oph').textContent = L.ph + '°';
+      const g = (n) => (n < -0.05 ? '−' : '') + Math.abs(n).toFixed(1) + '°';
+      $('rot').textContent = g(-L.ph * Math.cos(t));
+      $('hol').textContent = g(360 * (1 - Math.cos(t)));
+    };
+    for (const i of ['th', 'ph'])
+      $(i).addEventListener('input', (e) => {
+        L[i] = +e.target.value;
+        draw();
+      });
+    this.ro = new ResizeObserver(draw);
+    this.ro.observe($('sp'));
+    draw();
+  },
+};

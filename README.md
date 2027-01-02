@@ -8,3 +8,5 @@
 - `css/site.css`：樣式
 
 本機預覽：`python3 -m http.server`，再開 `http://localhost:8000`。
+
+格式化與檢查：`npm install` 之後執行 `npm run format` 與 `npm run lint`。
